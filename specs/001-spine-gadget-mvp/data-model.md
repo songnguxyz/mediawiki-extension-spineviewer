@@ -6,12 +6,12 @@ No database. Everything is wiki files and page markup.
 
 | Field | Source | Rule |
 | --- | --- | --- |
-| base name | `{{Spine|<base>}}` | The game's file ID, e.g. `cookie0679`, `cookie0679_portrait` |
-| skeleton | `skeleton=` or `Crk_<base>.skel` | Must exist as a file; must be Spine 3.8 data |
-| atlas | `atlas=` or `Crk_<base>.atlas` | Must exist; plain text |
+| file ID | `{{Spine|<ID>}}` | The game's file ID, e.g. `cookie0679`, `cookie0679_portrait` |
+| skeleton | `skeleton=` or `Crk_<ID>.skel` | Must exist as a file; must be Spine 3.8 data |
+| atlas | `atlas=` or `Crk_<ID>.atlas` | Must exist; plain text |
 | textures | page names inside the atlas | Each resolved as `Crk_<page>` first, then `<page>` |
 
-All three file kinds start with `Crk_`; any other prefix is not played (FR-002).
+All three file kinds start with `Crk_`. A skeleton or atlas name without that prefix ends in the error state and is never loaded (FR-002).
 
 ## Player (one per `{{Spine}}` call)
 
@@ -21,7 +21,8 @@ All three file kinds start with `Crk_`; any other prefix is not played (FR-002).
 | animation | `animation=` | `idle` if present, else first clip |
 | animations | `animations=` (comma list, ordered) | all clips |
 | skin | `skin=` | `default` |
-| character | `character=` from `{{Spine file}}` on the skeleton's file page | file ID (base name, or skeleton name without `Crk_` and extension) |
+| speed | speed picker | `1` (choices 0.25, 0.5, 1, 2; kept across clip and skin changes) |
+| character | `character=` from `{{Spine file}}` on the skeleton's file page | file ID (from `{{Spine|<ID>}}`, or skeleton name without `Crk_` and extension) |
 
 Unknown `animation`/`skin` values end in the error state (research R9).
 

@@ -39,7 +39,9 @@ Then, with the gadget on:
 | Tab through with the keyboard | Play/pause and both pickers can be reached; the screen reader reads "<character= from File:Crk_cookie0679.skel> – idle"; remove `character=` from that file page in a sandbox copy and it reads "cookie0679 – idle" |
 | Player 3 | Box saying `Crk_missing.skel` is missing; the page appears in `Category:Pages with broken Spine players`, also when logged out |
 | `{{Spine|cookie0679|skin=nope}}` | Error box naming skin `nope` |
+| `{{Spine|skeleton=Crob_x.skel|atlas=Crob_x.atlas}}` | Error box saying only `Crk_` files are supported; Network panel shows no request for either file |
 | DevTools console | No errors from players 1 and 2 |
+| `User:<you>/Spine test 10` with 10 × `{{Spine|cookie0679}}` | Only players in view animate; scrolling starts and pauses them (SC-004) |
 
 ## 2b. Mobile view
 
