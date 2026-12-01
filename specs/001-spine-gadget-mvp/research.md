@@ -29,7 +29,7 @@ Items marked **Verify** could not be checked from here, because Cookie Run Wiki 
   2. if their MIME check would reject `.skel` as `application/octet-stream`, either a MIME mapping or an exclusion, or confirmation that only `.json` will be allowed.
 
   CORS is already in place (R3), so it does not need to be in the ticket.
-- **Decision once unblocked**: Test-upload one real `Crk_` set. If `.skel` is still refused, export `.json` skeletons. The template keeps building the skeleton name from the base name, so its built extension changes once, from `.skel` to `.json`, and no pages need editing.
+- **Decision once unblocked**: Test-upload one real `Crk_` set. If `.skel` is still refused, export `.json` skeletons. The template keeps building the skeleton name from the file ID, so its built extension changes once, from `.skel` to `.json`, and no pages need editing.
 - **Until then**: Development and the test page can use a private or local MediaWiki 1.45 where we control the config. Wiki-side acceptance (SC-001, SC-002) waits for the host.
 
 ## R5. Bot: Litmus or pywikibot

@@ -87,7 +87,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - a play/pause `<button>` with a text label;
   - an animation `<select>` listing `animations` or all clips, in that order;
   - a skin `<select>` listing all skins, which switches with `skeleton.setSkinByName` + `setSlotsToSetupPose`;
-  - a speed `<select>` with 0.25×, 0.5×, 1× (default) and 2×, which sets `player.speed` and keeps it across clip and skin changes (FR-007).
+  - a speed `<select>` with 0.25×, 0.5×, 1× (default) and 2×, which sets `player.speed` and keeps it across clip and skin changes (data-model.md `Player.speed`; FR-007).
 
   The placeholder gets `role="region"` and an `aria-label` of "<character> – <animation>", updated whenever the clip changes. The canvas gets `aria-hidden="true"`.
 - [ ] T016 [US1] In `wiki/MediaWiki/Gadget-spine.js`:
@@ -161,7 +161,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 - [ ] T029 After the host confirms, upload `Crk_cookie0679.skel` by hand on Cookie Run Wiki. If it is refused, switch to `.json` per research.md R4 and update `wiki/Template/Spine.wikitext` once
 - [ ] T030 Check CORS for the uploaded `.skel` and `.atlas` on `cdn.wikimg.net` (research.md R3), using the curl command there (`curl.exe` on Windows)
 - [ ] T031 [US4] The licence holder creates `MediaWiki:Gadget-spine-runtime-38.js`/`.css`, `MediaWiki:Gadget-spine-runtime-38` and `MediaWiki:Spine-runtimes-license-3.8-8b4844b` on Cookie Run Wiki from T005–T027
-- [ ] T032 Install `wiki/MediaWiki/Gadget-spine.js`, `.css`, `Gadget-spine` and the gadget definitions on Cookie Run Wiki (needs interface admin)
+- [ ] T032 First check `Special:ListGroupRights` on Cookie Run Wiki: if any group below sysop has `delete`, switch the gadget's `rights=` to another sysop-only right such as `block` and update contracts/gadget-definition.md and research.md R6 (FR-001). Then install `wiki/MediaWiki/Gadget-spine.js`, `.css`, `Gadget-spine` and the gadget definitions on Cookie Run Wiki (needs interface admin)
 - [ ] T033 [P] [US2] Install `Template:Spine`, `Template:Spine/doc` and `Template:Spine file` on Cookie Run Wiki
 - [ ] T034 [US3] Run `bot/upload_crk.py` on Cookie Run Wiki: dry run, review, `--apply`, then apply once more to confirm 0 uploads (SC-007)
 - [ ] T035 Run quickstart.md §2–§5 on Cookie Run Wiki and record the results in `specs/001-spine-gadget-mvp/checklists/acceptance-live.md` (SC-001, SC-002, SC-005)
