@@ -19,6 +19,7 @@
 - Q: Where does the accessible name's character come from, given ID file names? → A: The gadget reads `character=` from the skeleton's file page (no new template parameter).
 - Q: Hide clips by default in the MVP? → A: No; all clips are offered, and editors narrow with `animations=`.
 - Q: Which runtime? → A: Matches 3.8.99 data; pinned to spine-ts `3.8` branch commit `8b4844b`. Its player does not fall back on an unknown clip or skin, so those now show an error.
+- Q: How big is the player on narrow screens such as phones? → A: A 400×400 square that shrinks to the available width and stays square; the character is fitted inside, and the rest is transparent.
 
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
@@ -98,6 +99,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - A texture named in the atlas is not on the wiki: the player shows a plain message naming the texture and the file names it tried (`Crk_` + atlas name, then the name as written).
 - The file is not Spine 3.8 data (for example a 4.x export uploaded under `Crk_`): the player shows a general load error rather than playing something wrong.
 - `animation=` or `skin=` names a clip or skin the set does not have, or `animation=` is not in `animations=`: the player shows an error box naming the clip or skin (the runtime does not fall back; see research R9).
+- Screen narrower than 400 px (phones): the box shrinks to the screen width and stays square, with no horizontal scroll.
 - Many `{{Spine}}` calls on one page: players off screen do not run; only those in view animate.
 - Browser without WebGL or JavaScript: no player starts; the reader sees the same text notice as a non-tester.
 - The atlas names a texture whose first letter is lower case: lookup still succeeds because the `Crk_` prefix absorbs the forced capital letter.
@@ -121,6 +123,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-013**: The runtime gadget page MUST keep the runtime's original licence header and state that the wiki's content licence does not apply to it; a notice page with the exact licence text of the pinned 3.8 release MUST exist and be linked from the gadget description.
 - **FR-014**: The bot MUST upload sets under the naming convention with `{{Spine file|game=|character=|source=datamine}}`, skip files whose hash matches an existing upload, and skip any set whose character is not on the approved public list.
 - **FR-015**: The wiki MUST accept `.skel` (or, if `.skel` cannot pass upload checks with site configuration alone, `.json` skeleton exports) and `.atlas` uploads.
+- **FR-016**: Each player MUST occupy a square box of 400×400 px, which shrinks to the available width on narrower screens while staying square. The box size is fixed before any file loads (no layout shift), and the character's setup pose is fitted inside it.
 
 ### Key Entities
 
