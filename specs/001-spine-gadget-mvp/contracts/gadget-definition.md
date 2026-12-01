@@ -41,7 +41,7 @@ new spine.SpinePlayer(element, {
   success: player => {},      // build the controls, start or pause
   error: (player, msg) => {}  // show msg in the error box
 });
-// afterwards: player.setAnimation(name, true), player.play(), player.pause(),
+// afterwards: player.setAnimation(name, true), player.play(), player.pause(), player.speed = 0.25 | 0.5 | 1 | 2,
 //             player.skeleton.setSkinByName(name); player.skeleton.setSlotsToSetupPose()
 ```
 

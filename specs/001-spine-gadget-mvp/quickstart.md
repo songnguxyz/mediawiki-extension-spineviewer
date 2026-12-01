@@ -31,7 +31,7 @@ Then, with the gadget on:
 | Step | Expected |
 | --- | --- |
 | Scroll to player 1 | `idle` plays within 3 s (not `axe`, the first clip alphabetically) |
-| Play/pause, change clip and skin | Works with no page reload |
+| Play/pause, change clip, skin and speed | Works with no page reload; 0.5× plays at half speed and stays when the clip changes |
 | Player 2 picker | Shows only `idle`, `walk`, `skill1`, in that order; character wears the `tr03` extra parts |
 | Players 3–4 (portrait, acquire) | `idle` plays |
 | Scroll away / switch tab | Pauses; resumes on return unless paused by hand |

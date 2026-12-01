@@ -86,7 +86,8 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 - [ ] T015 [US1] In `wiki/MediaWiki/Gadget-spine.js` and `wiki/MediaWiki/Gadget-spine.css`, build the accessible control bar from research.md R8:
   - a play/pause `<button>` with a text label;
   - an animation `<select>` listing `animations` or all clips, in that order;
-  - a skin `<select>` listing all skins, which switches with `skeleton.setSkinByName` + `setSlotsToSetupPose`.
+  - a skin `<select>` listing all skins, which switches with `skeleton.setSkinByName` + `setSlotsToSetupPose`;
+  - a speed `<select>` with 0.25×, 0.5×, 1× (default) and 2×, which sets `player.speed` and keeps it across clip and skin changes (FR-007).
 
   The placeholder gets `role="region"` and an `aria-label` of "<character> – <animation>", updated whenever the clip changes. The canvas gets `aria-hidden="true"`.
 - [ ] T016 [US1] In `wiki/MediaWiki/Gadget-spine.js`:

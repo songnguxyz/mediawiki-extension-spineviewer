@@ -20,6 +20,7 @@
 - Q: Hide clips by default in the MVP? → A: No; all clips are offered, and editors narrow with `animations=`.
 - Q: Which runtime? → A: Matches 3.8.99 data; pinned to spine-ts `3.8` branch commit `8b4844b`. Its player does not fall back on an unknown clip or skin, so those now show an error.
 - Q: How big is the player on narrow screens such as phones? → A: A 400×400 square that shrinks to the available width and stays square; the character is fitted inside, and the rest is transparent.
+- Q: Does the MVP player need a playback speed control? → A: Yes: a keyboard-operable choice of 0.25×, 0.5×, 1× and 2×, starting at 1×.
 
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
@@ -38,10 +39,11 @@ A tester who has turned on the Spine gadget opens a character page that uses `{{
 1. **Given** a tester with the gadget enabled and a page with `{{Spine}}` naming an uploaded `Crk_` set, **When** the player scrolls into view, **Then** the chosen animation (or `idle` if the skeleton has it, else the first clip) plays with the chosen skin (or `default`).
 2. **Given** a playing player, **When** the tester uses play/pause, **Then** it pauses and resumes at the same point.
 3. **Given** a player whose set has several clips and skins, **When** the tester picks another clip or skin, **Then** the player switches to it without reloading the page.
-4. **Given** `animations=` lists some clips, **When** the tester opens the animation picker, **Then** only those clips appear, in the listed order.
-5. **Given** a playing player, **When** it scrolls out of view or the browser tab is hidden, **Then** it pauses, and it resumes when visible again.
-6. **Given** a tester whose system asks for reduced motion, **When** the page loads, **Then** every player starts paused on its first frame with a visible play button.
-7. **Given** a keyboard-only tester, **When** they tab through the player, **Then** play/pause and both pickers can be reached and used, and the player announces an accessible name made of the character and the animation.
+4. **Given** a playing player, **When** the tester picks 0.5× in the speed picker, **Then** the animation plays at half speed, and the speed stays the same when the clip or skin changes.
+5. **Given** `animations=` lists some clips, **When** the tester opens the animation picker, **Then** only those clips appear, in the listed order.
+6. **Given** a playing player, **When** it scrolls out of view or the browser tab is hidden, **Then** it pauses, and it resumes when visible again.
+7. **Given** a tester whose system asks for reduced motion, **When** the page loads, **Then** every player starts paused on its first frame with a visible play button.
+8. **Given** a keyboard-only tester, **When** they tab through the player, **Then** play/pause and the animation, skin and speed pickers can be reached and used, and the player announces an accessible name made of the character and the animation.
 
 ---
 
@@ -114,7 +116,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with neither a base name nor both overrides, it MUST show the error box instead of a player.
 - **FR-005**: Wikitext written with `{{Spine}}` during the MVP MUST keep working unchanged when the template later outputs the extension's tag.
 - **FR-006**: The player MUST resolve each texture named in the atlas by trying `Crk_` + the atlas name first, then the name as written.
-- **FR-007**: The player MUST offer play/pause, an animation picker and a skin picker.
+- **FR-007**: The player MUST offer play/pause, an animation picker, a skin picker and a speed picker (0.25×, 0.5×, 1×, 2×; default 1×).
 - **FR-008**: The player MUST start only once scrolled into view, and MUST pause when out of view or when the tab is hidden.
 - **FR-009**: Under a reduced-motion preference, every player MUST start paused on its first frame with a play button.
 - **FR-010**: Controls MUST be keyboard operable, and each player MUST carry an accessible name made of the character and the current animation. The character name is read from `character=` in `{{Spine file}}` on the skeleton's file page; if it is missing, the file ID is used.
