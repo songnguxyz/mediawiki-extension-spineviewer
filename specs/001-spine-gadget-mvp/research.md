@@ -40,8 +40,9 @@ Items marked **Verify** could not be checked from here, because Cookie Run Wiki 
 
 ## R6. Who may opt in
 
-- **Decision**: The gadget is off by default and has no `rights=` limit, so any logged-in user can turn it on in Preferences → Gadgets (clarified 2026-12-01). Logged-out readers never load it.
-- **Note**: This is wider than a closed tester group. The question to Esoteric should cover it.
+- **Decision** (amended 2026-12-01): The gadget is off by default and limited with `rights=delete`, a right that only administrators (sysop) and above hold by default, so only they see it in Preferences → Gadgets. Gadgets are limited by right, not by group, which is why a right is used here.
+- **Verify**: On Cookie Run Wiki, `Special:ListGroupRights` must show that `delete` is not granted to any group below sysop (for example, a content moderator group). If it is, pick another sysop-only right such as `block`.
+- **Note**: A closed group keeps licence exposure small while Esoteric's answer is pending.
 
 ## R7. Players in view, tab visibility and reduced motion
 

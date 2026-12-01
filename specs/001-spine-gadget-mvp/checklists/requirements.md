@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Clarifications resolved 2026-12-01 (non-tester notice, opt-in for any logged-in user, base name + overrides).
+- Clarifications resolved 2026-12-01 (non-tester notice, opt-in for administrators only (amended from any logged-in user), base name + overrides).
 - Wiki-domain terms (gadget, template, file prefix, Spine 3.8) are product vocabulary for this audience, not implementation choices, so they are kept.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

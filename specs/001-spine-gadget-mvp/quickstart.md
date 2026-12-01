@@ -47,7 +47,7 @@ Open the same test page in mobile view (`?useformat=mobile`, or on a phone; the 
 
 ## 3. Non-testers (US2)
 
-Log out (or turn the gadget off) and load the same page. Expected: each placeholder shows the text notice, and the Network panel shows no `spine-runtime-38` request.
+Load the same page logged out, and again as a logged-in user who is not an administrator. Expected: each placeholder shows the text notice, and the Network panel shows no `spine-runtime-38` request. The non-administrator's Preferences → Gadgets does not list the Spine gadget (FR-001).
 
 ## 4. Bot (US3)
 

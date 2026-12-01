@@ -11,7 +11,7 @@
 ### Session 2026-12-01
 
 - Q: What do readers without the gadget see in place of a player? → A: A short text notice pointing to the gadget in preferences.
-- Q: Who may turn the gadget on? → A: Any logged-in user, from preferences (default off).
+- Q: Who may turn the gadget on? → A: Administrators (sysop) and above only, from preferences (default off); amended 2026-12-01, replacing "any logged-in user".
 - Q: What does `{{Spine}}` take? → A: The base name as an unnamed parameter; `skeleton=`/`atlas=` are optional overrides.
 - Q: Default background? → A: Transparent (Pisces).
 - Q: File names? → A: The game's file ID with `Crk_` in front (`Crk_cookie0679.skel`); the character's name goes only in `{{Spine file|character=}}`.
@@ -64,7 +64,7 @@ An editor adds `{{Spine}}` to a page with the character's file names, an optiona
 
 1. **Given** the documented parameters (an unnamed base name, or `skeleton`/`atlas`, plus `animation`, `animations`, `skin`), **When** an editor saves a page using them, **Then** the page renders a player placeholder for testers with those values.
 2. **Given** a page using `{{Spine}}`, **When** the template is later switched to the extension's tag, **Then** the page's wikitext needs no change.
-3. **Given** a reader who has not enabled the gadget, **When** they view a page with `{{Spine}}`, **Then** they see a short text notice in place of the player saying the animation is available by turning on the Spine gadget in Preferences → Gadgets on the desktop site, and no Spine runtime is loaded for them.
+3. **Given** a reader who has not enabled the gadget, **When** they view a page with `{{Spine}}`, **Then** they see a short text notice in place of the player saying the animated preview is being tested and will be available to all readers later, with a pointer for administrators to Preferences → Gadgets on the desktop site, and no Spine runtime is loaded for them.
 
 ---
 
@@ -115,7 +115,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 ### Functional Requirements
 
-- **FR-001**: The gadget MUST be off by default and active only for readers who opt in, and any logged-in user MAY opt in from their preferences; logged-out readers never get the player.
+- **FR-001**: The gadget MUST be off by default and available only to administrators (sysop) and above, who MAY opt in from their preferences; it MUST NOT appear in the preferences of other users, and logged-out readers and non-administrators never get the player.
 - **FR-002**: The gadget MUST play Spine 3.8 exports of files whose names start with `Crk_`, and MUST NOT attempt files of any other prefix or version.
 - **FR-003**: `{{Spine}}` MUST accept the character's base name as its first unnamed parameter which is the game's file ID (e.g. `{{Spine|cookie0679}}`, `{{Spine|cookie0679_portrait}}`), from which it builds `Crk_<base>.skel` and `Crk_<base>.atlas`; and `animation`, `animations` (comma-separated, ordered) and `skin` (optional), with the defaults: `idle` if the skeleton has it, else the first clip; all clips (none hidden); `default` skin.
 - **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with neither a base name nor both overrides, it MUST show the error box instead of a player.
@@ -131,7 +131,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-014**: The bot MUST upload sets under the naming convention with `{{Spine file|game=|character=|source=datamine}}`, skip files whose hash matches an existing upload The character name for `character=` is given by the person running the bot.
 - **FR-015**: The wiki MUST accept `.skel` (or, if `.skel` cannot pass upload checks with site configuration alone, `.json` skeleton exports) and `.atlas` uploads.
 - **FR-016**: Each player MUST occupy a square box of 400×400 px, which shrinks to the available width on narrower screens while staying square. The box size is fixed before any file loads (no layout shift), and the character's setup pose is fitted inside it.
-- **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say to turn it on in Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
+- **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say the preview is being tested and point administrators to Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
 - **FR-018**: `{{Spine}}` MUST check, when the page is saved, that the skeleton and atlas files exist, using `#ifexist` on the `Media:` namespace, and MUST add the page to `Category:Pages with broken Spine players` if either is missing, whether or not the reader has the gadget. Textures, clips and skins are not checked by the template.
 - **FR-019**: In mobile view (MobileFrontend), each player MUST show a keyboard-operable "Load animation" button and MUST download no runtime or Spine file until it is pressed. Pressing it loads and plays that one player, even under reduced motion, because the press is the reader's explicit request. Other players stay waiting.
 
@@ -142,7 +142,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **Atlas file**: `Crk_<ID>.atlas`; plain text naming the texture pages and the regions on them.
 - **Texture**: `Crk_` + page name as written in the atlas, e.g. `Crk_cookie0679.png`.
 - **Player**: one `{{Spine}}` call on a page, with its chosen set, clip list, starting clip and skin.
-- **Tester**: a logged-in user who has turned the gadget on in their preferences.
+- **Tester**: an administrator (sysop) or above who has turned the gadget on in their preferences.
 
 ## Success Criteria *(mandatory)*
 
@@ -160,7 +160,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 - Only Cookie Run: Kingdom (`Crk_`, Spine 3.8.99) is in scope; OvenBreak, Witch's Castle, the prefix map, header detection, upload validation, file-page players, tracking of load errors beyond missing skeleton/atlas files, `Special:UploadSpine`, the 4-player cap and reader export are later milestones.
 - The runtime is pinned to spine-ts commit `8b4844b` (head of the `3.8` branch, which reads 3.8.99 data) and recorded on the runtime gadget page; it is not upgraded during the MVP.
-- The licence holder's Spine Editor licence covers integrating the runtime on the public wiki for any logged-in user who opts in (this is wider than a closed tester group and should be raised with Esoteric in the same question); Esoteric's answer on others editing the code is still open, so only the licence holder edits the runtime gadget page until then.
+- The licence holder's Spine Editor licence covers integrating the runtime on the public wiki for administrators who opt in (a closed group, which keeps exposure small until Esoteric answers; opening it to all readers waits on that answer); Esoteric's answer on others editing the code is still open, so only the licence holder edits the runtime gadget page until then.
 - The bot is pywikibot (research R5), run by an existing bot account with upload rights.
 - The wiki host must whitelist the Spine file types before anything plays on Cookie Run Wiki; until then work proceeds on a private wiki. Uploads on `cdn.wikimg.net` already send `Access-Control-Allow-Origin: *`.
 - Only trusted dataminers run the bot or upload Spine files by hand; they make sure every character they upload has been publicly announced (constitution v1.1.0, Content & Asset Rules).
