@@ -25,7 +25,7 @@ Other parameters are not used in the MVP. If the template accepts any of them ea
      data-animations=""
      data-skin=""
      style="width:400px;max-width:100%;aspect-ratio:1/1">
-  <span class="spine-notice">This animation can be watched by logging in and turning on the Spine gadget in Preferences → Gadgets.</span>
+  <span class="spine-notice">This animation can be watched by logging in and turning on the Spine gadget in Preferences → Gadgets (desktop site).</span>
 </div>
 ```
 

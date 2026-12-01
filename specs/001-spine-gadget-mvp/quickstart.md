@@ -41,6 +41,10 @@ Then, with the gadget on:
 | `{{Spine|cookie0679|skin=nope}}` | Error box naming skin `nope` |
 | DevTools console | No errors from players 1 and 2 |
 
+## 2b. Mobile view
+
+Open the same test page in mobile view (`?useformat=mobile`, or on a phone; the skin is Timeless) and repeat the first four rows of §2 plus the narrow-screen check: the box shrinks to the screen width and stays square, with no horizontal scroll.
+
 ## 3. Non-testers (US2)
 
 Log out (or turn the gadget off) and load the same page. Expected: each placeholder shows the text notice, and the Network panel shows no `spine-runtime-38` request.
