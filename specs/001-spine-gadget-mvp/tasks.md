@@ -94,7 +94,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - pause a player when it leaves the view or when `document.hidden` is true, and resume it only if the system paused it, never after a pause by the user;
   - under `prefers-reduced-motion: reduce`, start every player paused on frame 0 with the play button showing (data-model.md States; FR-008, FR-009).
 - [ ] T017 [US1] In `wiki/MediaWiki/Gadget-spine.css`: give the error box (`.spine-player-error`) a visible style that does not break the layout around it, give the control bar a visible focus outline, and hide `.spine-notice` once a player starts
-- [ ] T018 [US1] Run quickstart.md §2 on the dev wiki against the three `cookie0679` sets, and record the results (including the premultiplied-alpha fringe check on a dark skin) in `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
+- [ ] T018 [US1] Run quickstart.md §2 and §2b (mobile view; the dev wiki needs MobileFrontend + Timeless) on the dev wiki against the three `cookie0679` sets, and record the results (including the premultiplied-alpha fringe check on a dark skin) in `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
 
 **Checkpoint**: US1 passes on the dev wiki
 

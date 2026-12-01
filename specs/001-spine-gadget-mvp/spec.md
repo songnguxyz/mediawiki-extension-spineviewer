@@ -21,6 +21,7 @@
 - Q: Which runtime? → A: Matches 3.8.99 data; pinned to spine-ts `3.8` branch commit `8b4844b`. Its player does not fall back on an unknown clip or skin, so those now show an error.
 - Q: How big is the player on narrow screens such as phones? → A: A 400×400 square that shrinks to the available width and stays square; the character is fitted inside, and the rest is transparent.
 - Q: Does the MVP player need a playback speed control? → A: Yes: a keyboard-operable choice of 0.25×, 0.5×, 1× and 2×, starting at 1×.
+- Q: Must the player work in the wiki's mobile view? → A: Yes: both desktop (Vector) and mobile view (MobileFrontend + Timeless), with the same features; the gadget is enabled from desktop preferences.
 
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
@@ -59,7 +60,7 @@ An editor adds `{{Spine}}` to a page with the character's file names, an optiona
 
 1. **Given** the documented parameters (an unnamed base name, or `skeleton`/`atlas`, plus `animation`, `animations`, `skin`), **When** an editor saves a page using them, **Then** the page renders a player placeholder for testers with those values.
 2. **Given** a page using `{{Spine}}`, **When** the template is later switched to the extension's tag, **Then** the page's wikitext needs no change.
-3. **Given** a reader who has not enabled the gadget, **When** they view a page with `{{Spine}}`, **Then** they see a short text notice in place of the player saying the animation is available by turning on the Spine gadget in preferences, and no Spine runtime is loaded for them.
+3. **Given** a reader who has not enabled the gadget, **When** they view a page with `{{Spine}}`, **Then** they see a short text notice in place of the player saying the animation is available by turning on the Spine gadget in Preferences → Gadgets on the desktop site, and no Spine runtime is loaded for them.
 
 ---
 
@@ -103,6 +104,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - `animation=` or `skin=` names a clip or skin the set does not have, or `animation=` is not in `animations=`: the player shows an error box naming the clip or skin (the runtime does not fall back; see research R9).
 - Screen narrower than 400 px (phones): the box shrinks to the screen width and stays square, with no horizontal scroll.
 - Many `{{Spine}}` calls on one page: players off screen do not run; only those in view animate.
+- Mobile view (MobileFrontend): players behave as on desktop; a tester who enabled the gadget on desktop gets it on mobile too.
 - Browser without WebGL or JavaScript: no player starts; the reader sees the same text notice as a non-tester.
 - The atlas names a texture whose first letter is lower case: lookup still succeeds because the `Crk_` prefix absorbs the forced capital letter.
 
@@ -126,6 +128,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-014**: The bot MUST upload sets under the naming convention with `{{Spine file|game=|character=|source=datamine}}`, skip files whose hash matches an existing upload, and skip any set whose character is not on the approved public list.
 - **FR-015**: The wiki MUST accept `.skel` (or, if `.skel` cannot pass upload checks with site configuration alone, `.json` skeleton exports) and `.atlas` uploads.
 - **FR-016**: Each player MUST occupy a square box of 400×400 px, which shrinks to the available width on narrower screens while staying square. The box size is fixed before any file loads (no layout shift), and the character's setup pose is fitted inside it.
+- **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say to turn it on in Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
 
 ### Key Entities
 
