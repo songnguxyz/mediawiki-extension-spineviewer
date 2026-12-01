@@ -50,7 +50,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
   Follow contracts/gadget-definition.md and research.md R2.
 - [ ] T006 The licence holder creates `MediaWiki:Gadget-spine-runtime-38.js` (plus `.css` from `spine-player.css`) on the **dev wiki** by following T005
-- [ ] T007 [P] Write the gadget entries in `wiki/MediaWiki/Gadgets-definition.txt`: `spine` is opt-in with `dependencies=mediawiki.api,mediawiki.util`, and `spine-runtime-38` is `hidden`. Follow contracts/gadget-definition.md. Install the entries on the dev wiki
+- [ ] T007 [P] Write the gadget entries in `wiki/MediaWiki/Gadgets-definition.txt`: `spine` is opt-in with `rights=delete` (administrators only) and `dependencies=mediawiki.api,mediawiki.util`, and `spine-runtime-38` is `hidden`. Follow contracts/gadget-definition.md. Install the entries on the dev wiki
 - [ ] T008 [P] Write the pure helpers in `wiki/MediaWiki/Gadget-spine.js` as one top-level object `spineHelpers`, exported to `module.exports` when it exists (for Node):
   - `filesFor(el)`: builds the skeleton and atlas names from data-model.md `Spine set.base name`, `Spine set.skeleton` and `Spine set.atlas`;
   - `atlasPages(text)`: returns the atlas page names;

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Play Cookie Run: Kingdom (`Crk_`, Spine 3.8) animations on Cookie Run Wiki for logged-in users who turn on a gadget. `{{Spine}}` outputs a placeholder `<div>` holding its parameters as `data-` attributes plus a short text notice. An opt-in gadget (`spine`) finds those placeholders, loads a hidden runtime gadget (`spine-runtime-38`, the pinned spine-ts 3.8 player build, created by the Spine licence holder) when the first one scrolls into view, resolves skeleton, atlas and texture file URLs through the MediaWiki API, and starts a spine-player in each placeholder. No extension code, no server changes beyond allowing the `.skel`/`.atlas` (or `.json`) uploads. A bot uploads the first batch of sets under the naming convention.
+Play Cookie Run: Kingdom (`Crk_`, Spine 3.8) animations on Cookie Run Wiki for administrators (sysop and above) who turn on a gadget. `{{Spine}}` outputs a placeholder `<div>` holding its parameters as `data-` attributes plus a short text notice. An opt-in gadget (`spine`) finds those placeholders, loads a hidden runtime gadget (`spine-runtime-38`, the pinned spine-ts 3.8 player build, created by the Spine licence holder) when the first one scrolls into view, resolves skeleton, atlas and texture file URLs through the MediaWiki API, and starts a spine-player in each placeholder. No extension code, no server changes beyond allowing the `.skel`/`.atlas` (or `.json`) uploads. A bot uploads the first batch of sets under the naming convention.
 
 ## Technical Context
 
@@ -38,7 +38,7 @@ Checked against constitution v1.1.0 (`.specify/memory/constitution.md`).
 
 | Principle | Status |
 | --- | --- |
-| I. Spine Licence Boundary | Pass: the licence holder creates `MediaWiki:Gadget-spine-runtime-38.*` on the dev and live wikis. `Gadget-spine.js` reaches the runtime only through `window.spine`. The header, the JS notice string and `MediaWiki:Spine-runtimes-license-3.8-8b4844b` are kept. The runtime is not in the repo. Opt-in stays limited to logged-in users. |
+| I. Spine Licence Boundary | Pass: the licence holder creates `MediaWiki:Gadget-spine-runtime-38.*` on the dev and live wikis. `Gadget-spine.js` reaches the runtime only through `window.spine`. The header, the JS notice string and `MediaWiki:Spine-runtimes-license-3.8-8b4844b` are kept. The runtime is not in the repo. Opt-in is limited to administrators (`rights=delete`). |
 | II. Frozen Wikitext Interface | Pass: no version parameter; `contracts/template-spine.md` freezes `1`, `skeleton`, `atlas`, `animation`, `animations` and `skin`, and the move to `<spine>` needs no page edits. |
 | III. Pinned Runtimes, No Cross-Branch Fallback | Pass: pinned to commit `8b4844b`; config fields and methods were checked against `Player.ts` at that commit (research R2, R8, R9); only `Crk_` files are played, with no fallback. |
 | IV. Readers First | Pass: zero runtime bytes without the gadget; IntersectionObserver plus `visibilitychange`; own keyboard-operable controls; accessible name from `{{Spine file|character=}}`; paused start under reduced motion; error box; transparent background with `premultipliedAlpha: false` (R11). |
