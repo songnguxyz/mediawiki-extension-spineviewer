@@ -1,0 +1,155 @@
+# Feature Specification: Spine animation gadget MVP for Cookie Run Wiki
+
+**Feature Branch**: `001-spine-gadget-mvp`
+
+**Created**: 2026-12-01
+
+**Status**: Draft
+
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: What do readers without the gadget see in place of a player? → A: A short text notice pointing to the gadget in preferences.
+- Q: Who may turn the gadget on? → A: Any logged-in user, from preferences (default off).
+- Q: What does `{{Spine}}` take? → A: The base name as an unnamed parameter; `skeleton=`/`atlas=` are optional overrides.
+- Q: Default background? → A: Transparent (Pisces).
+- Q: File names? → A: The game's file ID with `Crk_` in front (`Crk_cookie0679.skel`); the character's name goes only in `{{Spine file|character=}}`.
+- Q: Default clip? → A: `idle` if present, else the first clip.
+- Q: Where does the accessible name's character come from, given ID file names? → A: The gadget reads `character=` from the skeleton's file page (no new template parameter).
+- Q: Hide clips by default in the MVP? → A: No; all clips are offered, and editors narrow with `animations=`.
+- Q: Which runtime? → A: Matches 3.8.99 data; pinned to spine-ts `3.8` branch commit `8b4844b`. Its player does not fall back on an unknown clip or skin, so those now show an error.
+
+**Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Tester watches a Kingdom character animate on a wiki page (Priority: P1)
+
+A tester who has turned on the Spine gadget opens a character page that uses `{{Spine}}`. Instead of a static image or GIF, they see the character animating, can pause it, and can switch to another animation or skin.
+
+**Why this priority**: This is the whole point of the MVP: proving that Cookie Run: Kingdom (`Crk_`) exports play from ordinary wiki files on real pages.
+
+**Independent Test**: With one uploaded `Crk_` set and one page calling `{{Spine}}`, a tester with the gadget enabled sees the animation play, and can pause it and change animation and skin.
+
+**Acceptance Scenarios**:
+
+1. **Given** a tester with the gadget enabled and a page with `{{Spine}}` naming an uploaded `Crk_` set, **When** the player scrolls into view, **Then** the chosen animation (or `idle` if the skeleton has it, else the first clip) plays with the chosen skin (or `default`).
+2. **Given** a playing player, **When** the tester uses play/pause, **Then** it pauses and resumes at the same point.
+3. **Given** a player whose set has several clips and skins, **When** the tester picks another clip or skin, **Then** the player switches to it without reloading the page.
+4. **Given** `animations=` lists some clips, **When** the tester opens the animation picker, **Then** only those clips appear, in the listed order.
+5. **Given** a playing player, **When** it scrolls out of view or the browser tab is hidden, **Then** it pauses, and it resumes when visible again.
+6. **Given** a tester whose system asks for reduced motion, **When** the page loads, **Then** every player starts paused on its first frame with a visible play button.
+7. **Given** a keyboard-only tester, **When** they tab through the player, **Then** play/pause and both pickers can be reached and used, and the player announces an accessible name made of the character and the animation.
+
+---
+
+### User Story 2 - Editor adds an animation to a page without knowing the Spine version (Priority: P1)
+
+An editor adds `{{Spine}}` to a page with the character's file names, an optional animation, clip list and skin. They never state a Spine version, and the wikitext they write keeps working unchanged when the extension later replaces the gadget.
+
+**Why this priority**: Pages written during the MVP must never need editing later; the template's interface is the contract between the MVP and every later milestone.
+
+**Independent Test**: An editor adds `{{Spine}}` to a sandbox page using only the documented parameters; it renders for testers, and nothing in the wikitext refers to the gadget or to a Spine version.
+
+**Acceptance Scenarios**:
+
+1. **Given** the documented parameters (an unnamed base name, or `skeleton`/`atlas`, plus `animation`, `animations`, `skin`), **When** an editor saves a page using them, **Then** the page renders a player placeholder for testers with those values.
+2. **Given** a page using `{{Spine}}`, **When** the template is later switched to the extension's tag, **Then** the page's wikitext needs no change.
+3. **Given** a reader who has not enabled the gadget, **When** they view a page with `{{Spine}}`, **Then** they see a short text notice in place of the player saying the animation is available by turning on the Spine gadget in preferences, and no Spine runtime is loaded for them.
+
+---
+
+### User Story 3 - Bot uploads the first batch of Kingdom exports (Priority: P2)
+
+Dataminers hand over exported `Crk_` sets. A bot uploads them as ordinary wiki files under the naming convention, with a standard description template, so every set can be played by `{{Spine}}`.
+
+**Why this priority**: The player needs real files to show; without a first batch there is nothing to test, but the batch can follow the player once one hand-uploaded set exists.
+
+**Independent Test**: After the batch run, every uploaded set plays on a test page, and re-running the bot uploads nothing new.
+
+**Acceptance Scenarios**:
+
+1. **Given** an exported set (skeleton, atlas, textures) for a released character, **When** the bot runs, **Then** each file keeps the game's file name with `Crk_` in front (e.g. `cookie0679.skel` → `Crk_cookie0679.skel`; textures are named the same way, which matches the page name in the atlas), with `{{Spine file|game=|character=|source=datamine}}` filled in.
+2. **Given** a file whose content hash matches an existing upload, **When** the bot runs, **Then** it skips that file.
+3. **Given** an updated export of an existing character, **When** the bot runs, **Then** the changed files go up as new revisions under the same names and pages using them update without edits.
+4. **Given** a set for a character missing from the approved (publicly announced) list, **When** the bot runs, **Then** it uploads none of that set's files.
+
+---
+
+### User Story 4 - Licence holder publishes the runtime under their licence (Priority: P2)
+
+The team member who holds the Spine Editor licence creates the runtime gadget page, and the wiki has a page with the exact licence notice for the pinned 3.8 runtime release, reachable from the gadget description.
+
+**Why this priority**: Without this, integrating the runtime on a public wiki is not permitted under the Spine Runtimes License; it gates turning the gadget on at all, but is a one-time setup step.
+
+**Independent Test**: The runtime gadget page's first revision is by the licence holder, it states that the wiki's content licence does not apply to it, and the notice page exists and is linked.
+
+**Acceptance Scenarios**:
+
+1. **Given** the gadget is being set up, **When** the runtime gadget page is created, **Then** its creator is the licence holder and the page opens with the Spine Runtimes License header and a statement that the wiki's content licence does not apply.
+2. **Given** the pinned 3.8 release, **When** a tester opens the gadget description, **Then** it links to a notice page holding that release's exact licence text.
+
+---
+
+### Edge Cases
+
+- Skeleton or atlas file named in `{{Spine}}` does not exist: the player shows a plain message naming the missing file.
+- A texture named in the atlas is not on the wiki: the player shows a plain message naming the texture and the file names it tried (`Crk_` + atlas name, then the name as written).
+- The file is not Spine 3.8 data (for example a 4.x export uploaded under `Crk_`): the player shows a general load error rather than playing something wrong.
+- `animation=` or `skin=` names a clip or skin the set does not have, or `animation=` is not in `animations=`: the player shows an error box naming the clip or skin (the runtime does not fall back; see research R9).
+- Many `{{Spine}}` calls on one page: players off screen do not run; only those in view animate.
+- Browser without WebGL or JavaScript: no player starts; the reader sees the same text notice as a non-tester.
+- The atlas names a texture whose first letter is lower case: lookup still succeeds because the `Crk_` prefix absorbs the forced capital letter.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The gadget MUST be off by default and active only for readers who opt in, and any logged-in user MAY opt in from their preferences; logged-out readers never get the player.
+- **FR-002**: The gadget MUST play Spine 3.8 exports of files whose names start with `Crk_`, and MUST NOT attempt files of any other prefix or version.
+- **FR-003**: `{{Spine}}` MUST accept the character's base name as its first unnamed parameter which is the game's file ID (e.g. `{{Spine|cookie0679}}`, `{{Spine|cookie0679_portrait}}`), from which it builds `Crk_<base>.skel` and `Crk_<base>.atlas`; and `animation`, `animations` (comma-separated, ordered) and `skin` (optional), with the defaults: `idle` if the skeleton has it, else the first clip; all clips (none hidden); `default` skin.
+- **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with neither a base name nor both overrides, it MUST show the error box instead of a player.
+- **FR-005**: Wikitext written with `{{Spine}}` during the MVP MUST keep working unchanged when the template later outputs the extension's tag.
+- **FR-006**: The player MUST resolve each texture named in the atlas by trying `Crk_` + the atlas name first, then the name as written.
+- **FR-007**: The player MUST offer play/pause, an animation picker and a skin picker.
+- **FR-008**: The player MUST start only once scrolled into view, and MUST pause when out of view or when the tab is hidden.
+- **FR-009**: Under a reduced-motion preference, every player MUST start paused on its first frame with a play button.
+- **FR-010**: Controls MUST be keyboard operable, and each player MUST carry an accessible name made of the character and the current animation. The character name is read from `character=` in `{{Spine file}}` on the skeleton's file page; if it is missing, the file ID is used.
+- **FR-011**: On any load failure the player MUST show a plain-text message in its own box, naming the missing file, texture, clip or skin where known; it MUST NOT break the rest of the page.
+- **FR-012**: The runtime MUST be served from the wiki itself (no external CDN), from a gadget page created by the Spine licence holder.
+- **FR-013**: The runtime gadget page MUST keep the runtime's original licence header and state that the wiki's content licence does not apply to it; a notice page with the exact licence text of the pinned 3.8 release MUST exist and be linked from the gadget description.
+- **FR-014**: The bot MUST upload sets under the naming convention with `{{Spine file|game=|character=|source=datamine}}`, skip files whose hash matches an existing upload, and skip any set whose character is not on the approved public list.
+- **FR-015**: The wiki MUST accept `.skel` (or, if `.skel` cannot pass upload checks with site configuration alone, `.json` skeleton exports) and `.atlas` uploads.
+
+### Key Entities
+
+- **Spine set**: one character's export: a skeleton file, an atlas file and one or more texture images, all sharing the `Crk_` prefix and a base name.
+- **Skeleton file**: `Crk_<ID>.skel` or `.json`, where `<ID>` is the game's file ID (`cookie0679`, `cookie0679_portrait`, `cookie0679_acquire_05`); holds bones, clips (animations) and skins, Spine 3.8.99.
+- **Atlas file**: `Crk_<ID>.atlas`; plain text naming the texture pages and the regions on them.
+- **Texture**: `Crk_` + page name as written in the atlas, e.g. `Crk_cookie0679.png`.
+- **Player**: one `{{Spine}}` call on a page, with its chosen set, clip list, starting clip and skin.
+- **Tester**: a logged-in user who has turned the gadget on in their preferences.
+- **Approved list**: characters the game has publicly announced; only their sets may be uploaded.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: At least one `Crk_` character plays through `{{Spine}}` on a live Cookie Run Wiki page for an opted-in tester.
+- **SC-002**: 100% of sets in the first bot batch play on a test page without an error message.
+- **SC-003**: A tester sees the first frame of an in-view player within 3 seconds on a typical broadband connection, with textures cached on later views.
+- **SC-004**: A page with 10 players keeps no more than the players in view animating at any time.
+- **SC-005**: Readers who have not opted in download no Spine runtime on any page.
+- **SC-006**: Zero pages using `{{Spine}}` need a wikitext edit when the template switches to the extension (Milestone 1 check).
+- **SC-007**: Re-running the bot over an unchanged batch uploads zero files.
+
+## Assumptions
+
+- Only Cookie Run: Kingdom (`Crk_`, Spine 3.8.99) is in scope; OvenBreak, Witch's Castle, the prefix map, header detection, upload validation, file-page players, error tracking category, `Special:UploadSpine`, the 4-player cap and reader export are later milestones.
+- The runtime is pinned to spine-ts commit `8b4844b` (head of the `3.8` branch, which reads 3.8.99 data) and recorded on the runtime gadget page; it is not upgraded during the MVP.
+- The licence holder's Spine Editor licence covers integrating the runtime on the public wiki for any logged-in user who opts in (this is wider than a closed tester group and should be raised with Esoteric in the same question); Esoteric's answer on others editing the code is still open, so only the licence holder edits the runtime gadget page until then.
+- The bot is Litmus or pywikibot, run by an existing bot account with upload rights.
+- The wiki host must whitelist the Spine file types before anything plays on Cookie Run Wiki; until then work proceeds on a private wiki. Uploads on `cdn.wikimg.net` already send `Access-Control-Allow-Origin: *`.
+- The approved public character list (file ID → character name) is kept by the wiki team and is available to the bot before each run.
+- `background`, `width`/`height`, `controls`, `fallback` and `version` parameters are not required in the MVP; if the template accepts them early it must not change their meaning later.

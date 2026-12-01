@@ -1,0 +1,112 @@
+# Cookie Run Wiki Spine Viewer Constitution
+
+## Core Principles
+
+### I. Spine Licence Boundary (NON-NEGOTIABLE)
+
+- Spine runtimes MUST be integrated only under the Spine Editor licence of the named team licence
+  holder; only that person creates or edits runtime pages or modules, on every wiki (dev or live).
+- Wrapper code (gadget, extension, adapters, template) MUST NOT contain or copy runtime source. It
+  reaches a runtime only through one global or registry entry (`window.spine` in the MVP,
+  `mw.spine.runtimes['<branch>']` in the extension).
+- Runtime files MUST keep the Spine Runtimes License header and a copy of the notice as a JS string,
+  and each pinned runtime MUST have an on-wiki notice page linked from the player or gadget.
+- Runtime code MUST NOT be relicensed under GPL, LGPL, BSD, MIT or the wiki's content licence, and
+  MUST NOT be committed to this repository.
+- Widening who may use the player (for example, all readers) MUST wait for Esoteric's answer on
+  licence scope.
+
+Rationale: The Spine Runtimes License allows a public website only through the integrator's
+licence; mixing code would void the separation Esoteric asks for.
+
+### II. Frozen Wikitext Interface
+
+- Editors MUST never state a Spine version; the runtime branch is chosen by the system.
+- Parameters of `{{Spine}}` (and later `<spine>`) are frozen once published. A parameter MAY be
+  added, but an existing parameter's meaning or default MUST NOT change without a spec amendment
+  and a migration that needs no page edits.
+- Moving from the gadget to the extension (or between runtime branches) MUST NOT require editing
+  any page that uses the template.
+
+Rationale: Pages written today must keep working through every milestone.
+
+### III. Pinned Runtimes, No Cross-Branch Fallback
+
+- Each runtime branch MUST be pinned to one exact spine-ts release or commit, recorded in the
+  repository and on its notice page.
+- Upgrading a branch is a reviewed change, one branch at a time, verified against the test page
+  (quickstart) before it reaches the live wiki.
+- A file whose version has no bundled runtime MUST show an error; the player MUST NOT try another
+  branch.
+- Runtime behaviour assumed by the wrapper (config fields, method names) MUST be verified against
+  the pinned source, not documentation for another branch.
+
+Rationale: Spine 3.8, 4.0, 4.1 and 4.2 cannot read each other's data, and their player APIs differ.
+
+### IV. Readers First
+
+- Readers who do not use the player MUST download no runtime code.
+- Players MUST load only when scrolled into view and MUST pause when off screen or when the tab is
+  hidden.
+- Accessibility is not optional:
+  - every control MUST be operable from the keyboard;
+  - each player MUST carry an accessible name (character + animation);
+  - under `prefers-reduced-motion` every player MUST start paused.
+- Failures MUST show a visible, specific message in place of the player and MUST NOT break the
+  rest of the page.
+- The default background is transparent; rendering MUST match the asset's alpha mode (for example,
+  straight alpha for `Crk_`).
+
+Rationale: The wiki is read far more than it is edited; a broken or heavy player costs every reader.
+
+### V. Simplest Thing On-Wiki
+
+- Spine exports MUST be stored as ordinary wiki files (history, licensing, categories). No
+  server-side rendering, stored frames, GIFs or videos.
+- Runtimes and wrappers MUST be served by the wiki itself (gadget or ResourceLoader); no external
+  CDN.
+- Prefer, in order:
+  1. native browser or MediaWiki features;
+  2. code already in this repository;
+  3. new code.
+
+  New dependencies and build steps need a stated reason in the plan's Complexity Tracking.
+- Every non-trivial pure function (parsing, naming, lookup order) MUST have one runnable check
+  (`node tests/…` printing `ok`); no test framework unless the plan justifies one.
+
+Rationale: The fewer moving parts there are, the less there is for interface admins to maintain.
+
+## Content & Asset Rules
+
+- Sets for characters a game has not publicly announced MUST NOT be uploaded to a public wiki. Bots
+  MUST check an approved list, and manual upload paths MUST ask for confirmation.
+- File names follow the convention `<Prefix><game file name>`, unchanged (for example,
+  `Crk_cookie0679.skel`), so texture names in the atlas resolve without renaming.
+- Game assets (skeletons, atlases, textures) MUST NOT be committed to this repository; test sets
+  stay local or on the dev wiki.
+- Bots MUST run as a dry run first and write only after a human reviews the result; they MUST skip
+  files whose hash already matches.
+
+## Development Workflow
+
+- Features follow Spec Kit: specify → (clarify) → plan → tasks → implement. Open doubts are raised
+  with the maintainer (Pisces), not guessed.
+- Everything is proven on a private dev wiki running the live wiki's MediaWiki version before it
+  touches Cookie Run Wiki.
+- Changes to `MediaWiki:` pages need an interface admin. Runtime pages need the licence holder
+  (Principle I).
+- A milestone is done only when its quickstart passes on the live wiki and its results are
+  recorded under the feature's `checklists/`.
+
+## Governance
+
+- This constitution overrides other practice in this repository. Plans MUST pass its Constitution
+  Check before Phase 0 and again after design; any deviation is recorded in Complexity Tracking
+  with the simpler alternative that was rejected.
+- Amendments are made through `/speckit-constitution`, reviewed by the maintainer, and committed
+  with a Sync Impact Report. Dependent specs and plans are updated in the same change.
+- Versioning: MAJOR when a principle is removed or redefined incompatibly; MINOR when a principle
+  or section is added or materially expanded; PATCH for wording only.
+- Compliance is checked at every plan and every review. Principle I is never waived.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
