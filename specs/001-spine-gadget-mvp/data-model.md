@@ -28,7 +28,7 @@ Unknown `animation`/`skin` values end in the error state (research R9).
 ### States
 
 ```text
-placeholder ──(gadget on, in view)──▶ loading ──ok──▶ playing ⇄ paused
+placeholder ──(gadget on, desktop: in view | mobile view: "Load animation" pressed)──▶ loading ──ok──▶ playing ⇄ paused
      │                                   │                ▲
      │                                   └─fail──▶ error  │
      └─(reduced motion)─ … loading ──ok──▶ paused (frame 0)┘

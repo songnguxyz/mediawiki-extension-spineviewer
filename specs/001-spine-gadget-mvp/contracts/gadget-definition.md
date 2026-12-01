@@ -11,7 +11,7 @@
 If the wiki uses JSON gadget definitions (`MediaWiki:Gadgets/*.json`), the same fields apply. No `requiresES6` is needed because the wiki runs MediaWiki 1.45.
 
 - `spine` is off by default and has no `rights=`, so any logged-in user can turn it on. It has no `skins=` limit, so it runs in desktop view (Vector) and in mobile view (MobileFrontend + Timeless).
-- `spine-runtime-38` is hidden and loaded on demand by `mw.loader.using('ext.gadget.spine-runtime-38')` when the first placeholder comes into view. It then sets `window.spine`.
+- `spine-runtime-38` is hidden and loaded on demand by `mw.loader.using('ext.gadget.spine-runtime-38')` when the first placeholder comes into view (desktop) or when the first "Load animation" button is pressed (mobile view, `wgMFMode` set). It then sets `window.spine`.
 
 ## Pages
 
