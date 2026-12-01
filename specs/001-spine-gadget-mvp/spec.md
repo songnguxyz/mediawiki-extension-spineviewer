@@ -22,6 +22,7 @@
 - Q: How big is the player on narrow screens such as phones? → A: A 400×400 square that shrinks to the available width and stays square; the character is fitted inside, and the rest is transparent.
 - Q: Does the MVP player need a playback speed control? → A: Yes: a keyboard-operable choice of 0.25×, 0.5×, 1× and 2×, starting at 1×.
 - Q: Must the player work in the wiki's mobile view? → A: Yes: both desktop (Vector) and mobile view (MobileFrontend + Timeless), with the same features; the gadget is enabled from desktop preferences.
+- Q: Should pages whose `{{Spine}}` names a missing skeleton or atlas be flagged during the MVP? → A: Yes: the template checks both files with `#ifexist` and adds the page to `Category:Pages with broken Spine players`, the category the extension will also use.
 
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
@@ -98,7 +99,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 ### Edge Cases
 
-- Skeleton or atlas file named in `{{Spine}}` does not exist: the player shows a plain message naming the missing file.
+- Skeleton or atlas file named in `{{Spine}}` does not exist: the player shows a plain message naming the missing file, and the page is listed in `Category:Pages with broken Spine players` for everyone (FR-018).
 - A texture named in the atlas is not on the wiki: the player shows a plain message naming the texture and the file names it tried (`Crk_` + atlas name, then the name as written).
 - The file is not Spine 3.8 data (for example a 4.x export uploaded under `Crk_`): the player shows a general load error rather than playing something wrong.
 - `animation=` or `skin=` names a clip or skin the set does not have, or `animation=` is not in `animations=`: the player shows an error box naming the clip or skin (the runtime does not fall back; see research R9).
@@ -129,6 +130,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-015**: The wiki MUST accept `.skel` (or, if `.skel` cannot pass upload checks with site configuration alone, `.json` skeleton exports) and `.atlas` uploads.
 - **FR-016**: Each player MUST occupy a square box of 400×400 px, which shrinks to the available width on narrower screens while staying square. The box size is fixed before any file loads (no layout shift), and the character's setup pose is fitted inside it.
 - **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say to turn it on in Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
+- **FR-018**: `{{Spine}}` MUST check, when the page is saved, that the skeleton and atlas files exist, using `#ifexist` on the `Media:` namespace, and MUST add the page to `Category:Pages with broken Spine players` if either is missing, whether or not the reader has the gadget. Textures, clips and skins are not checked by the template.
 
 ### Key Entities
 
@@ -154,7 +156,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 ## Assumptions
 
-- Only Cookie Run: Kingdom (`Crk_`, Spine 3.8.99) is in scope; OvenBreak, Witch's Castle, the prefix map, header detection, upload validation, file-page players, error tracking category, `Special:UploadSpine`, the 4-player cap and reader export are later milestones.
+- Only Cookie Run: Kingdom (`Crk_`, Spine 3.8.99) is in scope; OvenBreak, Witch's Castle, the prefix map, header detection, upload validation, file-page players, tracking of load errors beyond missing skeleton/atlas files, `Special:UploadSpine`, the 4-player cap and reader export are later milestones.
 - The runtime is pinned to spine-ts commit `8b4844b` (head of the `3.8` branch, which reads 3.8.99 data) and recorded on the runtime gadget page; it is not upgraded during the MVP.
 - The licence holder's Spine Editor licence covers integrating the runtime on the public wiki for any logged-in user who opts in (this is wider than a closed tester group and should be raised with Esoteric in the same question); Esoteric's answer on others editing the code is still open, so only the licence holder edits the runtime gadget page until then.
 - The bot is Litmus or pywikibot, run by an existing bot account with upload rights.

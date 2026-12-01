@@ -31,6 +31,7 @@ Other parameters are not used in the MVP. If the template accepts any of them ea
 
 - Empty `data-` values mean "use the default": `idle` if the skeleton has it, else the first clip; all clips; `default` skin.
 - With neither a base name nor both overrides, the template outputs `<strong class="error">{{Spine}}: give a file ID or both skeleton= and atlas=</strong>` (FR-004).
+- For each of the skeleton and atlas names, `{{#ifexist:Media:<name>||[[Category:Pages with broken Spine players]]}}` is added (FR-018). That is 2 of the page's 500 expensive parser function calls per player. The extension keeps the same category name.
 - At Milestone 1 the same parameters are passed to `<spine …/>`.
 
 ## Examples

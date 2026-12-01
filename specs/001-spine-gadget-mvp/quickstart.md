@@ -37,7 +37,7 @@ Then, with the gadget on:
 | Scroll away / switch tab | Pauses; resumes on return unless paused by hand |
 | Turn on OS reduced motion and reload | All players paused on frame 0 with a play button |
 | Tab through with the keyboard | Play/pause and both pickers can be reached; the screen reader reads "<character= from File:Crk_cookie0679.skel> – idle"; remove `character=` from that file page in a sandbox copy and it reads "cookie0679 – idle" |
-| Player 3 | Box saying `Crk_missing.skel` is missing |
+| Player 3 | Box saying `Crk_missing.skel` is missing; the page appears in `Category:Pages with broken Spine players`, also when logged out |
 | `{{Spine|cookie0679|skin=nope}}` | Error box naming skin `nope` |
 | DevTools console | No errors from players 1 and 2 |
 
