@@ -111,6 +111,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - `skeleton=`/`atlas=` override each one;
   - `animation`, `animations` and `skin` pass through as `data-` attributes;
   - the `.spine-notice` text is included;
+  - if `Media:` + the skeleton or atlas name does not exist, the template adds `Category:Pages with broken Spine players` (FR-018);
   - with neither `1` nor both overrides, the template outputs the error `<strong>` (data-model.md `Spine set.base name`, `Spine set.skeleton`, `Spine set.atlas`; FR-003, FR-004).
 - [ ] T020 [P] [US2] Write `wiki/Template/Spine/doc.wikitext` covering the parameters, the defaults (`idle`, else the first clip; all clips; `default` skin; transparent background), the file-ID naming (`cookie0679`, `cookie0679_portrait`, `cookie0679_acquire_05`), the examples from the contract, and the fact that an unknown clip or skin shows an error box
 - [ ] T021 [US2] Install both pages on the dev wiki, replace the hand-written placeholders on the test page with `{{Spine|…}}` calls, and rerun quickstart.md §2 and §3, adding the results to `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
