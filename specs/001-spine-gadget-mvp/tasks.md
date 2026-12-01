@@ -32,7 +32,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
 - [ ] T001 Create the folders `wiki/Template/`, `wiki/MediaWiki/`, `runtime/`, `bot/` and `tests/` as listed in plan.md, and add `.gitignore` entries for `*.skel`, `*.atlas`, `*.png` and `sets/`, so that game assets are never committed
 - [ ] T002 [P] Send the host ticket from research.md R4, asking to allow `skel`, `atlas` and `json` and to confirm how `.skel` gets past their MIME check, and record the ticket link and status in research.md R4
-- [ ] T003 [P] Set up a dev wiki on MediaWiki 1.45 with the Gadgets extension, and add `$wgFileExtensions[] = 'skel'; 'atlas'; 'json'` to it. Document the setup steps in `runtime/README.md` under "Dev wiki"
+- [ ] T003 [P] Set up a dev wiki on MediaWiki 1.45 with the Gadgets and MobileFrontend extensions and the Vector and Timeless skins (Timeless as the mobile skin, like Cookie Run Wiki), and add `$wgFileExtensions[] = 'skel'; 'atlas'; 'json'` to it. Document the setup steps in `runtime/README.md` under "Dev wiki"
 - [ ] T004 On the dev wiki, upload the three `cookie0679` sets by hand as `Crk_` + the file name, unchanged (data-model.md `Uploaded file.name`). If `.skel` is refused with the MIME error, note the exact error in research.md R4
 
 ---
@@ -52,14 +52,14 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 - [ ] T006 The licence holder creates `MediaWiki:Gadget-spine-runtime-38.js` (plus `.css` from `spine-player.css`) on the **dev wiki** by following T005
 - [ ] T007 [P] Write the gadget entries in `wiki/MediaWiki/Gadgets-definition.txt`: `spine` is opt-in with `rights=delete` (administrators only) and `dependencies=mediawiki.api,mediawiki.util`, and `spine-runtime-38` is `hidden`. Follow contracts/gadget-definition.md. Install the entries on the dev wiki
 - [ ] T008 [P] Write the pure helpers in `wiki/MediaWiki/Gadget-spine.js` as one top-level object `spineHelpers`, exported to `module.exports` when it exists (for Node):
-  - `filesFor(el)`: builds the skeleton and atlas names from data-model.md `Spine set.base name`, `Spine set.skeleton` and `Spine set.atlas`;
+  - `filesFor(el)`: returns an error instead of names when the skeleton or atlas does not start with `Crk_` (FR-002); otherwise builds the skeleton and atlas names from data-model.md `Spine set.file ID`, `Spine set.skeleton` and `Spine set.atlas`;
   - `atlasPages(text)`: returns the atlas page names;
   - `textureCandidates(page)`: returns `Crk_<page>`, then `<page>` (data-model.md `Spine set.textures`);
   - `characterFrom(wikitext, fallback)`: reads `character=` (data-model.md `Player.character`);
   - `parseList(str)`: splits `animations=`.
 - [ ] T009 Write `tests/spine.check.js` (run with `node tests/spine.check.js`, prints `ok`). It asserts each T008 helper against:
   - the real atlas header shape from research.md R11 (one page, `cookie0679.png`);
-  - the overrides `skeleton=`/`atlas=`;
+  - the overrides `skeleton=`/`atlas=`, including a rejected `skeleton=Crob_x.skel` (FR-002);
   - a missing `character=`;
   - `"idle, walk ,skill1"` → `["idle","walk","skill1"]`.
 
@@ -74,7 +74,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 **Independent Test**: quickstart.md §2 on the dev wiki, with a hand-written placeholder `<div>` taken from contracts/template-spine.md (no template needed)
 
 - [ ] T010 [US1] In `wiki/MediaWiki/Gadget-spine.js`, find every `.spine-player-placeholder`, watch each with one `IntersectionObserver`, and on the first one in view load `ext.gadget.spine-runtime-38` (research.md R7). In mobile view (`mw.config.get('wgMFMode')` is set), skip the observer and instead put a `<button>` labelled "Load animation" in each placeholder; pressing it loads the runtime if needed and starts only that player, playing even under reduced motion (FR-019)
-- [ ] T011 [US1] In `wiki/MediaWiki/Gadget-spine.js`, implement lookup 1 from contracts/gadget-definition.md: one `mw.Api` query for the skeleton and atlas URLs plus the skeleton page's content. Set the accessible name from data-model.md `Player.character`. If a file is missing, show the error box naming it (FR-011)
+- [ ] T011 [US1] In `wiki/MediaWiki/Gadget-spine.js`, implement lookup 1 from contracts/gadget-definition.md: one `mw.Api` query for the skeleton and atlas URLs plus the skeleton page's content. Before the query, if `filesFor` returned the `Crk_` error, show it in the error box and stop. Set the accessible name from data-model.md `Player.character`. If a file is missing, show the error box naming it (FR-011)
 - [ ] T012 [US1] In `wiki/MediaWiki/Gadget-spine.js`, fetch the atlas text, run lookup 2 for `textureCandidates` and build `rawDataURIs` keyed `<atlas dir URL>/<page>` (contracts/gadget-definition.md, Texture mapping). If a texture is missing, show the error box listing both names tried
 - [ ] T013 [US1] In `wiki/MediaWiki/Gadget-spine.js`, construct `spine.SpinePlayer` with exactly the config in contracts/gadget-definition.md:
   - `skelUrl` or `jsonUrl` by file extension;
@@ -92,7 +92,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   The placeholder gets `role="region"` and an `aria-label` of "<character> – <animation>", updated whenever the clip changes. The canvas gets `aria-hidden="true"`.
 - [ ] T016 [US1] In `wiki/MediaWiki/Gadget-spine.js`:
   - pause a player when it leaves the view or when `document.hidden` is true, and resume it only if the system paused it, never after a pause by the user;
-  - under `prefers-reduced-motion: reduce`, start every player paused on frame 0 with the play button showing (data-model.md States; FR-008, FR-009).
+  - under `prefers-reduced-motion: reduce`, start every player paused on frame 0 with the play button showing, except a player started by its "Load animation" button in mobile view, which plays (data-model.md States; FR-008, FR-009, FR-019).
 - [ ] T017 [US1] In `wiki/MediaWiki/Gadget-spine.css`: give the error box (`.spine-player-error`) a visible style that does not break the layout around it, give the control bar a visible focus outline, and hide `.spine-notice` once a player starts
 - [ ] T018 [US1] Run quickstart.md §2 and §2b (mobile view; the dev wiki needs MobileFrontend + Timeless) on the dev wiki against the three `cookie0679` sets, and record the results (including the premultiplied-alpha fringe check on a dark skin) in `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
 
@@ -111,8 +111,9 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - `skeleton=`/`atlas=` override each one;
   - `animation`, `animations` and `skin` pass through as `data-` attributes;
   - the `.spine-notice` text is included;
+  - the placeholder has `style="width:400px;max-width:100%;aspect-ratio:1/1"` (FR-016);
   - if `Media:` + the skeleton or atlas name does not exist, the template adds `Category:Pages with broken Spine players` (FR-018);
-  - with neither `1` nor both overrides, the template outputs the error `<strong>` (data-model.md `Spine set.base name`, `Spine set.skeleton`, `Spine set.atlas`; FR-003, FR-004).
+  - with neither `1` nor both overrides, the template outputs the error `<strong>` (data-model.md `Spine set.file ID`, `Spine set.skeleton`, `Spine set.atlas`; FR-003, FR-004).
 - [ ] T020 [P] [US2] Write `wiki/Template/Spine/doc.wikitext` covering the parameters, the defaults (`idle`, else the first clip; all clips; `default` skin; transparent background), the file-ID naming (`cookie0679`, `cookie0679_portrait`, `cookie0679_acquire_05`), the examples from the contract, and the fact that an unknown clip or skin shows an error box
 - [ ] T021 [US2] Install both pages on the dev wiki, replace the hand-written placeholders on the test page with `{{Spine|…}}` calls, and rerun quickstart.md §2 and §3, adding the results to `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
 

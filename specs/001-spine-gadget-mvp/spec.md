@@ -62,7 +62,7 @@ An editor adds `{{Spine}}` to a page with the character's file names, an optiona
 
 **Acceptance Scenarios**:
 
-1. **Given** the documented parameters (an unnamed base name, or `skeleton`/`atlas`, plus `animation`, `animations`, `skin`), **When** an editor saves a page using them, **Then** the page renders a player placeholder for testers with those values.
+1. **Given** the documented parameters (an unnamed file ID, or `skeleton`/`atlas`, plus `animation`, `animations`, `skin`), **When** an editor saves a page using them, **Then** the page renders a player placeholder for testers with those values.
 2. **Given** a page using `{{Spine}}`, **When** the template is later switched to the extension's tag, **Then** the page's wikitext needs no change.
 3. **Given** a reader who has not enabled the gadget, **When** they view a page with `{{Spine}}`, **Then** they see a short text notice in place of the player saying the animated preview is being tested and will be available to all readers later, with a pointer for administrators to Preferences → Gadgets on the desktop site, and no Spine runtime is loaded for them.
 
@@ -104,6 +104,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - Skeleton or atlas file named in `{{Spine}}` does not exist: the player shows a plain message naming the missing file, and the page is listed in `Category:Pages with broken Spine players` for everyone (FR-018).
 - A texture named in the atlas is not on the wiki: the player shows a plain message naming the texture and the file names it tried (`Crk_` + atlas name, then the name as written).
 - The file is not Spine 3.8 data (for example a 4.x export uploaded under `Crk_`): the player shows a general load error rather than playing something wrong.
+- `skeleton=` or `atlas=` names a file without the `Crk_` prefix: the player shows an error box saying only `Crk_` files are supported in this version, and does not try to load it (FR-002).
 - `animation=` or `skin=` names a clip or skin the set does not have, or `animation=` is not in `animations=`: the player shows an error box naming the clip or skin (the runtime does not fall back; see research R9).
 - Screen narrower than 400 px (phones): the box shrinks to the screen width and stays square, with no horizontal scroll.
 - Many `{{Spine}}` calls on one page: players off screen do not run; only those in view animate.
@@ -117,8 +118,8 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 - **FR-001**: The gadget MUST be off by default and available only to administrators (sysop) and above, who MAY opt in from their preferences; it MUST NOT appear in the preferences of other users, and logged-out readers and non-administrators never get the player.
 - **FR-002**: The gadget MUST play Spine 3.8 exports of files whose names start with `Crk_`, and MUST NOT attempt files of any other prefix or version.
-- **FR-003**: `{{Spine}}` MUST accept the character's base name as its first unnamed parameter which is the game's file ID (e.g. `{{Spine|cookie0679}}`, `{{Spine|cookie0679_portrait}}`), from which it builds `Crk_<base>.skel` and `Crk_<base>.atlas`; and `animation`, `animations` (comma-separated, ordered) and `skin` (optional), with the defaults: `idle` if the skeleton has it, else the first clip; all clips (none hidden); `default` skin.
-- **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with neither a base name nor both overrides, it MUST show the error box instead of a player.
+- **FR-003**: `{{Spine}}` MUST accept the game's file ID as its first unnamed parameter (e.g. `{{Spine|cookie0679}}`, `{{Spine|cookie0679_portrait}}`), from which it builds `Crk_<ID>.skel` and `Crk_<ID>.atlas`; and `animation`, `animations` (comma-separated, ordered) and `skin` (optional), with the defaults: `idle` if the skeleton has it, else the first clip; all clips (none hidden); `default` skin.
+- **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with neither a file ID nor both overrides, it MUST show the error box instead of a player.
 - **FR-005**: Wikitext written with `{{Spine}}` during the MVP MUST keep working unchanged when the template later outputs the extension's tag.
 - **FR-006**: The player MUST resolve each texture named in the atlas by trying `Crk_` + the atlas name first, then the name as written.
 - **FR-007**: The player MUST offer play/pause, an animation picker, a skin picker and a speed picker (0.25×, 0.5×, 1×, 2×; default 1×).
@@ -137,7 +138,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 ### Key Entities
 
-- **Spine set**: one character's export: a skeleton file, an atlas file and one or more texture images, all sharing the `Crk_` prefix and a base name.
+- **Spine set**: one character's export: a skeleton file, an atlas file and one or more texture images, all sharing the `Crk_` prefix and a file ID.
 - **Skeleton file**: `Crk_<ID>.skel` or `.json`, where `<ID>` is the game's file ID (`cookie0679`, `cookie0679_portrait`, `cookie0679_acquire_05`); holds bones, clips (animations) and skins, Spine 3.8.99.
 - **Atlas file**: `Crk_<ID>.atlas`; plain text naming the texture pages and the regions on them.
 - **Texture**: `Crk_` + page name as written in the atlas, e.g. `Crk_cookie0679.png`.
@@ -150,7 +151,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 - **SC-001**: At least one `Crk_` character plays through `{{Spine}}` on a live Cookie Run Wiki page for an opted-in tester.
 - **SC-002**: 100% of sets in the first bot batch play on a test page without an error message.
-- **SC-003**: A tester sees the first frame of an in-view player (desktop) or of a tapped player (mobile view) within 3 seconds on a typical broadband connection, with textures cached on later views.
+- **SC-003**: A tester sees the first frame of an in-view player (desktop) or of a tapped player (mobile view) within 3 seconds on a broadband connection of at least 25 Mbps (first view measured with the browser cache disabled), with textures cached on later views.
 - **SC-004**: A page with 10 players keeps no more than the players in view animating at any time.
 - **SC-005**: Readers who have not opted in download no Spine runtime on any page, and in mobile view testers download none until they tap a player.
 - **SC-006**: Zero pages using `{{Spine}}` need a wikitext edit when the template switches to the extension (Milestone 1 check).
