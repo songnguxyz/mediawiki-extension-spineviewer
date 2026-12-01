@@ -52,18 +52,18 @@ Log out (or turn the gadget off) and load the same page. Expected: each placehol
 ## 4. Bot (US3)
 
 ```bash
-python bot/upload_crk.py <batch>
+python bot/upload_crk.py <batch> --character "Bouchéael Cookie"
 ```
 
 ```bash
-python bot/upload_crk.py <batch> --apply
+python bot/upload_crk.py <batch> --character "Bouchéael Cookie" --apply
 ```
 
 ```bash
-python bot/upload_crk.py <batch> --apply
+python bot/upload_crk.py <batch> --character "Bouchéael Cookie" --apply
 ```
 
-Expected: the dry run lists the planned uploads and skips unapproved sets; the first apply uploads them; the second apply uploads 0 files (SC-007). Every uploaded set plays on the test page (SC-002).
+Expected: the dry run lists the planned uploads; the first apply uploads them; the second apply uploads 0 files (SC-007). Every uploaded set plays on the test page (SC-002).
 
 ## 5. Licence (US4)
 

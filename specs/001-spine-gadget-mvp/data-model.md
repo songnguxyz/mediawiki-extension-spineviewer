@@ -42,6 +42,6 @@ A user pause is never undone by coming back into view.
 | Field | Rule |
 | --- | --- |
 | name | `Crk_` + the game's file name, unchanged (`Crk_cookie0679.skel`, `.atlas`, `.png`) |
-| description | `{{Spine file|game=Cookie Run: Kingdom|character=<name from the approved list>|source=datamine}}` |
+| description | `{{Spine file|game=Cookie Run: Kingdom|character=<--character argument>|source=datamine}}` |
 | sha1 | equal to existing → skip |
-| character | must be on the approved list, else the whole set is skipped |
+| character | given with `--character` for each run (one character per run); not checked against any list |

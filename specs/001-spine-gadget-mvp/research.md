@@ -34,7 +34,7 @@ Items marked **Verify** could not be checked from here, because Cookie Run Wiki 
 
 ## R5. Bot: Litmus or pywikibot
 
-- **Decision**: pywikibot `upload` with a small wrapper script (`bot/upload_crk.py`). It walks a folder of sets, checks the approved list, compares the SHA-1 of each file with the wiki's `imageinfo&iiprop=sha1`, and uploads with `{{Spine file|...}}`.
+- **Decision**: pywikibot `upload` with a small wrapper script (`bot/upload_crk.py`). It walks a folder of sets for one character (`--character`), compares the SHA-1 of each file with the wiki's `imageinfo&iiprop=sha1`, and uploads with `{{Spine file|...}}`.
 - **Rationale**: pywikibot runs offline from the dataminer's folder and needs no extra hosting.
 - **Alternative**: Litmus can replace it if it offers a file-upload job with a dry run. Its dry run plus approval matches the review step well. Check with `litmus_commands` before the first run.
 

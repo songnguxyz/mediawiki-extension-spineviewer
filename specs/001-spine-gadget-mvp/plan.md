@@ -34,7 +34,7 @@ Play Cookie Run: Kingdom (`Crk_`, Spine 3.8) animations on Cookie Run Wiki for l
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Checked against constitution v1.0.0 (`.specify/memory/constitution.md`).
+Checked against constitution v1.1.0 (`.specify/memory/constitution.md`).
 
 | Principle | Status |
 | --- | --- |
@@ -43,7 +43,7 @@ Checked against constitution v1.0.0 (`.specify/memory/constitution.md`).
 | III. Pinned Runtimes, No Cross-Branch Fallback | Pass: pinned to commit `8b4844b`; config fields and methods were checked against `Player.ts` at that commit (research R2, R8, R9); only `Crk_` files are played, with no fallback. |
 | IV. Readers First | Pass: zero runtime bytes without the gadget; IntersectionObserver plus `visibilitychange`; own keyboard-operable controls; accessible name from `{{Spine file|character=}}`; paused start under reduced motion; error box; transparent background with `premultipliedAlpha: false` (R11). |
 | V. Simplest Thing On-Wiki | Pass: ordinary wiki files (R12: external storage considered, not adopted); runtime served as a gadget, no CDN; no build step; one check, `tests/spine.check.js`. |
-| Content & Asset Rules | Pass: the bot checks `approved.tsv`, keeps `Crk_` + the game file name unchanged, dry-runs first and skips matching SHA-1s; `.gitignore` keeps assets out (T001). |
+| Content & Asset Rules | Pass (v1.1.0): uploads are by trusted dataminers only, with no approved list; the bot keeps `Crk_` + the game file name unchanged, dry-runs first and skips matching SHA-1s; `.gitignore` keeps assets out (T001). |
 | Development Workflow | Pass: phases 1–6 run on a private MediaWiki 1.45 wiki; live rollout (phase 7) follows the quickstart. |
 
 Post-design re-check: passes, no deviations, so Complexity Tracking stays empty.

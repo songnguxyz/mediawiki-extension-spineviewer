@@ -24,6 +24,7 @@
 - Q: Must the player work in the wiki's mobile view? → A: Yes: both desktop (Vector) and mobile view (MobileFrontend + Timeless), with the same features; the gadget is enabled from desktop preferences.
 - Q: Should pages whose `{{Spine}}` names a missing skeleton or atlas be flagged during the MVP? → A: Yes: the template checks both files with `#ifexist` and adds the page to `Category:Pages with broken Spine players`, the category the extension will also use.
 - Q: On phones, should players load by themselves or wait for a tap? → A: In mobile view, every player waits for a tap on a "Load animation" button before downloading anything; desktop view loads when scrolled into view.
+- Q: Does the bot need an approved list of announced characters? → A: No. Only trusted dataminers upload and they are responsible for not uploading unannounced characters; the bot takes the character name as an argument for each run.
 
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
@@ -80,7 +81,6 @@ Dataminers hand over exported `Crk_` sets. A bot uploads them as ordinary wiki f
 1. **Given** an exported set (skeleton, atlas, textures) for a released character, **When** the bot runs, **Then** each file keeps the game's file name with `Crk_` in front (e.g. `cookie0679.skel` → `Crk_cookie0679.skel`; textures are named the same way, which matches the page name in the atlas), with `{{Spine file|game=|character=|source=datamine}}` filled in.
 2. **Given** a file whose content hash matches an existing upload, **When** the bot runs, **Then** it skips that file.
 3. **Given** an updated export of an existing character, **When** the bot runs, **Then** the changed files go up as new revisions under the same names and pages using them update without edits.
-4. **Given** a set for a character missing from the approved (publicly announced) list, **When** the bot runs, **Then** it uploads none of that set's files.
 
 ---
 
@@ -128,7 +128,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-011**: On any load failure the player MUST show a plain-text message in its own box, naming the missing file, texture, clip or skin where known; it MUST NOT break the rest of the page.
 - **FR-012**: The runtime MUST be served from the wiki itself (no external CDN), from a gadget page created by the Spine licence holder.
 - **FR-013**: The runtime gadget page MUST keep the runtime's original licence header and state that the wiki's content licence does not apply to it; a notice page with the exact licence text of the pinned 3.8 release MUST exist and be linked from the gadget description.
-- **FR-014**: The bot MUST upload sets under the naming convention with `{{Spine file|game=|character=|source=datamine}}`, skip files whose hash matches an existing upload, and skip any set whose character is not on the approved public list.
+- **FR-014**: The bot MUST upload sets under the naming convention with `{{Spine file|game=|character=|source=datamine}}`, skip files whose hash matches an existing upload The character name for `character=` is given by the person running the bot.
 - **FR-015**: The wiki MUST accept `.skel` (or, if `.skel` cannot pass upload checks with site configuration alone, `.json` skeleton exports) and `.atlas` uploads.
 - **FR-016**: Each player MUST occupy a square box of 400×400 px, which shrinks to the available width on narrower screens while staying square. The box size is fixed before any file loads (no layout shift), and the character's setup pose is fitted inside it.
 - **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say to turn it on in Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
@@ -143,7 +143,6 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **Texture**: `Crk_` + page name as written in the atlas, e.g. `Crk_cookie0679.png`.
 - **Player**: one `{{Spine}}` call on a page, with its chosen set, clip list, starting clip and skin.
 - **Tester**: a logged-in user who has turned the gadget on in their preferences.
-- **Approved list**: characters the game has publicly announced; only their sets may be uploaded.
 
 ## Success Criteria *(mandatory)*
 
@@ -162,7 +161,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - Only Cookie Run: Kingdom (`Crk_`, Spine 3.8.99) is in scope; OvenBreak, Witch's Castle, the prefix map, header detection, upload validation, file-page players, tracking of load errors beyond missing skeleton/atlas files, `Special:UploadSpine`, the 4-player cap and reader export are later milestones.
 - The runtime is pinned to spine-ts commit `8b4844b` (head of the `3.8` branch, which reads 3.8.99 data) and recorded on the runtime gadget page; it is not upgraded during the MVP.
 - The licence holder's Spine Editor licence covers integrating the runtime on the public wiki for any logged-in user who opts in (this is wider than a closed tester group and should be raised with Esoteric in the same question); Esoteric's answer on others editing the code is still open, so only the licence holder edits the runtime gadget page until then.
-- The bot is Litmus or pywikibot, run by an existing bot account with upload rights.
+- The bot is pywikibot (research R5), run by an existing bot account with upload rights.
 - The wiki host must whitelist the Spine file types before anything plays on Cookie Run Wiki; until then work proceeds on a private wiki. Uploads on `cdn.wikimg.net` already send `Access-Control-Allow-Origin: *`.
-- The approved public character list (file ID → character name) is kept by the wiki team and is available to the bot before each run.
+- Only trusted dataminers run the bot or upload Spine files by hand; they make sure every character they upload has been publicly announced (constitution v1.1.0, Content & Asset Rules).
 - `background`, `width`/`height`, `controls`, `fallback` and `version` parameters are not required in the MVP; if the template accepts them early it must not change their meaning later.
