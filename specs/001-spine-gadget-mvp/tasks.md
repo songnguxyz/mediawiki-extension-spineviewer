@@ -73,7 +73,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
 **Independent Test**: quickstart.md §2 on the dev wiki, with a hand-written placeholder `<div>` taken from contracts/template-spine.md (no template needed)
 
-- [ ] T010 [US1] In `wiki/MediaWiki/Gadget-spine.js`, find every `.spine-player-placeholder`, watch each with one `IntersectionObserver`, and on the first one in view load `ext.gadget.spine-runtime-38` (research.md R7)
+- [ ] T010 [US1] In `wiki/MediaWiki/Gadget-spine.js`, find every `.spine-player-placeholder`, watch each with one `IntersectionObserver`, and on the first one in view load `ext.gadget.spine-runtime-38` (research.md R7). In mobile view (`mw.config.get('wgMFMode')` is set), skip the observer and instead put a `<button>` labelled "Load animation" in each placeholder; pressing it loads the runtime if needed and starts only that player, playing even under reduced motion (FR-019)
 - [ ] T011 [US1] In `wiki/MediaWiki/Gadget-spine.js`, implement lookup 1 from contracts/gadget-definition.md: one `mw.Api` query for the skeleton and atlas URLs plus the skeleton page's content. Set the accessible name from data-model.md `Player.character`. If a file is missing, show the error box naming it (FR-011)
 - [ ] T012 [US1] In `wiki/MediaWiki/Gadget-spine.js`, fetch the atlas text, run lookup 2 for `textureCandidates` and build `rawDataURIs` keyed `<atlas dir URL>/<page>` (contracts/gadget-definition.md, Texture mapping). If a texture is missing, show the error box listing both names tried
 - [ ] T013 [US1] In `wiki/MediaWiki/Gadget-spine.js`, construct `spine.SpinePlayer` with exactly the config in contracts/gadget-definition.md:

@@ -43,7 +43,7 @@ Then, with the gadget on:
 
 ## 2b. Mobile view
 
-Open the same test page in mobile view (`?useformat=mobile`, or on a phone; the skin is Timeless) and repeat the first four rows of §2 plus the narrow-screen check: the box shrinks to the screen width and stays square, with no horizontal scroll.
+Open the same test page in mobile view (`?useformat=mobile`, or on a phone; the skin is Timeless) and check that each player shows a "Load animation" button and the Network panel shows no `spine-runtime-38`, `.skel`, `.atlas` or texture requests before a tap (FR-019). Tap one: only it loads and plays. Then repeat the first four rows of §2 on it, plus the narrow-screen check: the box shrinks to the screen width and stays square, with no horizontal scroll.
 
 ## 3. Non-testers (US2)
 

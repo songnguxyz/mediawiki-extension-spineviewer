@@ -23,6 +23,7 @@
 - Q: Does the MVP player need a playback speed control? → A: Yes: a keyboard-operable choice of 0.25×, 0.5×, 1× and 2×, starting at 1×.
 - Q: Must the player work in the wiki's mobile view? → A: Yes: both desktop (Vector) and mobile view (MobileFrontend + Timeless), with the same features; the gadget is enabled from desktop preferences.
 - Q: Should pages whose `{{Spine}}` names a missing skeleton or atlas be flagged during the MVP? → A: Yes: the template checks both files with `#ifexist` and adds the page to `Category:Pages with broken Spine players`, the category the extension will also use.
+- Q: On phones, should players load by themselves or wait for a tap? → A: In mobile view, every player waits for a tap on a "Load animation" button before downloading anything; desktop view loads when scrolled into view.
 
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
@@ -46,6 +47,7 @@ A tester who has turned on the Spine gadget opens a character page that uses `{{
 6. **Given** a playing player, **When** it scrolls out of view or the browser tab is hidden, **Then** it pauses, and it resumes when visible again.
 7. **Given** a tester whose system asks for reduced motion, **When** the page loads, **Then** every player starts paused on its first frame with a visible play button.
 8. **Given** a keyboard-only tester, **When** they tab through the player, **Then** play/pause and the animation, skin and speed pickers can be reached and used, and the player announces an accessible name made of the character and the animation.
+9. **Given** a tester in the wiki's mobile view, **When** a page with players loads and is scrolled, **Then** no animation data is downloaded until they tap a player's "Load animation" button, and only that player then loads and plays.
 
 ---
 
@@ -105,7 +107,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - `animation=` or `skin=` names a clip or skin the set does not have, or `animation=` is not in `animations=`: the player shows an error box naming the clip or skin (the runtime does not fall back; see research R9).
 - Screen narrower than 400 px (phones): the box shrinks to the screen width and stays square, with no horizontal scroll.
 - Many `{{Spine}}` calls on one page: players off screen do not run; only those in view animate.
-- Mobile view (MobileFrontend): players behave as on desktop; a tester who enabled the gadget on desktop gets it on mobile too.
+- Mobile view (MobileFrontend): each player shows a "Load animation" button and downloads nothing until tapped; once loaded it behaves as on desktop. A tester who enabled the gadget on desktop gets it on mobile too.
 - Browser without WebGL or JavaScript: no player starts; the reader sees the same text notice as a non-tester.
 - The atlas names a texture whose first letter is lower case: lookup still succeeds because the `Crk_` prefix absorbs the forced capital letter.
 
@@ -120,7 +122,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-005**: Wikitext written with `{{Spine}}` during the MVP MUST keep working unchanged when the template later outputs the extension's tag.
 - **FR-006**: The player MUST resolve each texture named in the atlas by trying `Crk_` + the atlas name first, then the name as written.
 - **FR-007**: The player MUST offer play/pause, an animation picker, a skin picker and a speed picker (0.25×, 0.5×, 1×, 2×; default 1×).
-- **FR-008**: The player MUST start only once scrolled into view, and MUST pause when out of view or when the tab is hidden.
+- **FR-008**: In desktop view the player MUST start only once scrolled into view (in mobile view see FR-019), and MUST pause when out of view or when the tab is hidden.
 - **FR-009**: Under a reduced-motion preference, every player MUST start paused on its first frame with a play button.
 - **FR-010**: Controls MUST be keyboard operable, and each player MUST carry an accessible name made of the character and the current animation. The character name is read from `character=` in `{{Spine file}}` on the skeleton's file page; if it is missing, the file ID is used.
 - **FR-011**: On any load failure the player MUST show a plain-text message in its own box, naming the missing file, texture, clip or skin where known; it MUST NOT break the rest of the page.
@@ -131,6 +133,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-016**: Each player MUST occupy a square box of 400×400 px, which shrinks to the available width on narrower screens while staying square. The box size is fixed before any file loads (no layout shift), and the character's setup pose is fitted inside it.
 - **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say to turn it on in Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
 - **FR-018**: `{{Spine}}` MUST check, when the page is saved, that the skeleton and atlas files exist, using `#ifexist` on the `Media:` namespace, and MUST add the page to `Category:Pages with broken Spine players` if either is missing, whether or not the reader has the gadget. Textures, clips and skins are not checked by the template.
+- **FR-019**: In mobile view (MobileFrontend), each player MUST show a keyboard-operable "Load animation" button and MUST download no runtime or Spine file until it is pressed. Pressing it loads and plays that one player, even under reduced motion, because the press is the reader's explicit request. Other players stay waiting.
 
 ### Key Entities
 
@@ -148,9 +151,9 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 - **SC-001**: At least one `Crk_` character plays through `{{Spine}}` on a live Cookie Run Wiki page for an opted-in tester.
 - **SC-002**: 100% of sets in the first bot batch play on a test page without an error message.
-- **SC-003**: A tester sees the first frame of an in-view player within 3 seconds on a typical broadband connection, with textures cached on later views.
+- **SC-003**: A tester sees the first frame of an in-view player (desktop) or of a tapped player (mobile view) within 3 seconds on a typical broadband connection, with textures cached on later views.
 - **SC-004**: A page with 10 players keeps no more than the players in view animating at any time.
-- **SC-005**: Readers who have not opted in download no Spine runtime on any page.
+- **SC-005**: Readers who have not opted in download no Spine runtime on any page, and in mobile view testers download none until they tap a player.
 - **SC-006**: Zero pages using `{{Spine}}` need a wikitext edit when the template switches to the extension (Milestone 1 check).
 - **SC-007**: Re-running the bot over an unchanged batch uploads zero files.
 
