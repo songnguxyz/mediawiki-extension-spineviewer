@@ -122,19 +122,20 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
 ## Phase 5: User Story 3 — Bot uploads the first batch (P2)
 
-**Goal**: A dry-run-first bot that uploads sets under the convention and skips duplicates and unreleased characters
+**Goal**: A dry-run-first bot that uploads sets under the convention and skips duplicates
 
 **Independent Test**: quickstart.md §4 against the dev wiki: dry run, apply, then apply again uploads 0 files
 
 - [ ] T022 [P] [US3] Write `wiki/Template/Spine_file.wikitext`, which shows the game, the character and the source, and puts the page in `Category:Spine files`
 - [ ] T023 [US3] Write `bot/upload_crk.py` (pywikibot) per contracts/bot-upload.md:
-  - read `approved.tsv` and identify each set by its file ID, with the ID prefix before the first `_`;
+  - take `--character` (required) for the `character=` value; there is no approved list;
   - name targets `Crk_` + the file name (data-model.md `Uploaded file.name`);
   - compare SHA-1 with `imageinfo` (data-model.md `Uploaded file.sha1`);
-  - write the page text with `character=` taken from `approved.tsv` (data-model.md `Uploaded file.description`, `Uploaded file.character`);
+  - write the page text with `character=` from `--character` (data-model.md `Uploaded file.description`, `Uploaded file.character`);
+  - a `--self-check` flag that asserts the naming and SHA-1 skip logic on in-memory examples and prints `ok` (constitution Principle V);
   - dry run by default, `--apply` to write, and a summary table at the end.
 - [ ] T024 [US3] Check `litmus_commands` for a file-upload job with dry-run approval (research.md R5). If one exists, note in `bot/README.md` how to run the same batch through Litmus instead
-- [ ] T025 [US3] Run quickstart.md §4 against the dev wiki: delete the hand-uploaded `cookie0679` files first, then run the dry run, apply, and apply again. Add one fake unapproved set to confirm that it is skipped
+- [ ] T025 [US3] Run quickstart.md §4 against the dev wiki: delete the hand-uploaded `cookie0679` files first, then run the dry run, apply, and apply again
 
 **Checkpoint**: The bot is proven on the dev wiki
 

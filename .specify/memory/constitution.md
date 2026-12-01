@@ -78,8 +78,9 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
 
 ## Content & Asset Rules
 
-- Sets for characters a game has not publicly announced MUST NOT be uploaded to a public wiki. Bots
-  MUST check an approved list, and manual upload paths MUST ask for confirmation.
+- Sets for characters a game has not publicly announced MUST NOT be uploaded to a public wiki. This
+  is the responsibility of the uploader: uploads are done only by trusted dataminers. Tools are not
+  required to enforce it with an approved list or a confirmation step.
 - File names follow the convention `<Prefix><game file name>`, unchanged (for example,
   `Crk_cookie0679.skel`), so texture names in the atlas resolve without renaming.
 - Game assets (skeletons, atlases, textures) MUST NOT be committed to this repository; test sets
@@ -109,4 +110,4 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
