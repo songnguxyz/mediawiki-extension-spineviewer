@@ -1,0 +1,82 @@
+# Quickstart: Spine viewer extension
+
+Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFrontend, as in 001 `runtime/README.md`), then on Cookie Run Wiki at rollout. Record results in `checklists/acceptance-dev.md` / `acceptance-live.md`.
+
+## 0. Setup
+
+1. Offline checks: each prints `ok`.
+   ```bash
+   node tests/spine.check.js
+   ```
+   ```bash
+   php tests/spine.check.php
+   ```
+   ```bash
+   python3 bot/upload_spine.py --self-check
+   ```
+2. Clone the repo into `extensions/SpineViewer` and add `contracts/config.md` to `LocalSettings.php`. Remove the 001 gadget lines from `MediaWiki:Gadgets-definition`.
+3. Licence holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
+4. Interface admin: create `MediaWiki:Spine-libraries.json` from `contracts/prefix-map.md`; copy `wiki/Template/*` to the template pages.
+5. Bureaucrat: add a test user to `dataminer`.
+
+## 1. Uploads (US2, US5)
+
+1. As the test user, upload the `cookie0679` `default` set in `Special:UploadSpine` as loose files, game `Crk`, iID `cookie0679`, set `default`, a licence from the dropdown. Expected: preview plays; names `Crk cookie0679 default.skel`, `.atlas`, `Crk cookie0679 default.png`; page text per `contracts/upload.md`.
+2. Repeat with the same set zipped. Expected: every file `same` → skipped (SC-007).
+3. Try `Special:Upload` with the `.skel`. Expected: refused, message links `Special:UploadSpine`.
+4. Fakes: a PNG renamed `.skel`, a text file renamed `.atlas`. Expected: refused with a reason (SC-004).
+5. Remove one texture from the set. Expected: refused naming the texture.
+6. A test user without `reupload` uploads a changed texture. Expected: refused naming the existing file.
+7. Open `File:Crk cookie0679 default.skel`. Expected: "Spine 3.8.99" and a playing player.
+8. Bot: `python3 bot/upload_spine.py <folder> --game Crk --iid cookie0679 --set portrait --character "…" --licence "…"` → dry run listing; `--apply` uploads; `--apply` again → all skipped.
+
+## 2. Player (US1)
+
+On `Project:Spine test`:
+
+```wikitext
+{{Spine|cookie0679}}
+{{Spine|cookie0679|portrait|sets=default}}
+<spine skeleton="Crk cookie0679 default.skel" atlas="Crk cookie0679 default.atlas" animation="idle" controls="no" />
+{{Spine}}
+```
+
+Expected:
+- Players start when scrolled into view; `idle` plays; picker groups clips by the part before `/`.
+- Loop off → clip stops on its last frame; play restarts it. Clip switch is instant.
+- Set picker on the second player; picking `default` loads it then (network panel shows the request only then).
+- Background picker changes the backdrop; full-screen button works (hidden on iPhone).
+- `controls="no"` shows no bar; `{{Spine}}` alone shows "no Spine file given".
+- Licence link opens the 3.8 notice text; console shows it once.
+- Network: no `api.php` request from the player; only `ext.spine.runtime.38` loaded.
+- Mobile view (`?useformat=mobile`): nothing downloads until "Load animation".
+- JS off: fallback image or notice.
+
+## 3. Multi-runtime (US3)
+
+Upload one `Crob_` (4.2) and one `Crwc_` (4.1) set (Verify their headers first, research E3).
+
+```wikitext
+{{Spine|cookie0679}}
+{{Spine|<iID>|game=Crwc}}
+{{Spine|<iID>|game=Crob}}
+```
+
+Expected in Chrome, Firefox, Safari: all three play at once, no console errors (SC-002); three licence texts, one per player. Then:
+- Map `Crob_` → `"4.1"` and preview: player uses 4.2 (header) and shows the mismatch warning; saved page shows none.
+- Add `"Cro_": {"game":"X","spine":"4.2"}`: `Crob_` files still use the `Crob_` entry.
+- `version="4.0"` → error naming 4.0, no fallback.
+- Add `"hide": ["^idle"]` to `Crk_` and purge: `idle` gone from the picker.
+- Save the map with a bad branch → refused.
+- Page with only `Crk_` players → only `ext.spine.runtime.38` loaded (SC-003).
+
+## 4. Rollout behaviour (US4)
+
+- Page with 10 players in view, logged out: at most 4 animate; playing a 5th pauses the least recent (SC-005).
+- Reduced motion on: all start paused on frame 0.
+- `{{Spine|nope}}` and a set with a deleted texture → page in `Category:Pages with broken Spine players` (SC-006); preview shows the error boxes.
+- First frame ≤ 3 s at 25 Mbps, cache disabled, for each branch (SC-009).
+
+## 5. Export (US6, Milestone 6)
+
+In Chrome, Firefox, Safari: Save PNG; Save loop as APNG, WebP, WebM. Expected: files download, nothing in Special:ListFiles; unsupported formats say why (SC-008); a long clip shows progress and can be cancelled. Then run the Litmus GIF job dry run, review, approve; check `Project:Spine/GIFs to delete` (SC-010).

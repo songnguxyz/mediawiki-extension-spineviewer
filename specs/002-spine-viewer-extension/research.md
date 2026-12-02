@@ -1,0 +1,129 @@
+# Research: Spine viewer extension
+
+Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are new or changed for the extension. **Verify** marks a check that needs the dev wiki or real 4.x files.
+
+## E1. MediaWiki target — Resolved
+
+- **Decision**: Target MediaWiki 1.45 (live wiki today), with `requires: >= 1.45` in `extension.json`; re-run the quickstart on 1.47 LTS after the upgrade (001 R1).
+- **Rationale**: Every API used below (tag hook, `UploadVerifyUpload`, `MimeMagicInit`, media handlers, upload stash and chunked API upload, `EditFilterMergedContent`, tracking categories, `RL\WikiModule`) exists in 1.45 and is stable in 1.47.
+- **Language**: PHP 8.1+ (1.45 minimum); JavaScript ES2017 in modules, no build step.
+
+## E2. Runtime pages as ResourceLoader modules — Resolved
+
+- **Decision**: One `RL\WikiModule` per branch, declared in `extension.json`:
+  `ext.spine.runtime.38` → `MediaWiki:Spine-runtime-3.8.js`, `ext.spine.runtime.41` → `MediaWiki:Spine-runtime-4.1.js`, `ext.spine.runtime.42` → `MediaWiki:Spine-runtime-4.2.js`. The licence holder creates those pages (clarification Q1, FR-009, FR-033).
+- **Rationale**: Same model as the 001 runtime gadget, which already proved on 1.45 that ResourceLoader wraps a wiki script page in a function, so the build's top-level `var spine` stays local to the module (001 `runtime/README.md`). Upgrading a branch is a page edit; no extension release and no host ticket.
+- **Isolation**: All three builds start with `var spine = …` (3.8: namespace IIFE; 4.1.55 and 4.2.120: `var spine = (() => {…})()`, checked in the npm `dist/iife/spine-player.js`). Inside the module wrapper each `spine` is a separate local, so three branches never overwrite one another. The source spec's build-time wrapping is therefore not needed. The iframe fallback stays documented but unbuilt.
+- **Registry**: Each runtime page ends with
+  `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<pin>' };`
+  (contract: `contracts/runtime-page.md`). The wrapper reaches runtimes only through this registry (constitution I).
+- **Who may save**: `.js` pages in the MediaWiki namespace need `editsitejs` (interface-admin), and constitution I lets only the licence holder save runtime pages. → The licence holder needs interface-admin on the dev and the live wiki; nobody pastes on their behalf.
+- **CSS**: No runtime CSS is loaded. The wrapper draws its own controls (`showControls: false`, 001 R8), so `spine-player.css` of each branch (same class names, different rules) is never mixed on one page.
+
+## E3. Pinned releases for 4.1 and 4.2 — Proposed, Verify
+
+| Branch | Pin | Source | Licence text in that release |
+| --- | --- | --- | --- |
+| 3.8 | git `3.8` @ `8b4844b` (001 R2) | `spine-ts/build/spine-player.js` | "Last updated January 1, 2020" |
+| 4.1 | npm `@esotericsoftware/spine-player@4.1.55` (`v4.1-latest`) | `dist/iife/spine-player.js` | "Last updated May 1, 2019" (package `LICENSE`) |
+| 4.2 | npm `@esotericsoftware/spine-player@4.2.120` (`v4.2-latest`) | `dist/iife/spine-player.js` | "Last updated April 5, 2025" (package `LICENSE`) |
+
+- **Rationale**: The npm IIFE build is a single file with no build step; the latest patch of a branch reads every export of that branch (`4.1.24` and `4.2.43` data).
+- **Licence texts differ per release** (FR-032): notice pages are `MediaWiki:Spine-runtimes-license-3.8-8b4844b`, `…-4.1.55`, `…-4.2.120`, each holding its own `LICENSE`. The npm builds carry no header comment, so the licence holder pastes the package `LICENSE` text as the header and as `SPINE_LICENSE_NOTICE` (same as 001 R2).
+- **Verify before pinning** (spec assumption): read the version string from one real `Crwc_` and one `Crob_` skeleton (E5 parser) and play them in the pinned build on the dev wiki.
+
+## E4. One adapter for all three players — Resolved
+
+Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844b` (001 R2/R8), and `dist/Player.d.ts` + `validateConfig` of 4.1.55 and 4.2.120.
+
+| Config / member | 3.8 | 4.1.55 | 4.2.120 |
+| --- | --- | --- | --- |
+| `skelUrl` / `jsonUrl` | yes | `skelUrl` → `binaryUrl`, `jsonUrl` | `skelUrl` → `skeleton`, `jsonUrl` → `skeleton` |
+| `atlasUrl` | yes | yes | yes (→ `atlas`) |
+| `rawDataURIs`, `alpha`, `backgroundColor`, `premultipliedAlpha`, `showControls`, `animation`, `skin`, `success`, `error` | yes | yes | yes |
+| `setAnimation(name, loop)`, `play()`, `pause()`, `speed`, `skeleton` | yes | yes | yes |
+| `dispose()` | no (`stopRendering()`) | yes | yes |
+
+- **Decision**: One config builder in the wrapper, using only the common names (`skelUrl`/`jsonUrl`, `atlasUrl`, …). Disposal calls `dispose()` when present, else `stopRendering()`. No per-branch adapter file; the source spec's "one adapter per branch" collapses to one, because the fields match.
+- **Premultiplied alpha**: `Crk_` textures are straight alpha (001 R11); other games are unknown. Added to the prefix map as an optional `"premultipliedAlpha"` per prefix, default `false` (contract `prefix-map.md`). **Verify** with real `Crob_`/`Crwc_` textures.
+
+## E5. Reading the Spine version from a skeleton — Resolved
+
+- **JSON**: `skeleton.spine` (all branches).
+- **Binary `.skel`**:
+  - 3.8: `string hash`, then `string version`.
+  - 4.x: `int32 lowHash`, `int32 highHash` (8 bytes), then `string version` (checked in 4.1.55 and 4.2.120 `SkeletonBinary`).
+  - `string` = varint byte count (0 → null, 1 → empty, else n−1 UTF-8 bytes), the same in every branch.
+- **Decision**: `SpineFile::version( $bytes )` tries the 4.x layout first, then 3.8, and accepts only a result matching `/^\d+\.\d+\.\d+$/`. This uses only the first ~64 bytes. One pure PHP function, covered by `php tests/spine.check.php`.
+- **Atlas parse** (FR-006): page names are the first non-blank line and each non-blank line after a blank line (001 `atlasPages`); valid when at least one page exists and every page has a `size:` line. 4.x atlases use the same page/region layout (`pma:` and `scale:` keys are added; ignored).
+
+## E6. Upload checks and version metadata — Resolved
+
+- **MIME**: The extension registers types itself in `MimeMagicInit` (`application/x-spine-skel skel`, `text/plain atlas`, keeps `application/json json`), so the host only adds `skel`, `atlas`, `json` to `$wgFileExtensions` (the 1.45 local test needed `text/plain atlas`, 001 R4).
+- **Content check**: `UploadVerifyFile` runs `SpineFile` on every `.skel`/`.atlas`/`.json` upload. A `.json` without a `skeleton` object is left to the normal rules (FR-006).
+- **Who may upload** (FR-005a): `UploadVerifyUpload` refuses `.skel`, `.atlas` and Spine `.json` unless the upload comes from `Special:UploadSpine`'s API module or from the API by a user with `spine-upload`. The plain `Special:Upload` form is refused for everyone with a message linking `Special:UploadSpine`.
+- **Version metadata** (FR-007): A `MediaHandler` for `application/x-spine-skel` and Spine JSON returns `[ 'spineVersion' => '3.8.99' ]` from `getSizeAndMetadata()`; MediaWiki stores it per file revision in `img_metadata`/`oi_metadata`. `getLongDesc()` shows "Spine 3.8.99". Files uploaded before the extension get the metadata on first use (`File::upgradeRow()` path) or with `refreshImageMetadata.php`.
+- **File-page player** (FR-008): `ImageOpenShowImageInlineBefore` adds a player for skeleton pages, using the atlas with the same base name.
+
+## E7. Server-side resolution in the tag — Resolved
+
+- **Decision**: The `<spine>` tag resolves everything at parse time and writes it into the placeholder's `data-spine` JSON: file URLs (skeleton, atlas, every texture), the branch, hidden-clip patterns, premultiplied alpha, the character name (from `{{Spine file|character=}}`, 001 R8) and the same for each `sets=` entry. The client makes **no API queries**.
+- **Rationale**: The server already needs the atlas pages, the stored version and the map to set the tracking category (FR-020) and the preview warning (FR-012). Sending the result saves the client one or two round trips per player (SC-009) and keeps the map out of the client.
+- **Freshness**: The tag registers every skeleton, atlas and texture with `ParserOutput::addImage()`, so uploads and deletions re-render the page through normal links updates. Map edits do not; they apply as pages re-render (parser cache expiry or purge). Accepted: the map changes rarely; a note on the map page tells admins to purge pages they care about.
+- **Preview-only warning**: `ParserOptions::getIsPreview()` gates the map/header mismatch warning (FR-012).
+- **Tracking**: `ParserOutput::addTrackingCategory( 'spine-broken-category' )` with the message holding `Pages with broken Spine players`, the name 001's template already uses.
+- **Cost**: One atlas read (≤ a few KB) and one description-page read per set; both from local file storage and the revision store, cached by the parser cache.
+
+## E8. Choosing the branch — Resolved
+
+- Order (FR-011): `version=` → header version when the map entry is `null`, no prefix matches, or the header disagrees → map. Prefix match on the DB key (`Crk_cookie0679_default.skel` matches `Crk_`), longest wins.
+- Branch from version: `major.minor` (`3.8.99` → `3.8`). Supported branches are those listed in `$wgSpineRuntimeBranches` (default `[ '3.8', '4.1', '4.2' ]`) whose runtime page exists. Anything else is the "no runtime" error (FR-013, FR-033).
+
+## E9. Prefix map page — Resolved
+
+- `MediaWiki:Spine-libraries.json` gets the core JSON content model automatically (`.json` suffix in the MediaWiki namespace). Editing needs `editsitejson` (interface admins), as the spec asks.
+- `EditFilterMergedContent` validates the structure (contract `prefix-map.md`) and refuses unknown branches (FR-015). If the page is missing or broken at parse time, the header version decides and previews warn (edge case).
+
+## E10. Special:UploadSpine — Resolved
+
+- **Flow**: The special page is a small JS app on top of core pieces:
+  1. Files (or one zip) go to the upload stash with `mw.Api().chunkedUploadToStash()` (core, chunked, bounded by `$wgMaxUploadSize`; clarification on stash).
+  2. `action=spineupload&step=check` (extension API module) reads the stashed files, unpacks a zip server-side with PHP `ZipArchive` into new stash entries (the zip itself is discarded), checks the set (FR-024), and returns the planned names, overwrite list and preview URLs.
+  3. The page plays the preview from the stash URLs with the normal player.
+  4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text `{{Spine file|…}}` + the licence tag, and reports per-file results (FR-025).
+- **Licence dropdown**: Core `Licenses` form field (the one `Special:Upload` uses, built from `MediaWiki:Licenses`), rendered by the special page's `HTMLForm`.
+- **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`). Overwrites also need core `reupload` (FR-025).
+- **Zip limits**: entries ≤ 50, no folders deeper than one level, total unpacked ≤ `$wgMaxUploadSize`; reject anything else (edge case: zip bomb).
+- **Host dependency**: PHP `zip` extension. **Verify** on the host; if missing, the form accepts loose files only and says so.
+- **Bot**: unchanged path (API `action=upload`), allowed by `spine-upload` on the bot account; `bot/upload_crk.py` is renamed and updated to the new names and `--licence` (contract `upload.md`).
+
+## E11. Player cap, loop, picker, sets, full screen, background — Resolved
+
+- **Cap** (FR-018): A page-level list of running players; starting one beyond `$wgSpineMaxPlaying` (default 4, exported through `mw.config`) pauses the least recently started one. Waiting players show their first frame (reduced motion path of 001).
+- **Loop toggle**: `setAnimation( name, loop )`; with loop off, pause on the track's `complete` listener and keep the last frame.
+- **Grouped picker** (FR-004b): native `<select>` with `<optgroup>` per prefix before the first `/`; keyboard support is native.
+- **Sets** (FR-001a): the set picker swaps the stage: dispose the current player (E4), build a new one from that set's resolved data, loading its runtime branch on demand.
+- **Full screen**: `element.requestFullscreen()` on the player box; hidden when `document.fullscreenEnabled` is false (iPhone Safari).
+- **Background picker**: sets the canvas container's CSS background (the canvas stays transparent), so changing it needs no player rebuild; export uses the same colour.
+
+## E12. Export (Milestone 6) — Resolved in outline, built later
+
+- **Frames**: Pause the player and render the clip frame by frame at a fixed 30 fps (`animationState.update(dt)` → `apply` → `skeleton.updateWorldTransform()` → draw), reading each frame with `canvas.toBlob()`. Requires `preserveDrawingBuffer: true` only while exporting (rebuild the player for export). 1× speed, one cycle = clip duration (FR-028).
+- **PNG**: `toBlob('image/png')` of the current frame.
+- **APNG**: assemble from the per-frame PNGs: keep the first frame's `IDAT`, turn later frames' `IDAT` into `fdAT` with sequence numbers, add `acTL`/`fcTL`, recompute CRCs. About 80 lines, no library; the "bundled encoder" of the source spec is this file.
+- **Animated WebP**: `toBlob('image/webp')` per frame where supported (Chrome, Firefox; not Safari), wrapped into a RIFF `ANIM`/`ANMF` container. About 60 lines, no library.
+- **WebM**: `MediaRecorder` on `canvas.captureStream()` while stepping frames; VP9 with alpha where `MediaRecorder.isTypeSupported('video/webm;codecs=vp9')`.
+- **Unsupported formats** show a short reason (FR-028); progress and cancel via a `<progress>` and an abort flag (FR-029).
+- **Licence (b)**: export writes images/video only, never skeleton or atlas data.
+
+## E13. GIF phase-out (Milestone 6) — Resolved in outline
+
+- A Litmus job replaces `[[File:<gif>]]` uses with `{{Spine|…}}` from a reviewed mapping table (GIF name → iID, set, clip), dry run first, then human approval (FR-030, constitution). **Verify** with `litmus_commands` that a "replace text from a list" job exists; otherwise a pywikibot `replace.py` run with the same table.
+- Replaced GIFs are listed on `Project:Spine/GIFs to delete` (generated from the same table).
+
+## E14. Checks — Resolved
+
+- `node tests/spine.check.js`: helpers in `resources/ext.spine/helpers.js` (clip grouping, set picker data, cap queue, APNG/WebP muxing of tiny fixtures).
+- `php tests/spine.check.php`: `SpineFile` version and atlas parsing on byte fixtures built inside the test (no game assets in the repo), prefix matching and branch choice, file-name building.
+- `python3 bot/upload_spine.py --self-check`.
+- No PHPUnit or browser test framework (constitution V); end-to-end checks are the quickstart on the dev wiki.

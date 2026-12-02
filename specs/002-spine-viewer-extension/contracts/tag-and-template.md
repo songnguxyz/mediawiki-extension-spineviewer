@@ -1,0 +1,66 @@
+# Contract: `<spine>` tag and `{{Spine}}`
+
+Frozen from the extension's first live release (constitution II). Parameters may be added later; existing ones keep their meaning.
+
+## `{{Spine}}` (Template:Spine)
+
+```wikitext
+{{Spine|<iID>|<set>|game=|sets=|animation=|animations=|skin=|controls=|width=|height=|background=|fallback=|skeleton=|atlas=}}
+```
+
+| Param | Default | Meaning |
+| --- | --- | --- |
+| `1` | — (required unless `skeleton=` and `atlas=`) | In-game ID (`cookie0679`) |
+| `2` | `default` | Set name |
+| `game` | `Crk` | Short game prefix |
+| `sets` | — | Extra set names for the same iID and game, comma-separated |
+| `skeleton`, `atlas` | built | Override the built names one by one |
+| others | as `<spine>` | Passed through |
+
+Output: `{{#tag:spine||skeleton=<game> <iID> <set>.skel|atlas=<game> <iID> <set>.atlas|sets=<game> <iID> <s>.skel,…|…}}`.
+With no `1`, `skeleton` or `atlas`: the error box "no Spine file given" (edge case) and the tracking category.
+
+Examples:
+
+```wikitext
+{{Spine|cookie0679}}
+{{Spine|cookie0679|portrait|sets=acquire 05}}
+{{Spine|cookie0012|game=Crob|animation=run}}
+```
+
+## `<spine>` tag
+
+```wikitext
+<spine skeleton="Crk cookie0679 default.skel" atlas="Crk cookie0679 default.atlas" animation="idle" />
+```
+
+| Attribute | Required | Default | Meaning |
+| --- | --- | --- | --- |
+| `skeleton` | yes | — | File name of the `.skel` or `.json`, without `File:` |
+| `atlas` | yes | — | File name of the `.atlas` |
+| `sets` | no | — | Extra skeleton file names, comma-separated; each uses the atlas with the same base name |
+| `animation` | no | `idle` if present, else first clip | Clip on load (first set only) |
+| `animations` | no | all clips not hidden | Clips offered, in order (first set only) |
+| `skin` | no | `default` | Skin on load (first set only) |
+| `controls` | no | `yes` | `no` hides the control bar |
+| `width` / `height` | no | `400` / `400` | Box size in px; shrinks to the column width keeping the ratio |
+| `background` | no | transparent | CSS colour |
+| `fallback` | no | text notice | Existing wiki image shown without JS/WebGL |
+| `version` | no | automatic | Forces a branch (`3.8`, `4.1`, `4.2`); edge cases only |
+
+## Placeholder HTML (server → client)
+
+```html
+<div class="spine-player" role="region" aria-label="<character> – <animation>"
+     style="width:400px;max-width:100%;aspect-ratio:400/400"
+     data-spine='{"sets":[…],"animation":"idle",…}'>
+  <!-- fallback image or <span class="spine-notice">…</span> -->
+</div>
+```
+
+`data-spine` follows data-model.md "Player". Server-detected errors are rendered as a Codex error box inside the placeholder (and in `sets[i].error`), so they show without JS too.
+
+## Tracking and warnings
+
+- `Category:Pages with broken Spine players` (message `spine-broken-category`): missing skeleton or atlas, missing texture, no supported runtime — for any listed set.
+- Preview only: map/header mismatch warning naming both versions; prefix map missing or invalid.
