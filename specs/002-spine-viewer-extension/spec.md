@@ -20,6 +20,10 @@
 - Q: Do others who change code around the runtimes need their own Spine licence? → A: Wrapper code: no. Runtime code: yes, so runtime pages stay with the licence holder (Pisces; constitution 1.2.1).
 - Q: Does a fork inherit the licence holder's licence? → A: No; whoever forks and integrates the runtimes needs their own Spine licence (Pisces; constitution 1.2.2).
 - Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–4 are done; the gadget stays until then. Milestones 5 and 6 follow later as updates.
+- Q: Who gets the "Open files from computer" button once the player is open to all readers? → A: Nobody; the extension drops it (001 FR-020 is not carried over).
+- Q: Where do the extra actions (save image/loop, licence) sit on the player? → A: As in 001, visible on the player: the control bar gets "Save PNG" and "Save loop" buttons, and the small "Spine Runtimes License" link stays below it. No overflow (⋯) menu.
+- Q: Does the player have a full-screen button? → A: Yes, on the control bar; Esc leaves full screen.
+- Q: May readers change the background on the player itself, not only when exporting? → A: Yes: a background picker on the control bar (transparent, light, dark, custom colour); the choice is not kept after a reload. Placed on the bar, since there is no overflow menu.
 
 ## Context
 
@@ -31,7 +35,7 @@ Spine data plays only in a runtime of the same branch: 3.8, 4.0, 4.1 and 4.2 can
 | Cookie Run: OvenBreak | `Crob_` | 4.2.43 | Datamine, to confirm from file headers |
 | Cookie Run: Witch's Castle | `Crwc_` | 4.1.24 | Datamine, to confirm from file headers |
 
-Spec 001 shipped a gadget for administrators who opt in, playing `Crk_` (3.8) only, behind the `{{Spine}}` template. This feature replaces that gadget with a wiki extension, adds the other games, and opens the player to every reader. The behaviour fixed by 001 (template parameters, file naming, controls, pausing, mobile tap-to-load, local files, licence dialog, error category) carries over unless a requirement below says otherwise.
+Spec 001 shipped a gadget for administrators who opt in, playing `Crk_` (3.8) only, behind the `{{Spine}}` template. This feature replaces that gadget with a wiki extension, adds the other games, and opens the player to every reader. The behaviour fixed by 001 (template parameters, file naming, controls, pausing, mobile tap-to-load, licence dialog, error category) carries over unless a requirement below says otherwise.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -160,7 +164,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - The file page of an atlas or texture: no player (only the skeleton's page has one).
 - A reader exports a very long loop: a progress indicator is shown and the export can be cancelled.
 - The player cap is reached and the reader presses play on a waiting player: it starts, and the least recently started one pauses.
-- A local-files set (001 FR-020) of version 4.1 or 4.2: it plays in the matching runtime, since local files follow the header version.
+- `{{Spine}}` with no parameters (the 001 empty local-files player): shows the error box "no Spine file given" instead of a player.
+- Full screen on a browser that does not allow it (for example iPhone Safari outside a video): the button is not shown.
 
 ## Requirements *(mandatory)*
 
@@ -171,7 +176,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width`/`height` (default 400 px each), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of the technical spec and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
 - **FR-002**: `{{Spine}}` MUST output the `<spine>` tag with the same parameters it takes today, and no page using it MUST need an edit (constitution II).
 - **FR-003**: Without JavaScript or WebGL, the player area MUST show the `fallback=` image (an existing wiki image) or, if none, a short text notice. The server MUST NOT pre-render frames, GIFs or videos.
-- **FR-004**: The 001 behaviours MUST carry over to the extension's player: square box that shrinks on narrow screens without layout shift, play/pause and animation, skin and speed pickers, start in view and pause off screen or in a hidden tab, mobile tap-to-load, "Open files from computer", keyboard operation, accessible name (character + animation), Codex CSS-only controls, the licence console notice and dialog, and texture lookup (prefix + atlas name, then the name as written).
+- **FR-004**: The 001 behaviours MUST carry over to the extension's player: square box that shrinks on narrow screens without layout shift, play/pause and animation, skin and speed pickers, start in view and pause off screen or in a hidden tab, mobile tap-to-load, keyboard operation, accessible name (character + animation), Codex CSS-only controls, the licence console notice and dialog, and texture lookup (prefix + atlas name, then the name as written). The "Open files from computer" button of 001 (FR-020, FR-021) MUST NOT be carried over.
+- **FR-004a**: The control bar MUST hold, as visible controls: play/pause, animation, skin and speed pickers, a background picker (transparent, light, dark, custom colour; starts at the tag's `background=`, not kept after a reload), "Save PNG" and "Save loop" buttons (FR-027), and a full-screen button (Esc leaves; hidden where the browser does not allow it). The small "Spine Runtimes License" link stays below the bar. All of them MUST be keyboard operable, and the bar MUST wrap onto more lines on narrow screens rather than scroll sideways. `controls=no` hides the whole bar.
 - **FR-005**: Without JavaScript the `fallback=` image MUST keep its size, so the page does not jump when the player replaces it.
 
 #### Uploads and file pages (Milestone 2)
@@ -209,7 +215,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 #### Export and GIF phase-out (Milestone 6)
 
-- **FR-027**: The player MUST offer "Save as PNG" of the current pose, and loop export as APNG, animated WebP and WebM, with a transparent or chosen background, encoded in the reader's browser and downloaded directly; nothing is uploaded or stored on the wiki.
+- **FR-027**: The player MUST offer "Save as PNG" of the current pose, and loop export as APNG, animated WebP and WebM, with the background currently picked on the player (transparent by default) or one chosen in the save dialog, encoded in the reader's browser and downloaded directly; nothing is uploaded or stored on the wiki.
 - **FR-028**: Loops MUST export one full cycle of the current clip at 1× speed with the current skin; formats the browser cannot encode MUST be shown as unsupported; hidden clips MUST NOT be exportable.
 - **FR-029**: Long exports MUST show progress and be cancellable.
 - **FR-030**: GIFs MUST be replaced by a Litmus bot job that runs as a dry run first and writes only after a person reviews the diff and approves (constitution, Content & Asset Rules). The replaced GIFs MUST be listed on a maintenance page for deletion review by administrators; nothing is deleted automatically.
