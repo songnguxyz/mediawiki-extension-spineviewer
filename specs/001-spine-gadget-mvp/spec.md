@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: Complete (live rollout tasks T002, T006, T028–T038 left open: blocked on host whitelist and licence holder)
 
 ## Clarifications
 
