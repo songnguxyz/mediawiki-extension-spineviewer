@@ -32,4 +32,5 @@
 ## Notes
 
 - Wiki-domain names (`<spine>`, `MediaWiki:Spine-libraries.json`, `Special:UploadSpine`, file prefixes, Spine branches) are the product's user-facing interface, not implementation choices, so they stay in the spec as in 001.
-- Deviations from the source technical spec, decided by the constitution: file names use game file IDs (not character names); no approved list or confirmation step for unreleased characters; opening to all readers is gated on Esoteric's answer (FR-017).
+- Deviations from the source technical spec, decided by the constitution: no approved list or confirmation step for unreleased characters; opening to all readers is gated on Esoteric's answer (FR-017).
+- File naming is an open question for the admin team (spec Open Questions); the 001 convention applies until then.

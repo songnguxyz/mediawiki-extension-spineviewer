@@ -190,7 +190,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **FR-022**: `Special:UploadSpine` MUST require a new `spine-upload` right, granted by default to a new `dataminer` group that bureaucrats manage.
 - **FR-023**: It MUST accept several files or one `.zip` holding one set; a zip MUST be unpacked on the server and never stored as a zip, and the unpacked total MUST respect the wiki's upload size limit.
 - **FR-024**: Before saving, it MUST check that the skeleton and atlas parse, that the skeleton's version matches the prefix map for its prefix (when the map gives one), and that every texture named in the atlas is in the set or already on the wiki, and MUST show a playing preview.
-- **FR-025**: It MUST save each file separately, named by the convention (`<Prefix><game file name>`, unchanged) and described with `{{Spine file|game=|character=|source=datamine}}` exactly as the bot does, skipping files whose content matches the current revision, and MUST report which files saved if any fail.
+- **FR-025**: It MUST save each file separately, named by the wiki's file naming convention (see Open Questions) and described with `{{Spine file|game=|character=|source=datamine}}` exactly as the bot does, skipping files whose content matches the current revision, and MUST report which files saved if any fail.
 - **FR-026**: The form MUST ask for the character name (for `character=`) and the game (from the prefix map); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).
 
 #### Export and GIF phase-out (Milestone 6)
@@ -236,7 +236,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 ## Assumptions
 
 - The wiki host will install a custom extension and allow its site settings (file types, MIME mapping, upload hook, rights); until then all work and acceptance runs on a private wiki on the live wiki's MediaWiki version.
-- File naming stays as in 001 and the constitution: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), not character names; the character goes only in `{{Spine file|character=}}`.
+- Until the open question on file naming is settled, the 001 convention applies: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), with the character only in `{{Spine file|character=}}`.
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not bundled.
 - Opening the player to all readers waits on Esoteric's answer; until then the audience setting stays at the 001 opt-in group, and Milestones 1–3, 5 and 6 can still be built and tested in that group.
 - The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives; generalising it to other prefixes is a small follow-up, not part of this spec.
@@ -244,3 +244,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
 - The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
 - Publishing the extension for other wikis is out of scope and depends on Esoteric's answer.
+
+## Open Questions
+
+- **File naming**: game file ID (`Crk_cookie0679.skel`, as in 001 and the constitution) or character name (`Crk_Pure_Vanilla_Cookie.skel`, as in the technical spec). Pisces will settle this with the wiki's admin team. Whatever is chosen, `{{Spine}}` must keep working for pages written under 001 (constitution II); choosing character names needs a constitution amendment (Content & Asset Rules) and touches `Special:UploadSpine` (FR-025), the bot and the texture lookup.
