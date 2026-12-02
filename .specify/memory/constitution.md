@@ -13,8 +13,10 @@
   and each pinned runtime MUST have an on-wiki notice page linked from the player or gadget.
 - Runtime code MUST NOT be relicensed under GPL, LGPL, BSD, MIT or the wiki's content licence, and
   MUST NOT be committed to this repository.
-- Widening who may use the player (for example, all readers) MUST wait for Esoteric's answer on
-  licence scope.
+- The licence holder's Spine Editor licence covers integrating the runtimes on the public wiki
+  under clause (a) of the Spine Runtimes License, so the player MAY be open to all readers. Until
+  Esoteric answers whether others who change code around the runtimes need their own licence,
+  only the licence holder edits runtime pages (see the first rule).
 
 Rationale: The Spine Runtimes License allows a public website only through the integrator's
 licence; mixing code would void the separation Esoteric asks for.
@@ -110,4 +112,4 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

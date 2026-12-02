@@ -13,9 +13,10 @@
 ### Session 2026-12-02
 
 - Q: How does runtime code for 3.8, 4.1 and 4.2 reach the wiki, given it is not committed here and only the licence holder may create or edit it? → A: As on-wiki `MediaWiki:` pages created by the licence holder (as in 001); the extension loads each one as its own ResourceLoader module. Upgrades need no host ticket.
-- Q: Where do the operating settings (who sees the player; how many players run at once) live, and who changes them? → A: In the host's site configuration (LocalSettings); each change is a ticket to the host.
+- Q: Where do the operating settings (how many players run at once) live, and who changes them? → A: In the host's site configuration (LocalSettings); each change is a ticket to the host.
 - Q: Who replaces animated GIFs of Spine characters with `{{Spine}}` in the GIF phase-out? → A: A Litmus bot job: dry run, a person reviews the diff and approves; replaced GIFs go on a list for administrators to review for deletion.
 - Q: May `Special:UploadSpine` overwrite existing files (new revisions when a game updates a character)? → A: Yes, but only for users who also hold the wiki's `reupload` right, and the preview warns which files will be overwritten; files with identical content are skipped.
+- Q: Must opening the player to all readers wait for Esoteric's answer? → A: No (Pisces): the licence holder's licence covers a public website under clause (a) of the Spine Runtimes License, as other public Spine viewers do; constitution amended to 1.2.0. The extension serves all readers, with no audience setting.
 - Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–4 are done; the gadget stays until then. Milestones 5 and 6 follow later as updates.
 
 ## Context
@@ -28,7 +29,7 @@ Spine data plays only in a runtime of the same branch: 3.8, 4.0, 4.1 and 4.2 can
 | Cookie Run: OvenBreak | `Crob_` | 4.2.43 | Datamine, to confirm from file headers |
 | Cookie Run: Witch's Castle | `Crwc_` | 4.1.24 | Datamine, to confirm from file headers |
 
-Spec 001 shipped a gadget for administrators who opt in, playing `Crk_` (3.8) only, behind the `{{Spine}}` template. This feature replaces that gadget with a wiki extension, adds the other games, and takes the player to every reader once Esoteric confirms the licence scope. The behaviour fixed by 001 (template parameters, file naming, controls, pausing, mobile tap-to-load, local files, licence dialog, error category) carries over unless a requirement below says otherwise.
+Spec 001 shipped a gadget for administrators who opt in, playing `Crk_` (3.8) only, behind the `{{Spine}}` template. This feature replaces that gadget with a wiki extension, adds the other games, and opens the player to every reader. The behaviour fixed by 001 (template parameters, file naming, controls, pausing, mobile tap-to-load, local files, licence dialog, error category) carries over unless a requirement below says otherwise.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -89,16 +90,16 @@ An editor builds a cross-game comparison page with a Kingdom, an OvenBreak and a
 
 ### User Story 4 - Every reader sees players, and broken ones are tracked (Priority: P2) · Milestone 4
 
-Once Esoteric confirms the licence scope, the player is open to all readers, logged in or not. Pages with many players stay light, readers who prefer less motion get paused players, and editors find broken players through a category.
+When the extension goes live, the player is open to all readers, logged in or not. Pages with many players stay light, readers who prefer less motion get paused players, and editors find broken players through a category.
 
-**Why this priority**: This is the public launch; it depends on US1–US3 and on Esoteric's answer.
+**Why this priority**: This is the public launch; it depends on US1–US3.
 
-**Independent Test**: With the audience switch set to all readers, a logged-out reader opens a page with 10 players: at most 4 animate at once, the rest wait on their first frame until clicked. A page with a missing texture is listed in `Category:Pages with broken Spine players`.
+**Independent Test**: A logged-out reader opens a page with 10 players: at most 4 animate at once, the rest wait on their first frame until clicked. A page with a missing texture is listed in `Category:Pages with broken Spine players`.
 
 **Acceptance Scenarios**:
 
-1. **Given** the audience is still limited (before Esoteric's answer), **When** a reader outside that audience views a page with a player, **Then** they see the 001 text notice and download no runtime.
-2. **Given** the audience is set to all readers, **When** a logged-out reader views a page with a player, **Then** the player works for them.
+1. **Given** the extension is live, **When** a logged-out reader views a page with a player, **Then** the player works for them with no opt-in.
+2. **Given** a reader views a page with no player, **When** it loads, **Then** no runtime is downloaded.
 3. **Given** a page with more players in view than the cap (default 4), **When** it loads, **Then** at most that many animate; the others show their first frame and start when clicked, pausing the least recently started one.
 4. **Given** reduced motion is requested, **When** the page loads, **Then** every player starts paused on its first frame with a play button.
 5. **Given** a page whose player names a missing skeleton, atlas or texture, or a version with no runtime, **When** the page is saved, **Then** it is added to `Category:Pages with broken Spine players`, and a preview shows the error box.
@@ -190,7 +191,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 #### Rollout (Milestone 4)
 
-- **FR-017**: Who sees the player MUST be a single setting in the host's site configuration, changed through a ticket to the host, with two values: the 001 audience (administrators who opt in from preferences) and all readers. It MUST stay on the 001 audience until Esoteric confirms the licence scope (constitution I); readers outside the audience get the 001 text notice and no runtime.
+- **FR-017**: Once the extension is live, the player MUST work for every reader, logged in or not, with no opt-in and no audience setting (constitution I, v1.2.0). The 001 notice for readers without the gadget is retired with the gadget.
 - **FR-018**: At most a set number of players (default 4, set in the host's site configuration) MAY animate at once on a page; others MUST wait on their first frame until clicked, and starting one beyond the cap MUST pause the least recently started one.
 - **FR-019**: Under a reduced-motion preference, every player MUST start paused on its first frame with a play button (as in 001).
 - **FR-020**: Errors MUST show as a visible box naming the cause (missing skeleton or atlas; missing texture and the names tried; version with no runtime; general load error with the version used), and on save the page MUST be added to `Category:Pages with broken Spine players` for every cause the server can detect without running a runtime: missing skeleton or atlas, missing texture named in the atlas, and a version with no supported runtime.
@@ -227,7 +228,6 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **Runtime branch**: one supported, pinned Spine runtime (3.8, 4.1, 4.2), held on its own on-wiki runtime page created by the licence holder, with its notice page.
 - **Player**: one `<spine>` tag on a page, with its set, clips, skin, size, background and fallback.
 - **Dataminer**: a user in the `dataminer` group, holding `spine-upload`.
-- **Audience setting**: who gets the player: the 001 opt-in group or all readers.
 
 ## Success Criteria *(mandatory)*
 
@@ -235,7 +235,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 - **SC-001**: 100% of pages using `{{Spine}}` before the switch play under the extension with zero wikitext edits.
 - **SC-002**: One test page plays a 3.8, a 4.1 and a 4.2 set side by side with zero console errors in current Chrome, Firefox and Safari.
-- **SC-003**: A page with only `Crk_` sets downloads only the 3.8 runtime; readers outside the audience download no runtime.
+- **SC-003**: A page with only `Crk_` sets downloads only the 3.8 runtime; pages without a player download no runtime.
 - **SC-004**: 100% of non-Spine files uploaded as `.skel`, `.atlas` or Spine-shaped `.json` in the validation test set are refused, and 100% of real exports in it are accepted with the correct version stored.
 - **SC-005**: On a page with 10 players in view, no more than the cap (4 by default) animate at any time.
 - **SC-006**: Every page saved with a missing skeleton, atlas or texture, or an unsupported version, appears in `Category:Pages with broken Spine players` within the normal category update delay.
@@ -250,7 +250,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - Until the open question on file naming is settled, the 001 convention applies: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), with the character only in `{{Spine file|character=}}`.
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not supported.
 - The extension goes onto Cookie Run Wiki once, when Milestones 1–4 pass on the private wiki; the 001 gadget keeps running until that switch. Milestones 5 and 6 ship later as extension updates.
-- Opening the player to all readers waits on Esoteric's answer; until then the audience setting stays at the 001 opt-in group, and Milestones 1–3, 5 and 6 can still be built and tested in that group.
+- Esoteric's answer is still pending only on whether others who change code around the runtimes need their own licence; until then only the licence holder edits runtime pages.
 - The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives; generalising it to other prefixes is a small follow-up, not part of this spec.
 - APNG export needs an encoder bundled with the extension; WebM and animated WebP use what the browser offers.
 - If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
