@@ -30,6 +30,11 @@
 - Q: How do uploaded Spine files state their copyright/licence? → A: With the wiki's existing licence template for game assets, added by `Special:UploadSpine` and the bot next to `{{Spine file}}`; the template's name is supplied at plan time.
 - Q: Which image formats may textures use? → A: PNG only; an atlas naming any other format makes the set refused with a message.
 
+- Q: How does a clip play once the reader picks it? → A: A loop toggle on the control bar, on by default; with it off, the clip plays once and stops on its last frame.
+- Q: How does the animation picker show sets with many clips (30+)? → A: Grouped by the part of the clip name before the first `/` (`skill/attack` under "skill"); clips without `/` come first, ungrouped.
+- Q: Can one player switch between a character's several sets (`cookie0679`, `cookie0679_portrait`, `cookie0679_acquire_05`)? → A: Yes: a new optional `sets=` parameter lists extra sets, and the player gets a set picker; a set is downloaded only when picked.
+- Q: How does the player change from one clip to another? → A: At once: the new clip starts from its first frame, with no crossfade.
+
 ## Context
 
 Spine data plays only in a runtime of the same branch: 3.8, 4.0, 4.1 and 4.2 cannot read each other's files. Cookie Run Wiki covers several games that export with different branches, all in one file repository, told apart only by the file-name prefix.
@@ -172,6 +177,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - A reader exports a very long loop: a progress indicator is shown and the export can be cancelled.
 - The player cap is reached and the reader presses play on a waiting player: it starts, and the least recently started one pauses.
 - `{{Spine}}` with no parameters (the 001 empty local-files player): shows the error box "no Spine file given" instead of a player.
+- `sets=` names a set whose skeleton or atlas is missing: the set still appears in the picker; picking it shows the error box for that set, and the page is tracked (FR-020). The other sets keep working.
+- A clip with several `/` (`skill/a/b`): grouped under the part before the first `/` ("skill"), shown with its full name.
 - Full screen on a browser that does not allow it (for example iPhone Safari outside a video): the button is not shown.
 
 ## Requirements *(mandatory)*
@@ -181,10 +188,12 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Tag and template (Milestone 1)
 
 - **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width`/`height` (default 400 px each), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of the technical spec and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
+- **FR-001a**: The tag and `{{Spine}}` MUST accept an optional `sets=` parameter: a comma-separated list of extra sets for the same player (in `{{Spine}}`, file IDs such as `cookie0679_portrait`; in `<spine>`, skeleton file names whose atlas has the same base name). The player then MUST show a set picker listing the first set and the extra ones in that order; a set MUST be downloaded only when picked, and switching set resets the clip and skin to that set's defaults (`animation=`, `animations=` and `skin=` apply to the first set only). Each set picks its own runtime branch (FR-011). On save, every listed set's skeleton and atlas are checked for FR-020.
 - **FR-002**: `{{Spine}}` MUST output the `<spine>` tag with the same parameters it takes today, and no page using it MUST need an edit (constitution II).
 - **FR-003**: Without JavaScript or WebGL, the player area MUST show the `fallback=` image (an existing wiki image) or, if none, a short text notice. The server MUST NOT pre-render frames, GIFs or videos.
 - **FR-004**: The 001 behaviours MUST carry over to the extension's player: square box that shrinks on narrow screens without layout shift, play/pause and animation, skin and speed pickers, start in view and pause off screen or in a hidden tab, mobile tap-to-load, keyboard operation, accessible name (character + animation), Codex CSS-only controls, the licence console notice and dialog, and texture lookup (prefix + atlas name, then the name as written). The "Open files from computer" button of 001 (FR-020, FR-021) MUST NOT be carried over.
-- **FR-004a**: The control bar MUST hold, as visible controls: play/pause, animation, skin and speed pickers, a background picker (transparent, light, dark, custom colour; starts at the tag's `background=`, not kept after a reload), "Save PNG" and "Save loop" buttons (FR-027), and a full-screen button (Esc leaves; hidden where the browser does not allow it). The small "Spine Runtimes License" link stays below the bar. All of them MUST be keyboard operable, and the bar MUST wrap onto more lines on narrow screens rather than scroll sideways. `controls=no` hides the whole bar.
+- **FR-004a**: The control bar MUST hold, as visible controls: play/pause, a set picker (only when `sets=` is given), animation, skin and speed pickers, a loop toggle (on by default; off plays the clip once and stops on its last frame; pressing play then restarts it), a background picker (transparent, light, dark, custom colour; starts at the tag's `background=`, not kept after a reload), "Save PNG" and "Save loop" buttons (FR-027), and a full-screen button (Esc leaves; hidden where the browser does not allow it). The small "Spine Runtimes License" link stays below the bar. All of them MUST be keyboard operable, and the bar MUST wrap onto more lines on narrow screens rather than scroll sideways. `controls=no` hides the whole bar.
+- **FR-004b**: The animation picker MUST group clips by the part of the name before the first `/` (one labelled group per prefix, in order of first appearance); clips without `/` MUST come first, ungrouped. Within a group the order follows the file, or `animations=` when given. Picking a clip MUST start it at once from its first frame, with no crossfade, keeping the speed and loop settings.
 - **FR-005**: Without JavaScript the `fallback=` image MUST keep its size, so the page does not jump when the player replaces it.
 
 #### Uploads and file pages (Milestone 2)
@@ -242,7 +251,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **Texture**: `<Prefix>` + page name as written in the atlas.
 - **Prefix map**: `MediaWiki:Spine-libraries.json`; maps each prefix to a game name, a branch (or `null`) and optional hidden-clip patterns.
 - **Runtime branch**: one supported, pinned Spine runtime (3.8, 4.1, 4.2), held on its own on-wiki runtime page created by the licence holder, with its notice page.
-- **Player**: one `<spine>` tag on a page, with its set, clips, skin, size, background and fallback.
+- **Player**: one `<spine>` tag on a page, with its first set and optional extra sets (`sets=`), clips, skin, size, background and fallback.
 - **Dataminer**: a user in the `dataminer` group, holding `spine-upload`.
 
 ## Success Criteria *(mandatory)*
