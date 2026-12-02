@@ -3,6 +3,8 @@
  * the wiki's runtime pages through mw.spine.runtimes (never bundled here).
  */
 const h = require( './helpers.js' );
+const controls = require( './controls.js' );
+const viewport = require( './viewport.js' );
 const maxPlaying = require( './config.json' ).SpineViewerMaxPlaying;
 
 const reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
@@ -40,46 +42,6 @@ function button( label, onclick ) {
 	btn.type = 'button';
 	btn.addEventListener( 'click', onclick );
 	return btn;
-}
-
-function select( label, options, value, onchange ) {
-	const sel = make( 'select', 'cdx-select' );
-	sel.setAttribute( 'aria-label', label );
-	options.forEach( ( o ) => {
-		const opt = make( 'option', '', o.label );
-		opt.value = o.value;
-		opt.disabled = !!o.disabled;
-		if ( o.title ) {
-			opt.title = o.title;
-		}
-		sel.appendChild( opt );
-	} );
-	sel.value = value;
-	sel.addEventListener( 'change', () => onchange( sel.value ) );
-	return sel;
-}
-
-// Native <select> with an <optgroup> per clip prefix (FR-004b).
-function clipSelect( clips, value, onchange ) {
-	const sel = make( 'select', 'cdx-select' );
-	const groups = h.groupClips( clips );
-	sel.setAttribute( 'aria-label', msg( 'spineviewer-animation' ) );
-	groups.forEach( ( g ) => {
-		let parent = sel;
-		if ( groups.length > 1 ) {
-			parent = make( 'optgroup' );
-			parent.label = g.label === null ? msg( 'spineviewer-ungrouped' ) : g.label;
-			sel.appendChild( parent );
-		}
-		g.clips.forEach( ( name ) => {
-			const opt = make( 'option', '', name );
-			opt.value = name;
-			parent.appendChild( opt );
-		} );
-	} );
-	sel.value = value;
-	sel.addEventListener( 'change', () => onchange( sel.value ) );
-	return sel;
 }
 
 function dispose( player ) {
@@ -131,7 +93,11 @@ function showLicense( opener, text ) {
 }
 
 function licenseLink( runtime ) {
-	const a = make( 'a', 'spine-license-link', msg( 'spineviewer-license-link' ) );
+	const a = make( 'a', 'cdx-button cdx-button--icon-only spine-license-link' );
+	const label = msg( 'spineviewer-license-link' );
+	a.setAttribute( 'aria-label', label );
+	a.title = label;
+	a.append( controls.icon( 'cdxIconInfo' ) );
 	if ( runtime.notice ) {
 		a.href = '#';
 		a.addEventListener( 'click', ( e ) => {
@@ -195,37 +161,8 @@ function refresh( s ) {
 		s.player.pause();
 	}
 	if ( s.playButton ) {
-		s.playButton.textContent = msg( !s.userPaused && !s.capped ? 'spineviewer-pause' : 'spineviewer-play' );
+		controls.showPlaying( s, !s.userPaused && !s.capped );
 	}
-}
-
-function normalizeColor( css ) {
-	const ctx = document.createElement( 'canvas' ).getContext( '2d' );
-	ctx.fillStyle = '#ffffff';
-	ctx.fillStyle = css;
-	return /^#[0-9a-f]{6}$/.test( ctx.fillStyle ) ? ctx.fillStyle : '#ffffff';
-}
-
-function backgroundControls( s ) {
-	const wrap = make( 'span', 'spine-background' );
-	const color = make( 'input', 'spine-color' );
-	const initial = s.data.background ? 'custom' : 'transparent';
-	const apply = ( pick ) => {
-		s.bg = pick === 'custom' ? color.value : h.BACKGROUNDS[ pick ];
-		s.stage.style.backgroundColor = s.bg || '';
-		color.hidden = pick !== 'custom';
-	};
-	color.type = 'color';
-	color.value = normalizeColor( s.data.background || '#ffffff' );
-	color.setAttribute( 'aria-label', msg( 'spineviewer-background-custom' ) );
-	const options = [ 'transparent', 'light', 'dark', 'custom' ].map( ( k ) => ( {
-		value: k, label: msg( 'spineviewer-background-' + k )
-	} ) );
-	const sel = select( msg( 'spineviewer-background' ), options, initial, apply );
-	color.addEventListener( 'input', () => apply( 'custom' ) );
-	wrap.append( sel, color );
-	apply( initial );
-	return wrap;
 }
 
 function openExport( s, kind ) {
@@ -240,71 +177,19 @@ function openExport( s, kind ) {
 			background: s.bg,
 			backgrounds: h.BACKGROUNDS,
 			premultipliedAlpha: !!s.set.pma,
-			name: s.character + ' ' + s.clip
+			name: s.character + ' ' + s.clip,
+			// The export draws on the player's renderer without the stage's zoom and pan
+			suspendView: ( on ) => {
+				s.exporting = on;
+			}
 		} );
 	} );
 }
 
-function buildBar( s ) {
-	const bar = make( 'div', 'spine-controls' );
-	const skeleton = s.player.skeleton;
-	const skins = skeleton.data.skins.map( ( x ) => x.name );
-	const setOptions = h.setOptions( s.data.sets );
-
-	s.playButton = button( '', () => {
-		if ( !s.userPaused && !s.capped ) {
-			s.userPaused = true;
-		} else {
-			s.userPaused = false;
-			s.capped = false;
-		}
-		refresh( s );
-	} );
-	s.playButton.classList.add( 'cdx-button--action-progressive', 'cdx-button--weight-primary' );
-	bar.appendChild( s.playButton );
-	if ( setOptions.length ) {
-		bar.appendChild( select( msg( 'spineviewer-set' ), setOptions, String( s.idx ), ( v ) => loadSet( s, +v ) ) );
+function onViewChange( s ) {
+	if ( s.zoomReset ) {
+		controls.showZoom( s );
 	}
-	bar.appendChild( clipSelect( s.clips, s.clip, ( v ) => {
-		s.clip = v;
-		s.ended = false;
-		s.player.setAnimation( v, s.loop );
-		s.el.setAttribute( 'aria-label', msg( 'spineviewer-label', s.character, v ) );
-	} ) );
-	if ( skins.length > 1 ) {
-		bar.appendChild( select( msg( 'spineviewer-skin' ), skins.map( ( n ) => ( { value: n, label: n } ) ), s.skin, ( v ) => {
-			skeleton.setSkinByName( v );
-			skeleton.setSlotsToSetupPose();
-		} ) );
-	}
-	bar.appendChild( select( msg( 'spineviewer-speed' ), [ '0.25', '0.5', '1', '2' ].map( ( v ) => ( { value: v, label: v + '×' } ) ), '1', ( v ) => {
-		s.speed = parseFloat( v );
-		s.player.speed = s.speed;
-	} ) );
-	const loop = button( msg( 'spineviewer-loop' ), () => {
-		s.loop = !s.loop;
-		s.ended = false;
-		loop.setAttribute( 'aria-pressed', String( s.loop ) );
-		loop.classList.toggle( 'cdx-toggle-button--toggled-on', s.loop );
-		s.player.animationState.getCurrent( 0 ).loop = s.loop;
-	} );
-	loop.className = 'cdx-toggle-button cdx-toggle-button--framed cdx-toggle-button--toggled-on';
-	loop.setAttribute( 'aria-pressed', 'true' );
-	bar.appendChild( loop );
-	bar.appendChild( backgroundControls( s ) );
-	if ( document.fullscreenEnabled ) {
-		bar.appendChild( button( msg( 'spineviewer-fullscreen' ), () => {
-			if ( document.fullscreenElement === s.el ) {
-				document.exitFullscreen();
-			} else {
-				s.el.requestFullscreen();
-			}
-		} ) );
-	}
-	bar.appendChild( button( msg( 'spineviewer-save-png' ), () => openExport( s, 'png' ) ) );
-	bar.appendChild( button( msg( 'spineviewer-save-loop' ), () => openExport( s, 'loop' ) ) );
-	bar.appendChild( licenseLink( s.runtime ) );
-	return bar;
 }
 
 function onReady( s, player, first ) {
@@ -337,8 +222,12 @@ function onReady( s, player, first ) {
 	s.el.setAttribute( 'role', 'region' );
 	s.el.setAttribute( 'aria-label', msg( 'spineviewer-label', s.character, s.clip ) );
 	if ( s.data.controls !== 'no' && s.data.controls !== false ) {
-		s.el.appendChild( buildBar( s ) );
+		s.el.appendChild( controls.build( s, {
+			refresh, loadSet, openExport, licenseLink, onViewChange: () => onViewChange( s )
+		} ) );
+		onViewChange( s );
 	}
+	viewport.install( s, player );
 	// Reduced motion: start on the first frame unless the reader pressed "Load animation".
 	s.userPaused = h.startsPaused( reduced, s.forced );
 	if ( s.userPaused ) {
@@ -381,6 +270,12 @@ function loadSet( s, idx ) {
 		s.el.appendChild( errorBox( s.data.warning, 'warning' ) );
 	}
 	s.stage = make( 'div', 'spine-stage' );
+	s.stage.tabIndex = 0;
+	s.stage.setAttribute( 'role', 'group' );
+	s.stage.setAttribute( 'aria-label', msg( 'spineviewer-stage-hint' ) );
+	s.zoomReset = null;
+	s.view = viewport.FITTED;
+	viewport.bind( s, () => onViewChange( s ) );
 	s.el.appendChild( s.stage );
 	if ( s.set.error ) {
 		showError( s, s.set.error );

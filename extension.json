@@ -169,6 +169,26 @@
 				"ext.spineViewer.player/init.js",
 				"ext.spineViewer.player/helpers.js",
 				"ext.spineViewer.player/player.js",
+				"ext.spineViewer.player/controls.js",
+				"ext.spineViewer.player/viewport.js",
+				{
+					"name": "ext.spineViewer.player/icons.json",
+					"callback": "MediaWiki\\ResourceLoader\\CodexModule::getIcons",
+					"callbackParam": [
+						"cdxIconPlay",
+						"cdxIconPause",
+						"cdxIconZoomIn",
+						"cdxIconZoomOut",
+						"cdxIconReload",
+						"cdxIconPalette",
+						"cdxIconFullscreen",
+						"cdxIconExitFullscreen",
+						"cdxIconImage",
+						"cdxIconDownload",
+						"cdxIconInfo",
+						"cdxIconExpand"
+					]
+				},
 				{
 					"name": "ext.spineViewer.player/config.json",
 					"config": [
@@ -194,6 +214,11 @@
 				"spineviewer-background-dark",
 				"spineviewer-background-custom",
 				"spineviewer-fullscreen",
+				"spineviewer-zoom-in",
+				"spineviewer-zoom-out",
+				"spineviewer-zoom-reset",
+				"spineviewer-control-current",
+				"spineviewer-stage-hint",
 				"spineviewer-save-png",
 				"spineviewer-save-loop",
 				"spineviewer-load",

@@ -77,6 +77,7 @@ function checkWebpEncoding() {
  */
 function createScene( ctx ) {
 	const { player, spine } = ctx;
+	ctx.suspendView = ctx.suspendView || ( () => {} );
 	const skeleton = player.skeleton;
 	const entry = player.animationState.getCurrent( 0 );
 	const animation = entry.animation;
@@ -138,7 +139,13 @@ function createScene( ctx ) {
 			camera.update();
 			gl.clearColor( 0, 0, 0, 0 );
 			gl.clear( gl.COLOR_BUFFER_BIT );
-			renderer.begin();
+			// The stage's zoom and pan apply to begin(); the export uses the camera set above
+			ctx.suspendView( true );
+			try {
+				renderer.begin();
+			} finally {
+				ctx.suspendView( false );
+			}
 			renderer.drawSkeleton( skeleton, !!ctx.premultipliedAlpha );
 			renderer.end();
 		}

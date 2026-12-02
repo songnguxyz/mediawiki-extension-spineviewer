@@ -97,3 +97,14 @@ QUnit.test( 'createCap: starting one beyond the cap evicts the least recently st
 	assert.deepEqual( cap.start( 'c' ), [], 'restarting a running one only refreshes it' );
 	assert.deepEqual( cap.start( 'e' ), [ 'd' ], 'c was started more recently than d' );
 } );
+
+QUnit.test( 'clampZoom and transformView: zoom range 0.5 to 8, pointer stays put', ( assert ) => {
+	assert.strictEqual( h.clampZoom( 100 ), 8 );
+	assert.strictEqual( h.clampZoom( 0.01 ), 0.5 );
+	const view = { zoom: 1, x: 0, y: 0 };
+	const at = { x: 50, y: -20 };
+	const zoomed = h.transformView( view, 2, at, at );
+	assert.deepEqual( zoomed, { zoom: 2, x: -50, y: 20 }, 'the point under the pointer stays' );
+	assert.strictEqual( h.transformView( zoomed, 100, at, at ).zoom, 8, 'clamped' );
+	assert.deepEqual( h.transformView( view, 1, { x: 0, y: 0 }, { x: 10, y: 5 } ), { zoom: 1, x: 10, y: 5 }, 'drag' );
+} );
