@@ -17,6 +17,7 @@
 - Q: Who replaces animated GIFs of Spine characters with `{{Spine}}` in the GIF phase-out? → A: A Litmus bot job: dry run, a person reviews the diff and approves; replaced GIFs go on a list for administrators to review for deletion.
 - Q: May `Special:UploadSpine` overwrite existing files (new revisions when a game updates a character)? → A: Yes, but only for users who also hold the wiki's `reupload` right, and the preview warns which files will be overwritten; files with identical content are skipped.
 - Q: Must opening the player to all readers wait for Esoteric's answer? → A: No (Pisces): the licence holder's licence covers a public website under clause (a) of the Spine Runtimes License, as other public Spine viewers do; constitution amended to 1.2.0. The extension serves all readers, with no audience setting.
+- Q: Do others who change code around the runtimes need their own Spine licence? → A: Wrapper code: no. Runtime code: yes, so runtime pages stay with the licence holder (Pisces; constitution 1.2.1).
 - Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–4 are done; the gadget stays until then. Milestones 5 and 6 follow later as updates.
 
 ## Context
@@ -250,12 +251,12 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - Until the open question on file naming is settled, the 001 convention applies: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), with the character only in `{{Spine file|character=}}`.
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not supported.
 - The extension goes onto Cookie Run Wiki once, when Milestones 1–4 pass on the private wiki; the 001 gadget keeps running until that switch. Milestones 5 and 6 ship later as extension updates.
-- Esoteric's answer is still pending only on whether others who change code around the runtimes need their own licence; until then only the licence holder edits runtime pages.
+- Anyone may change the wrapper code (tag, template, adapters, special page) without a Spine licence; runtime pages need a Spine licence and stay with the licence holder.
 - The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives; generalising it to other prefixes is a small follow-up, not part of this spec.
 - APNG export needs an encoder bundled with the extension; WebM and animated WebP use what the browser offers.
 - If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
 - The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
-- Publishing the extension for other wikis is out of scope and depends on Esoteric's answer.
+- Publishing the extension for other wikis is out of scope; each such wiki would need its own Spine licence holder to add the runtimes.
 
 ## Open Questions
 
