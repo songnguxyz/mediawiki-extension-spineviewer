@@ -6,7 +6,6 @@ use MediaWiki\Extension\SpineViewer\PrefixMap;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\SpecialPage\SpecialPage;
-use ZipArchive;
 
 /**
  * Special:UploadSpine: the form; ext.spineViewer.upload does the work through action=spineupload.
@@ -56,9 +55,6 @@ class SpecialUploadSpine extends SpecialPage {
 			->prepareForm();
 
 		$out->addWikiMsg( 'spineviewer-uploadspine-intro' );
-		if ( !class_exists( ZipArchive::class ) ) {
-			$out->addWikiMsg( 'spineviewer-uploadspine-nozip' );
-		}
 		$out->addJsConfigVars( 'wgSpineViewerDropSuffix', $suffixes );
 		$out->addModuleStyles( 'ext.spineViewer.player.styles' );
 		$out->addModules( 'ext.spineViewer.upload' );

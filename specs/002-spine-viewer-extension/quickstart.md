@@ -31,7 +31,7 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
 ## 1. Uploads (US2, US5)
 
 1. As the test user, upload the Pure Vanilla `default` set in `Special:UploadSpine` as loose files, game `Crk`, character `Pure Vanilla Cookie` (name field shows `Pure Vanilla`), set `default`, a license from the dropdown. Expected: preview plays; names `Crk Pure Vanilla default spine.skel`, `.atlas`, `Crk Pure Vanilla default spine.png` (and `… spine 2.png` for a second atlas page); page text per `contracts/upload.md`.
-2. Repeat with the same set zipped. Expected: every file `same` → skipped (SC-007).
+2. Repeat with the same files. Expected: every file `same` → skipped (SC-007).
 3. Try `Special:Upload` with the `.skel`. Expected: refused, message links `Special:UploadSpine`.
 4. Fakes: a PNG renamed `.skel`, a text file renamed `.atlas`. Expected: refused with a reason (SC-004).
 5. Remove one texture from the set. Expected: refused naming the texture.

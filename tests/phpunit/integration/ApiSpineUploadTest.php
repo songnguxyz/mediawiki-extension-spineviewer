@@ -140,18 +140,4 @@ class ApiSpineUploadTest extends ApiTestCase {
 		$this->assertSame( 'refused', $result['result'] );
 		$this->assertStringContainsString( "Crk {$this->name} default spine.skel", $result['reasons'][0] );
 	}
-
-	public function testZipIsUnpackedIntoTheSet() {
-		$user = $this->user();
-		$zip = self::zip( [
-			'a.skel' => self::skeleton38(), 'a.atlas' => self::atlas( [ 'tex.png' => [ 8, 8 ] ] ),
-			'tex.png' => self::png( 8, 8 ),
-		] );
-		$result = $this->call( 'check', [ $this->stash( $user, 'zip', $zip ) ] );
-		$this->assertSame( 'ok', $result['result'], implode( '; ', $result['reasons'] ) );
-		$this->assertCount( 3, $result['files'] );
-		// The new keys, not the zip's, are what save takes
-		$saved = $this->call( 'save', array_column( $result['files'], 'filekey' ) );
-		$this->assertSame( [ 'saved', 'saved', 'saved' ], array_column( $saved['files'], 'result' ) );
-	}
 }

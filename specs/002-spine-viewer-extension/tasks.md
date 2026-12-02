@@ -132,24 +132,24 @@
 
 ## Phase 6: User Story 5 - Dataminer uploads a whole set in one go (Priority: P1) · M5
 
-**Goal**: `Special:UploadSpine` with stash, server-side zip, check, preview, save (FR-022–FR-026).
+**Goal**: `Special:UploadSpine` with stash, check, preview, save (FR-022–FR-026).
 
 **Independent Test**: quickstart.md §1 steps 1, 2, 5, 6; saved names and texts equal the bot's (SC-007).
 
 ### Tests for User Story 5
 
-- [X] T048 [P] [US5] Write `tests/phpunit/unit/SpineUploaderZipTest.php`: zip entry limits (≤ 50 entries, one folder level, unpacked total ≤ `$wgMaxUploadSize`, exactly one skeleton and one atlas, non-PNG texture refused) on entry lists built in the test — data-model.md `Upload set.files`
+- [X] T048 [P] [US5] Write `tests/phpunit/unit/SpineUploaderZipTest.php`: zip entry limits (≤ 50 entries, one folder level, unpacked total ≤ `$wgMaxUploadSize`, exactly one skeleton and one atlas, non-PNG texture refused) on entry lists built in the test (removed 2026-12-02: no zip uploads) — data-model.md `Upload set.files`
 - [X] T049 [P] [US5] Write `tests/phpunit/integration/ApiSpineUploadTest.php`: permission denied without `spine-upload`, CSRF token required, refusal reasons of contracts/upload.md (missing texture named, version vs map, overwrite without `reupload`), planned names, `same` skipped, page text and summaries from messages, per-file report — data-model.md `Upload set.planned names`, `Upload set.per file`
 - [X] T050 [P] [US5] Write `tests/qunit/ext.spineViewer.upload.test.js`: name derived from character with the map's `dropSuffix`, editable override kept — data-model.md `Upload set.name`
 
 ### Implementation for User Story 5
 
-- [X] T051 [US5] Implement `src/SpineUploader.php` (service `SpineViewer.Uploader`): `check()` and `save()` from stash keys per contracts/upload.md and research E10 — zip unpack with `ZipArchive` into new stash entries (zip discarded), set check (FR-024), planned names via `SpineNames` and message `spineviewer-upload-basename`, `new`/`same`/`overwrite`, `UploadFromStash` with page text `spineviewer-upload-pagetext` and summary messages, per-file results, logging — data-model.md `Upload set.files`, `Upload set.game`, `Upload set.name`, `Upload set.set`, `Upload set.character`, `Upload set.license`, `Upload set.planned names`, `Upload set.per file`
+- [X] T051 [US5] Implement `src/SpineUploader.php` (service `SpineViewer.Uploader`): `check()` and `save()` from stash keys per contracts/upload.md and research E10 — set check (FR-024), planned names via `SpineNames` and message `spineviewer-upload-basename`, `new`/`same`/`overwrite`, `UploadFromStash` with page text `spineviewer-upload-pagetext` and summary messages, per-file results, logging — data-model.md `Upload set.files`, `Upload set.game`, `Upload set.name`, `Upload set.set`, `Upload set.character`, `Upload set.license`, `Upload set.planned names`, `Upload set.per file`
 - [X] T052 [US5] Implement `src/Api/ApiSpineUpload.php` (`action=spineupload`, `step=check|save`): `needsToken( 'csrf' )`, `mustBePosted`, `isWriteMode`, `spine-upload` check, calls `SpineUploader`
 - [X] T053 [US5] Implement `src/Special/SpecialUploadSpine.php`: restricted to `spine-upload`, read-only check, `HTMLForm` with game select from the map, character, name, set (default `default`), core `Licenses` field; passes the map's `dropSuffix` per game to JS; loads `ext.spineViewer.upload`
-- [X] T054 [US5] Implement `resources/ext.spineViewer.upload/upload.js`: `mw.Api().chunkedUploadToStash()` for each file or zip, `step=check`, preview with the player module, overwrite list, `step=save`, per-file report; name derivation from character
+- [X] T054 [US5] Implement `resources/ext.spineViewer.upload/upload.js`: `mw.Api().chunkedUploadToStash()` for each file, `step=check`, preview with the player module, overwrite list, `step=save`, per-file report; name derivation from character
 - [X] T055 [US5] Register in `extension.json`: `SpecialPages`, `APIModules`, `GroupPermissions` `dataminer` → `spine-upload`, `AddGroups`/`RemoveGroups` for `bureaucrat`, module `ext.spineViewer.upload`; add `SpineViewer.Uploader` to `src/ServiceWiring.php`; add form, API and group messages (`spineupload`, `group-dataminer`, `group-dataminer-member`, `grouppage-dataminer`, `spineviewer-upload-basename`, `spineviewer-upload-pagetext`, summaries) to `i18n/en.json` and `i18n/qqq.json`
-- [ ] T056 [US5] On the dev wiki: run quickstart.md §1 steps 1, 2, 5, 6, compare names and texts with a bot upload of the same set, record in `checklists/acceptance-dev.md`; note whether the host's PHP has `zip` (research E10)
+- [ ] T056 [US5] On the dev wiki: run quickstart.md §1 steps 1, 2, 5, 6, compare names and texts with a bot upload of the same set, record in `checklists/acceptance-dev.md`
 
 **Checkpoint**: M1–M5 pass on the dev wiki; ready for the single live switch.
 
@@ -171,7 +171,7 @@
 - [X] T059 [US4] Add the page-level cap (`wgSpineViewerMaxPlaying`) and reduced-motion start to `resources/ext.spineViewer.player/player.js` (FR-018, FR-019)
 - [X] T060 [US4] Make `src/Hooks/ParserHooks.php` track every server-detectable cause for every listed set (missing skeleton, atlas, texture, version without runtime) and show error boxes in preview (FR-020, SC-006)
 - [X] T061 [P] [US4] Write `wiki/Template/Spine/doc.wikitext` documenting every parameter of contracts/tag-and-template.md, linked from the editor help page
-- [X] T062 [P] [US4] Write `specs/002-spine-viewer-extension/checklists/host-request.md`: the request to the host with contracts/config.md lines and prerequisites (uploads on, PHP `zip`, interface-admin for EchoManiac267)
+- [X] T062 [P] [US4] Write `specs/002-spine-viewer-extension/checklists/host-request.md`: the request to the host with contracts/config.md lines and prerequisites (uploads on, interface-admin for EchoManiac267)
 - [X] T063 [US4] Remove the 001 gadget from the repository: `wiki/MediaWiki/Gadget-spine.js`, `Gadget-spine.css`, `Gadget-spine`, `Gadget-spine-runtime-38`, `Gadgets-definition.txt`, `tests/spine.check.js`
 - [ ] T064 [US4] Live switch on Cookie Run Wiki: host installs the extension; EchoManiac267 creates the three runtime and notice pages (moving the 3.8 gadget runtime); run `php maintenance/run.php refreshImageMetadata --mime=application/x-spine-skel` for skeletons uploaded before the extension; interface admin creates `MediaWiki:Spine-libraries.json` and the templates and removes the gadget from `MediaWiki:Gadgets-definition`; bureaucrats add dataminers (FR-021)
 - [ ] T065 [US4] Run quickstart.md §1–§4 on Cookie Run Wiki including SC-005 (10 players) and SC-009 (first frame ≤ 3 s per branch); record in `specs/002-spine-viewer-extension/checklists/acceptance-live.md`

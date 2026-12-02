@@ -53,7 +53,7 @@ function main() {
 
 	input.type = 'file';
 	input.multiple = true;
-	input.accept = '.skel,.json,.atlas,.png,.zip';
+	input.accept = '.skel,.json,.atlas,.png';
 	checkBtn.type = 'button';
 	saveBtn.type = 'button';
 	saveBtn.disabled = true;
@@ -194,11 +194,6 @@ function main() {
 			return native( api.postWithToken( 'csrf', params( 'check' ) ) );
 		} ).then( ( data ) => {
 			const result = data.spineupload;
-			if ( filenames.length === 1 && /\.zip$/i.test( filenames[ 0 ] ) ) {
-				// A zip is unpacked server-side into new stash entries; save from those.
-				keys = result.files.map( ( f ) => f.filekey );
-				filenames = [];
-			}
 			checkBtn.disabled = false;
 			return showCheck( result );
 		} ).catch( fail );

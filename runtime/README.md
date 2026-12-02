@@ -37,7 +37,7 @@ A private MediaWiki where we control the config (quickstart.md).
    ```php
    wfLoadExtension( 'SpineViewer' );
    $wgEnableUploads = true;
-   $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json', 'zip' ] );
+   $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );
    ```
-   The `zip` entry is only needed for zip uploads on `Special:UploadSpine`; it also lets zips through `Special:Upload`. PHP needs the `zip` extension. Raise PHP `upload_max_filesize` and `post_max_size` above the largest texture (about 3 MB).
+   Zip files are not accepted. Raise PHP `upload_max_filesize` and `post_max_size` above the largest texture (about 3 MB).
 3. Create the runtime and notice pages above, then `MediaWiki:Spine-libraries.json` from `wiki/MediaWiki/Spine-libraries.json`, and the templates from `wiki/Template/`.

@@ -92,7 +92,7 @@ A user pause is never undone by coming back into view (as in 001).
 
 | Field | Rule |
 | --- | --- |
-| files | stashed files, or one stashed zip unpacked to stash entries; exactly one skeleton and one atlas |
+| files | stashed files; exactly one skeleton and one atlas |
 | game | from the map (form select) |
 | name | derived from character minus the map's `dropSuffix`, editable |
 | set | default `default` |

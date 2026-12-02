@@ -13,11 +13,11 @@ Frozen from the extension's first live release (constitution II). Parameters may
 | `1` | — (required unless `skeleton=` and `atlas=`) | Character name without a trailing ` Cookie` (`Pure Vanilla`, `GingerBrave`) |
 | `2` | `default` | Set name |
 | `game` | `Crk` | Short game prefix |
-| `sets` | — | Extra set names for the same name and game, comma-separated |
+| `sets` | — | Extra set names for the same name and game, comma-separated (`portrait, acquire 05`) |
 | `skeleton`, `atlas` | built | Override the built names one by one |
 | others | as `<spine>` | Passed through |
 
-Output: `{{#tag:spine||skeleton=<game> <name> <set> spine.skel|atlas=<game> <name> <set> spine.atlas|sets=<game> <name> <s> spine.skel,…|…}}`.
+Output: `{{#tag:spine||skeleton=<game> <name> <set> spine.skel|atlas=<game> <name> <set> spine.atlas|sets=<s>,…|name=<name>|game=<game>|…}}`: the template passes `name` and `game` so the tag can build the extra sets' file names.
 With no `1`, `skeleton` or `atlas`: the error box "no Spine file given" (edge case) and the tracking category.
 
 Examples:
@@ -38,7 +38,8 @@ Examples:
 | --- | --- | --- | --- |
 | `skeleton` | yes | — | File name of the `.skel` or `.json`, without `File:` |
 | `atlas` | yes | — | File name of the `.atlas` |
-| `sets` | no | — | Extra skeleton file names, comma-separated; each uses the atlas with the same base name |
+| `sets` | no | — | Extra sets, comma-separated. An entry ending in `.skel` or `.json` is a skeleton file name; any other entry is a set name, turned into a file name with the upload naming rule (message `spineviewer-upload-basename`) from `game` and `name`. Each set uses the atlas with the same base name |
+| `game`, `name` | only with set names in `sets` | — | Game prefix and character name of the main skeleton; `{{Spine}}` passes them. Missing: error box and tracking category |
 | `animation` | no | `idle` if present, else first clip | Clip on load (first set only) |
 | `animations` | no | all clips not hidden | Clips offered, in order (first set only) |
 | `skin` | no | `default` | Skin on load (first set only) |

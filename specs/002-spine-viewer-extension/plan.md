@@ -8,13 +8,13 @@
 
 Replace the 001 gadget with a MediaWiki extension, `SpineViewer`. A `<spine>` tag (wrapped by `{{Spine|<name>|<set>}}`) resolves everything on the server at parse time: file URLs for the skeleton, atlas and the textures named in the atlas, the runtime branch from `MediaWiki:Spine-libraries.json` and the version stored with the skeleton, hidden clips, the character name, and errors. Errors also put the page in `Category:Pages with broken Spine players`. The client gets one JSON blob per player and makes no API calls. It loads only the runtime branches its players need, as ResourceLoader wiki modules built from on-wiki runtime pages that only the license holder creates. ResourceLoader's per-module closure keeps the three `spine` globals apart, and one config builder fits all three players, because 3.8, 4.1.55 and 4.2.120 share the fields we use.
 
-Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, a zip is unpacked on the server, the set is checked and previewed, and then saved under `<game> <name> <set> spine.<ext>` (textures numbered by atlas page order). Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export modelled on SKeyDB (off-screen framebuffer readback, native size, 12/24/30 fps; muxers adapted under MIT), and a reviewed Litmus job that replaces GIFs.
+Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, the set is checked and previewed, and then saved under `<game> <name> <set> spine.<ext>` (textures numbered by atlas page order). Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export modelled on SKeyDB (off-screen framebuffer readback, native size, 12/24/30 fps; muxers adapted under MIT), and a reviewed Litmus job that replaces GIFs.
 
 ## Technical Context
 
 **Language/Version**: PHP 8.1+ and JavaScript ES2017 (MediaWiki 1.45 and 1.47 stable, both tested in CI; research E1); wikitext for templates; Python 3 for the bot.
 
-**Primary Dependencies**: MediaWiki core only at runtime (parser tag, upload hooks, media handler, upload stash, `RL\WikiModule`, `HTMLForm` license field, `codex-styles`). Dev-only: `mediawiki-codesniffer`, `mediawiki-phan-config`, `minus-x` (composer); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm) (research E15). Runtime builds are on-wiki pages, not dependencies of the code: 3.8 @ `8b4844b`, npm `@esotericsoftware/spine-player` 4.1.55 and 4.2.120 (research E3). PHP `zip` for zip uploads (E10).
+**Primary Dependencies**: MediaWiki core only at runtime (parser tag, upload hooks, media handler, upload stash, `RL\WikiModule`, `HTMLForm` license field, `codex-styles`). Dev-only: `mediawiki-codesniffer`, `mediawiki-phan-config`, `minus-x` (composer); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm) (research E15). Runtime builds are on-wiki pages, not dependencies of the code: 3.8 @ `8b4844b`, npm `@esotericsoftware/spine-player` 4.1.55 and 4.2.120 (research E3).
 
 **Storage**: Wiki files and per-revision file metadata (`spineVersion`), one JSON page (prefix map). No new tables.
 
@@ -30,7 +30,7 @@ Uploads go only through `Special:UploadSpine` (and the bot through the API). Fil
 
 **Scale/Scope**: 3 games and 3 branches; ~200+ cookies × ~3 sets, about 6 MB per cookie (001 R12); pages with up to ~10–20 players; a handful of dataminers.
 
-**Open verifications** (do not block the plan): 4.1/4.2 headers of real `Crwc_`/`Crob_` files and their alpha mode (E3, E4); the host has PHP `zip` (E10); export hooks into all three players and WebM alpha (E12); Litmus can run a list-based replacement (E13); QUnit invocation in CI (E16).
+**Open verifications** (do not block the plan): 4.1/4.2 headers of real `Crwc_`/`Crob_` files and their alpha mode (E3, E4); export hooks into all three players and WebM alpha (E12); Litmus can run a list-based replacement (E13); QUnit invocation in CI (E16).
 
 **Maintainers** (SHOULD, constitution VI): Pisces and `EchoManiac267` (Spine license holder), research E15.
 
@@ -91,7 +91,7 @@ src/                           # namespace MediaWiki\Extension\SpineViewer
 ├── SpineNames.php             # pure: base name, texture names, suffix drop
 ├── PrefixMap.php              # map page: validate, longest match, branch choice
 ├── SetResolver.php            # resolve a set: files, URLs, branch, errors (used by tag and file page)
-├── SpineUploader.php          # check / save from stash, zip unpack (used by API and special page)
+├── SpineUploader.php          # check / save from stash (used by API and special page)
 ├── SpineHandler.php           # MediaHandler: spineVersion metadata, file-page description
 ├── Hooks/                     # ParserHooks (<spine>), UploadHooks, MimeHooks, MapEditHooks, FilePageHooks
 ├── Api/ApiSpineUpload.php     # action=spineupload
@@ -102,7 +102,7 @@ resources/
 ├── ext.spineViewer.upload/       # Special:UploadSpine client: stash, check, preview, save
 └── ext.spineViewer.export/       # M6: export.js, density.js, apng.js, webp.js (SKeyDB MIT notice)
 tests/
-├── phpunit/unit/              # SpineFile, SpineNames, PrefixMap, zip limits
+├── phpunit/unit/              # SpineFile, SpineNames, PrefixMap
 ├── phpunit/integration/       # hooks, handler, SetResolver, ApiSpineUpload, map edit filter
 ├── parser/spineViewer.txt
 └── qunit/                     # helpers, muxers
@@ -124,7 +124,6 @@ The 001 gadget files (`wiki/MediaWiki/Gadget-spine*`, `Gadgets-definition.txt`) 
 | Deviation | Why needed | Simpler alternative rejected because |
 | --- | --- | --- |
 | Server-side PHP extension instead of a gadget | Spec: tag, upload checks, version metadata, special page, API, rights | A gadget cannot validate uploads, store metadata or add tracking categories on save |
-| PHP `zip` extension on the host | FR-023 zip uploads unpacked on the server | Browser-side unzip would need a JS library and contradicts "unpacked on the server"; loose files keep working without it |
 | APNG and animated WebP muxers (~220 lines, adapted from SKeyDB, MIT, notice kept) — SHOULD deviation from "prefer stable libraries" (constitution VI), **approved by Pisces 2026-12-02** | FR-027 formats browsers cannot encode natively | Available libraries (UPNG.js, etc.) re-encode pixels and would be a new pinned dependency; SKeyDB's code only muxes frames the browser already encoded and is proven on Spine exports |
 | `dataminer` group created by the extension | FR-022 | Granting `spine-upload` to an existing group (sysop) would mix datamining with administration; the group is an overridable `extension.json` default |
 | No community discussion before adding `spine-upload` and `dataminer` — SHOULD deviation (constitution VI), **approved by Pisces 2026-12-02** | Uploads are limited to a handful of trusted dataminers named by the admins; bureaucrats control membership | A community discussion was judged unnecessary by the maintainer for a right that only gates who may upload Spine files |

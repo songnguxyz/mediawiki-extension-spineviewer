@@ -51,20 +51,6 @@ trait SpineFixtures {
 			. $chunk( 'IDAT', gzcompress( str_repeat( $row, $h ) ) ) . $chunk( 'IEND', '' );
 	}
 
-	/** Zip file bytes of name => content, built with ZipArchive */
-	protected static function zip( array $files ): string {
-		$path = tempnam( wfTempDir(), 'spinezip' );
-		$zip = new \ZipArchive();
-		$zip->open( $path, \ZipArchive::OVERWRITE );
-		foreach ( $files as $name => $bytes ) {
-			$zip->addFromString( $name, $bytes );
-		}
-		$zip->close();
-		$bytes = file_get_contents( $path );
-		unlink( $path );
-		return $bytes;
-	}
-
 	/**
 	 * @param string $name File name without "File:"
 	 * @param string $bytes

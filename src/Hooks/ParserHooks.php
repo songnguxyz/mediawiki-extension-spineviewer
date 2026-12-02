@@ -6,6 +6,7 @@ use MediaWiki\Config\Config;
 use MediaWiki\Extension\SpineViewer\PlayerHtml;
 use MediaWiki\Extension\SpineViewer\PrefixMap;
 use MediaWiki\Extension\SpineViewer\SetResolver;
+use MediaWiki\Extension\SpineViewer\SpineNames;
 use MediaWiki\Html\Html;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\PPFrame;
@@ -57,9 +58,23 @@ class ParserHooks {
 		$names = [ [ $skeleton, $atlas ] ];
 		foreach ( explode( ',', $args['sets'] ?? '' ) as $extra ) {
 			$extra = trim( $extra );
-			if ( $extra !== '' ) {
-				$names[] = [ $extra, SetResolver::baseOf( $extra ) . '.atlas' ];
+			if ( $extra === '' ) {
+				continue;
 			}
+			if ( !preg_match( '/\.(skel|json)$/i', $extra ) ) {
+				// A set name: built like the uploader names files, from game= and name= (the template passes them)
+				$game = trim( $args['game'] ?? '' );
+				$name = trim( $args['name'] ?? '' );
+				if ( $game === '' || $name === '' ) {
+					$parser->addTrackingCategory( 'spineviewer-broken-category' );
+					return PlayerHtml::errorBox( wfMessage( 'spineviewer-error-missing-param', $game === '' ? 'game' : 'name' )
+						->inLanguage( $lang )->escaped() );
+				}
+				$extra = SpineNames::baseName(
+					wfMessage( 'spineviewer-upload-basename' )->inContentLanguage()->plain(), $game, $name, $extra
+				) . '.skel';
+			}
+			$names[] = [ $extra, SetResolver::baseOf( $extra ) . '.atlas' ];
 		}
 		$sets = [];
 		foreach ( $names as [ $skelName, $atlasName ] ) {

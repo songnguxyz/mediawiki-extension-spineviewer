@@ -23,7 +23,7 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 | Param | Meaning |
 | --- | --- |
 | `step` | `check` or `save` |
-| `filekeys` | stash keys of the picked files, or one zip |
+| `filekeys` | stash keys of the picked files |
 | `game`, `character`, `set` | form fields |
 | `name` | file-name part; optional, default `character` minus the game's `dropSuffix` (prefix map) |
 | `license` | license template name from the dropdown, or empty |
@@ -39,7 +39,7 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 } }
 ```
 
-Refusal reasons: not exactly one skeleton/atlas; skeleton/atlas does not parse; non-PNG texture; texture missing; version disagrees with the map; overwrite without `reupload`; zip with folders/too many entries/too large.
+Refusal reasons: not exactly one skeleton/atlas; skeleton/atlas does not parse; non-PNG texture; texture missing; version disagrees with the map; overwrite without `reupload`.
 
 `step=save` re-runs the check, then publishes each `new`/`overwrite` file and returns `[ { "name", "result": "saved|skipped|failed", "error"? } ]`.
 

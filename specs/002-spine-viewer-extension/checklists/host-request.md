@@ -4,7 +4,7 @@ Please install the extension SpineViewer (https://github.com/songnguxyz/mediawik
 
 ```php
 wfLoadExtension( 'SpineViewer' );
-$wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json', 'zip' ] );
+$wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );
 $wgSpineViewerMaxPlaying = 4;
 $wgSpineViewerRuntimeBranches = [ '3.8', '4.1', '4.2' ];
 ```
@@ -12,7 +12,6 @@ $wgSpineViewerRuntimeBranches = [ '3.8', '4.1', '4.2' ];
 ## Prerequisites
 
 - [ ] Uploads are enabled (`$wgEnableUploads = true`).
-- [ ] PHP `zip` extension is loaded (zip uploads on `Special:UploadSpine`). If it is not, tell us: the form then accepts single files only.
 - [ ] The extension needs no database change and no other extension. `php maintenance/run.php update` is not required, but harmless.
 - [ ] `EchoManiac267` (Spine license holder) has the interface-admin right, to create the `MediaWiki:Spine-runtime-*.js` pages.
 - [ ] After install, for skeletons uploaded before the extension: `php maintenance/run.php refreshImageMetadata --mime=application/x-spine-skel` (skeletons uploaded earlier may carry another MIME type; ask us for the exact command if the count is 0).

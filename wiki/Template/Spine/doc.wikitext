@@ -12,7 +12,7 @@ Plays a Spine animation from files on this wiki. The player runs on the page; no
 |-
 | <code>skeleton</code>, <code>atlas</code> || built from the above || File names without <code>File:</code>; override the built names one by one
 |-
-| <code>sets</code> || none || Extra skeleton file names, comma-separated (for example <code>Crk Pure Vanilla portrait spine.skel</code>); each uses the atlas with the same base name
+| <code>sets</code> || none || Extra set names for the same character and game, comma-separated (for example <code>portrait, acquire 05</code>)
 |-
 | <code>animation</code> || <code>idle</code>, else the first clip || Clip played on load (first set only)
 |-

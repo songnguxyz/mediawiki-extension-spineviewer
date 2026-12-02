@@ -26,7 +26,7 @@
 - Q: May readers change the background on the player itself, not only when exporting? → A: Yes: a background picker on the control bar (transparent, light, dark, custom colour); the choice is not kept after a reload. Placed on the bar, since there is no overflow menu.
 
 - Q: Who may upload `.skel`, `.atlas` and Spine `.json` through the ordinary upload page? → A: Nobody: Spine files go up only through `Special:UploadSpine` (and the bot account through the API, which holds `spine-upload`); `Special:Upload` refuses them for everyone.
-- Q: How many character sets may one `.zip` in `Special:UploadSpine` hold? → A: One. Large files and zips go up in chunks to the upload stash (MediaWiki 1.46/1.47), bounded by the wiki's maximum upload size.
+- Q: Does `Special:UploadSpine` accept zip files? → A: No. Decided 2026-12-02: no zip uploads; the wiki will not allow the zip extension. Dataminers select the loose `.skel`/`.json`, `.atlas` and `.png` files of one set together in one file picker. One upload holds one set; large files go up in chunks to the upload stash (MediaWiki 1.46/1.47), bounded by the wiki's maximum upload size.
 - Q: How do uploaded Spine files state their copyright/license? → A: `Special:UploadSpine` shows the same license dropdown as the ordinary upload form (the wiki's `MediaWiki:Licenses` list), and the chosen license tag goes next to `{{Spine file}}`; the bot takes the license tag as an argument.
 - Q: Which image formats may textures use? → A: PNG only; an atlas naming any other format makes the set refused with a message.
 
@@ -132,16 +132,16 @@ When the extension goes live, the player is open to all readers, logged in or no
 
 ### User Story 5 - Dataminer uploads a whole set in one go (Priority: P1) · Milestone 5
 
-A dataminer opens `Special:UploadSpine`, drops in a skeleton, atlas and textures (or one zip), checks a preview, and saves the whole set at once, named and described exactly as the bot does.
+A dataminer opens `Special:UploadSpine`, drops in a skeleton, atlas and textures, checks a preview, and saves the whole set at once, named and described exactly as the bot does.
 
 **Why this priority**: It replaces the bot for day-to-day uploads, but the bot keeps working meanwhile.
 
-**Independent Test**: A user in the `dataminer` group uploads the Pure Vanilla `default` set as separate files, then as one zip; both produce the same file names and descriptions as `bot/upload_spine.py`. A set missing a texture is refused.
+**Independent Test**: A user in the `dataminer` group uploads the Pure Vanilla `default` set as separate files; it produces the same file names and descriptions as `bot/upload_spine.py`. A set missing a texture is refused.
 
 **Acceptance Scenarios**:
 
 1. **Given** a user without the `spine-upload` right, **When** they open `Special:UploadSpine`, **Then** they are told they lack permission.
-2. **Given** a dataminer picks several files or one `.zip`, **When** they submit, **Then** the zip is unpacked on the server (never stored as a zip), the set is checked, and a playing preview is shown before anything is saved.
+2. **Given** a dataminer picks the skeleton, atlas and texture files together, **When** they submit, **Then** the set is checked, and a playing preview is shown before anything is saved.
 3. **Given** a set whose atlas names a texture that is neither in the set nor already on the wiki, **When** it is checked, **Then** it is refused with a message naming the texture.
 4. **Given** a skeleton whose version disagrees with the prefix map, **When** it is checked, **Then** it is refused with a message naming both versions.
 5. **Given** a confirmed preview, **When** the dataminer saves, **Then** each file is saved separately with the bot's naming and `{{Spine file|game=|character=|source=datamine}}` description; files whose content matches the current revision are skipped.
@@ -176,8 +176,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - A skeleton uploaded before the extension (no stored version): the version is read from the file on first use and stored, or the map decides; if neither works the player shows the "no runtime" error.
 - `skeleton=` or `atlas=` points to a file that is not a Spine file (for example a PNG): error box, page tracked.
 - Two players of the same set on one page: textures and data are fetched once.
-- Zip containing folders, non-Spine files or more than one skeleton: only one set per upload; extra files are listed and the set is refused.
-- Zip bomb or very large upload: the wiki's maximum upload size applies to each upload and to the unpacked total; large uploads go in chunks to the upload stash.
+- Non-Spine files or more than one skeleton among the picked files: only one set per upload; extra files are listed and the set is refused.
+- Very large upload: the wiki's maximum upload size applies to each file; large files go in chunks to the upload stash.
 - An atlas naming a texture that is not PNG (for example `.webp` or `.jpg`): the set is refused with a message naming the texture.
 - The file page of an atlas or texture: no player (only the skeleton's page has one).
 - A reader exports a very long loop: a progress indicator is shown and the export can be cancelled.
@@ -194,7 +194,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Tag and template (Milestone 1)
 
 - **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width`/`height` (default 400 px each), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of `contracts/tag-and-template.md` and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
-- **FR-001a**: The tag and `{{Spine}}` MUST accept an optional `sets=` parameter: a comma-separated list of extra sets for the same player (in `{{Spine}}`, set names such as `portrait`, for the same name and game; in `<spine>`, skeleton file names whose atlas has the same base name). The player then MUST show a set picker listing the first set and the extra ones in that order; a set MUST be downloaded only when picked, and switching set resets the clip and skin to that set's defaults (`animation=`, `animations=` and `skin=` apply to the first set only). Each set picks its own runtime branch (FR-011). On save, every listed set's skeleton and atlas are checked for FR-020.
+- **FR-001a**: The tag and `{{Spine}}` MUST accept an optional `sets=` parameter: a comma-separated list of extra sets for the same player (in `{{Spine}}`, set names such as `portrait`, for the same name and game; in `<spine>`, set names built into file names with `game=` and `name=`, or skeleton file names whose atlas has the same base name). The player then MUST show a set picker listing the first set and the extra ones in that order; a set MUST be downloaded only when picked, and switching set resets the clip and skin to that set's defaults (`animation=`, `animations=` and `skin=` apply to the first set only). Each set picks its own runtime branch (FR-011). On save, every listed set's skeleton and atlas are checked for FR-020.
 - **FR-001b**: `{{Spine}}` MUST take the name (the character's name minus the game's `dropSuffix` in the prefix map, ` Cookie` for the Cookie Run games) as its first unnamed parameter, the set name as its second (default `default`) and `game=` (default `Crk`), and build `<game> <name> <set> spine.skel` and `.atlas` from them; `skeleton=` and `atlas=` still override the built names one by one (e.g. for `.json` skeletons).
 - **FR-002**: `{{Spine}}` MUST output the `<spine>` tag; from the extension's first live release on, no page using it MUST need an edit (constitution II).
 - **FR-003**: Without JavaScript or WebGL, the player area MUST show the `fallback=` image (an existing wiki image) or, if none, a short text notice. The server MUST NOT pre-render frames, GIFs or videos.
@@ -232,7 +232,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Special:UploadSpine (Milestone 5)
 
 - **FR-022**: `Special:UploadSpine` MUST require a new `spine-upload` right, granted by default to a new `dataminer` group that bureaucrats manage.
-- **FR-023**: It MUST accept several files or one `.zip` holding exactly one set; a zip MUST be unpacked on the server and never stored as a zip. Files and zips MUST go up in chunks to the upload stash, each bounded by the wiki's maximum upload size, which also bounds the unpacked total.
+- **FR-023**: It MUST accept several files holding exactly one set; zip files are not accepted. Files MUST go up in chunks to the upload stash, each bounded by the wiki's maximum upload size.
 - **FR-024**: Before saving, it MUST check that the skeleton and atlas parse, that the skeleton's version matches the prefix map for its prefix (when the map gives one), and that every texture named in the atlas is in the set or already on the wiki, and MUST show a playing preview.
 - **FR-025**: It MUST save each file separately, named `<game> <name> <set> spine.<ext>` with the name and set from the form, textures by atlas page order: page 1 `<game> <name> <set> spine.png`, page *k* ≥ 2 `<game> <name> <set> spine <k>.png`; the atlas itself is stored unchanged and described with `{{Spine file|game=|character=|source=datamine}}` plus the license tag picked from the ordinary upload form's license dropdown (`MediaWiki:Licenses`), exactly as the bot does with its license argument, skipping files whose content matches the current revision. Overwriting an existing file (a new revision under the same name) MUST be allowed only when the user also holds the `reupload` right, and the preview MUST list which files would be overwritten; without that right such a set is refused with a message naming the existing files. It MUST report which files saved if any fail.
 - **FR-026**: The form MUST ask for the character name (for `character=`; the name used in file names is derived by dropping the game's `dropSuffix` (` Cookie` for the Cookie Run games), shown and editable), the set name (default `default`), the game (from the prefix map) and the license (the ordinary upload form's license dropdown); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).

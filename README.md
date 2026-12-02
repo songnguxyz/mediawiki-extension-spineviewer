@@ -15,12 +15,12 @@ Documentation for users and wiki admins: <https://www.mediawiki.org/wiki/Extensi
 
    ```php
    wfLoadExtension( 'SpineViewer' );
-   $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );  // add 'zip' to accept zip uploads on Special:UploadSpine
+   $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] ); 
    $wgSpineViewerMaxPlaying = 4;                            // players animating at once
    $wgSpineViewerRuntimeBranches = [ '3.8', '4.1', '4.2' ]; // add a branch only with its runtime page
    ```
 
-3. Uploads must be enabled. Zip uploads on `Special:UploadSpine` need the PHP `zip` extension.
+3. Uploads must be enabled.
 4. Give the wiki's Spine license holder the `interface-admin` right so they can create the runtime pages (see below).
 
 ## License

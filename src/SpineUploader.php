@@ -11,15 +11,12 @@ use MediaWiki\User\User;
 use Psr\Log\LoggerInterface;
 use UploadBase;
 use UploadFromStash;
-use ZipArchive;
 
 /**
  * Checks and saves one Spine set from the upload stash (contracts/upload.md, research E10).
  * Shared by action=spineupload; the special page is a front end of that API.
  */
 class SpineUploader {
-
-	public const MAX_ZIP_ENTRIES = 50;
 
 	public function __construct(
 		private RepoGroup $repoGroup,
@@ -32,7 +29,7 @@ class SpineUploader {
 
 	/**
 	 * @param User $user
-	 * @param string[] $keys Stash keys: the files of the set, or one zip file
+	 * @param string[] $keys Stash keys: the files of the set
 	 * @param string $game Game prefix without "_"
 	 * @param string $character
 	 * @param string $set
@@ -233,7 +230,7 @@ class SpineUploader {
 	}
 
 	/**
-	 * Reads the stashed files, unpacking a zip into new stash entries.
+	 * Reads the stashed files.
 	 *
 	 * @param mixed $stash
 	 * @param string[] $keys
@@ -248,14 +245,6 @@ class SpineUploader {
 				$file = $stash->getFile( $key );
 			} catch ( \Exception ) {
 				$reasons[] = wfMessage( 'spineviewer-reason-stash', $key );
-				continue;
-			}
-			if ( $file->getMimeType() === 'application/zip' ) {
-				if ( count( $keys ) > 1 ) {
-					$reasons[] = wfMessage( 'spineviewer-reason-zip-alone' );
-				} else {
-					$entries = array_merge( $entries, $this->unzip( $stash, $key, $file, $reasons ) );
-				}
 				continue;
 			}
 			$entries[] = $this->classify( $key, $filenames[$i] ?? null, $file, $reasons );
@@ -293,95 +282,5 @@ class SpineUploader {
 			return null;
 		}
 		return $entry;
-	}
-
-	/**
-	 * One zip: a set's files at most one folder deep, unpacked into new stash entries; the zip is dropped.
-	 * @param mixed $stash
-	 * @param string $key
-	 * @param mixed $file
-	 * @param array &$reasons
-	 */
-	private function unzip( $stash, string $key, $file, array &$reasons ): array {
-		$zip = new ZipArchive();
-		if ( !class_exists( ZipArchive::class ) || $zip->open( $file->getLocalRefPath() ) !== true ) {
-			$reasons[] = wfMessage( class_exists( ZipArchive::class ) ? 'spineviewer-reason-zip-unreadable' : 'spineviewer-reason-zip-unsupported' );
-			return [];
-		}
-		$files = [];
-		$list = [];
-		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
-			$stat = $zip->statIndex( $i );
-			if ( !str_ends_with( $stat['name'], '/' ) ) {
-				$list[$i] = [ $stat['name'], $stat['size'] ];
-				$files[$i] = [ basename( $stat['name'] ), $stat['size'] ];
-			}
-		}
-		foreach ( self::zipProblems( $list, UploadBase::getMaxUploadSize( 'file' ) ) as $problem ) {
-			$reasons[] = wfMessage( array_shift( $problem ), ...$problem );
-		}
-		if ( $reasons ) {
-			return [];
-		}
-		$entries = [];
-		foreach ( $files as $i => [ $basename, $size ] ) {
-			$tmp = wfTempDir() . '/spineviewer-' . bin2hex( random_bytes( 6 ) ) . '.' . pathinfo( $basename, PATHINFO_EXTENSION );
-			try {
-				file_put_contents( $tmp, $zip->getFromIndex( $i, $size ) );
-				$stashed = $stash->stashFile( $tmp, 'file' );
-			} catch ( \Exception $e ) {
-				$this->logger->warning( 'Cannot stash a zip entry: {error}', [ 'error' => $e->getMessage() ] );
-				$reasons[] = wfMessage( 'spineviewer-reason-zip-unreadable' );
-				return [];
-			} finally {
-				if ( is_file( $tmp ) ) {
-					unlink( $tmp );
-				}
-			}
-			$entries[] = $this->classify( $stashed->getFileKey(), $basename, $stashed, $reasons );
-		}
-		$stash->removeFile( $key );
-		return $entries;
-	}
-
-	/**
-	 * Limits for the files of a zip (edge cases of spec.md): at most 50 files, one folder level,
-	 * unpacked total within the maximum upload size, exactly one skeleton and one atlas, others PNG.
-	 *
-	 * @param array[] $entries [ path in the zip, unpacked size ] of each file (not folders)
-	 * @param int $maxTotal
-	 * @return array[] Message key and parameters of each problem
-	 */
-	public static function zipProblems( array $entries, int $maxTotal ): array {
-		$problems = [];
-		if ( count( $entries ) > self::MAX_ZIP_ENTRIES ) {
-			$problems[] = [ 'spineviewer-reason-zip-too-many', self::MAX_ZIP_ENTRIES ];
-		}
-		if ( array_sum( array_column( $entries, 1 ) ) > $maxTotal ) {
-			$problems[] = [ 'spineviewer-reason-zip-too-large' ];
-		}
-		$skeletons = $atlases = 0;
-		foreach ( $entries as [ $path ] ) {
-			$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
-			if ( substr_count( $path, '/' ) > 1 ) {
-				$problems[] = [ 'spineviewer-reason-zip-folders' ];
-				break;
-			}
-			if ( $ext === 'skel' || $ext === 'json' ) {
-				$skeletons++;
-			} elseif ( $ext === 'atlas' ) {
-				$atlases++;
-			} elseif ( $ext === 'png' ) {
-				continue;
-			} elseif ( in_array( $ext, [ 'jpg', 'jpeg', 'webp', 'gif', 'bmp' ], true ) ) {
-				$problems[] = [ 'spineviewer-reason-texture-not-png', basename( $path ) ];
-			} else {
-				$problems[] = [ 'spineviewer-reason-unknown-file', basename( $path ) ];
-			}
-		}
-		if ( $skeletons !== 1 || $atlases !== 1 ) {
-			$problems[] = [ 'spineviewer-reason-count', $skeletons, $atlases ];
-		}
-		return $problems;
 	}
 }

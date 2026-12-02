@@ -90,15 +90,14 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 ## E10. Special:UploadSpine — Resolved
 
 - **Flow**: The special page is a small JS app on top of core pieces:
-  1. Files (or one zip) go to the upload stash with `mw.Api().chunkedUploadToStash()` (core, chunked, bounded by `$wgMaxUploadSize`; clarification on stash).
-  2. `action=spineupload&step=check` (extension API module) reads the stashed files, unpacks a zip server-side with PHP `ZipArchive` into new stash entries (the zip itself is discarded), checks the set (FR-024), and returns the planned names, overwrite list and preview URLs.
+  1. Files go to the upload stash with `mw.Api().chunkedUploadToStash()` (core, chunked, bounded by `$wgMaxUploadSize`; clarification on stash).
+  2. `action=spineupload&step=check` (extension API module) reads the stashed files, checks the set (FR-024), and returns the planned names, overwrite list and preview URLs.
   3. The page plays the preview from the stash URLs with the normal player.
   4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text from the message `spineviewer-upload-pagetext` (default `{{Spine file|game=$1|character=$2|source=datamine}}` then the license tag; E15), and reports per-file results (FR-025).
 - **License dropdown**: Core `Licenses` form field (the one `Special:Upload` uses, built from `MediaWiki:Licenses`), rendered by the special page's `HTMLForm`.
 - **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`), all in `extension.json` so a host can override them. Overwrites also need core `reupload` (FR-025). No community discussion is held first: approved SHOULD deviation (plan Complexity Tracking).
 - **Shared backend**: the special page and the API module both call one `SpineUploader` service (check, save); neither duplicates logic (best practice: same functionality in API and UI).
-- **Zip limits**: entries ≤ 50, no folders deeper than one level, total unpacked ≤ `$wgMaxUploadSize`; reject anything else (edge case: zip bomb).
-- **Host dependency**: PHP `zip` extension. **Verify** on the host; if missing, the form accepts loose files only and says so.
+- **No zip**: decided 2026-12-02; the wiki will not allow the zip extension (security). Dataminers select the loose `.skel`/`.json`, `.atlas` and `.png` files together in one file picker.
 - **Bot**: unchanged path (API `action=upload`), allowed by `spine-upload` on the bot account; `bot/upload_crk.py` is renamed and updated to the new names and `--license` (contract `upload.md`).
 
 ## E11. Player cap, loop, picker, sets, full screen, background — Resolved
@@ -134,7 +133,7 @@ Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/
 ## E14. Tests — Resolved (replaces the plain check scripts)
 
 - **Decision**: MediaWiki's standard test layout (constitution V, VI):
-  - `tests/phpunit/unit/` (`MediaWikiUnitTestCase`): `SpineFile` version reading and atlas parsing on byte fixtures built in the test (no game assets in the repo), `PrefixMap` validation, longest match and branch choice, name building and suffix dropping, zip limits.
+  - `tests/phpunit/unit/` (`MediaWikiUnitTestCase`): `SpineFile` version reading and atlas parsing on byte fixtures built in the test (no game assets in the repo), `PrefixMap` validation, longest match and branch choice, name building and suffix dropping.
   - `tests/phpunit/integration/` (`MediaWikiIntegrationTestCase`): upload verification hooks (fake `.skel`, wrong path refused), media handler metadata, `<spine>` resolution with uploaded test files, `action=spineupload` check/save from stash, prefix-map edit filter.
   - `tests/parser/spineViewer.txt`: `<spine>` and attribute handling, error boxes, tracking category (missing files, unknown branch).
   - `tests/qunit/`: player helpers (clip grouping, set picker data, cap queue), APNG/WebP muxers on two tiny frames, registered with `QUnitTestModule` in `extension.json`.
@@ -151,14 +150,14 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 | Suitable for any wiki | No Cookie Run value in code. File-name base from message `spineviewer-upload-basename` (default `$1 $2 $3 spine`: game, name, set); textures follow the atlas base name (`<base>.png`, `<base> <k>.png`), so the tag needs no pattern. The suffix dropped from character names is the prefix-map field `dropSuffix` (`" Cookie"` for `Crk_`/`Crob_`/`Crwc_`). File page text from message `spineviewer-upload-pagetext`. Tracking category from message. |
 | API and UI | Upload: special page and `action=spineupload` share `SpineUploader`. Player data: the tag; also reachable through `action=parse`. |
 | Services, DI, no global state | `ServiceWiring.php`: `SpineViewer.PrefixMap`, `SpineViewer.SetResolver`, `SpineViewer.Uploader`; hooks as `HookHandlers` with services; pure helpers stateless. |
-| Logging (MUST) | `LoggerFactory::getInstance( 'SpineViewer' )`: refused uploads (info), broken map (warning), zip errors (warning). |
+| Logging (MUST) | `LoggerFactory::getInstance( 'SpineViewer' )`: refused uploads (info), broken map (warning). |
 | New wikitext syntax | `<spine>` is new public syntax; needed by the spec (FR-001), frozen by constitution II. |
 | Layout (MUST) | `src/`, `resources/`, `i18n/` (+ `SpineViewer.alias.php` at the root), `tests/{phpunit,parser,qunit}`, `COPYING`, `README.md`. No `sql/`, no `maintenance/` (metadata refresh uses core `refreshImageMetadata.php`). |
 | Foreign resources | None shipped. Spine runtimes live on wiki pages (constitution I). The SKeyDB muxers are adapted code (MIT notice kept), not a vendored library. |
 | Database | No tables; metadata through core file metadata. |
 | Conventions | `mediawiki/mediawiki-codesniffer`, `mediawiki/mediawiki-phan-config`, `mediawiki/minus-x` (composer dev); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm dev). Dev-only; nothing ships to readers. |
 | Language (MUST) | All strings in `i18n/en.json` with `qqq.json`; prefix `spineviewer-` (plus core-mandated keys `right-spine-upload`, `action-spine-upload`, `group-dataminer`, `group-dataminer-member`, `grouppage-dataminer`, `spineupload` special page). Parameters escaped at output. No translatewiki (exception). |
-| Security (MUST) | No shelling out (`ZipArchive`). Writes only through API with `csrf` token (`needsToken`) or HTMLForm. `Html`/`Sanitizer` for output, no regex on sanitized HTML. Deleted/suppressed files are never resolved (`RepoGroup::findFile` default). Read-only mode respected (`ApiBase::isWriteMode`, special page check). |
+| Security (MUST) | No shelling out. Writes only through API with `csrf` token (`needsToken`) or HTMLForm. `Html`/`Sanitizer` for output, no regex on sanitized HTML. Deleted/suppressed files are never resolved (`RepoGroup::findFile` default). Read-only mode respected (`ApiBase::isWriteMode`, special page check). |
 | Don't reinvent (MUST) | `WebRequest`, hooks, parser cache kept on, no Composer libraries needed. Stable libraries preferred: the muxers are a recorded SHOULD deviation (plan Complexity Tracking). |
 | Paths | Never assume `extensions/`: `extension.json` `localBasePath`/`remoteExtPath` only. |
 | Docs (MUST) | `Extension:SpineViewer` (categories, what it does, no hooks provided, dependencies: none beyond core; all config settings; compatibility policy "master"; license split and Spine license needed) and `Help:Extension:SpineViewer` (readers, editors, dataminers) on mediawiki.org. Drafts kept in `docs/mediawiki.org/`. |
