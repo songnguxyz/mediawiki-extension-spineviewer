@@ -4,6 +4,9 @@
 	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
+	border: 1px solid var( --border-color-subtle, #c8ccd1 );
+	border-radius: 2px;
+	background-color: var( --background-color-neutral-subtle, #f8f9fa );
 }
 
 .spine-player[ data-spine ]:fullscreen {
@@ -11,7 +14,9 @@
 	max-width: none;
 	height: 100%;
 	aspect-ratio: auto;
-	background-color: var( --background-color-base, #fff );
+	border: 0;
+	border-radius: 0;
+	background-color: var( --background-color-neutral-subtle, #f8f9fa );
 }
 
 .spine-stage {
@@ -63,7 +68,6 @@
 	flex-direction: column;
 	justify-content: space-between;
 	box-sizing: border-box;
-	padding: 4px;
 	pointer-events: none;
 }
 
@@ -75,7 +79,11 @@
 }
 
 .spine-tools__row {
+	box-sizing: border-box;
 	justify-content: space-between;
+	padding: 4px;
+	background-color: color-mix( in srgb, var( --background-color-base, #fff ) 70%, transparent );
+	pointer-events: auto;
 }
 
 .spine-tools__group {
@@ -135,6 +143,20 @@
 .spine-menu__summary .spine-icon {
 	width: 16px;
 	height: 16px;
+}
+
+.spine-menu__text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.spine-menu__caption {
+	color: var( --color-subtle, #54595d );
+	font-size: var( --font-size-x-small, 0.75rem );
+	font-weight: normal;
 }
 
 .spine-menu__value {

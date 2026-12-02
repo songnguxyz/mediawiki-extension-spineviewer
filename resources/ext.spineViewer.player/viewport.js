@@ -59,13 +59,16 @@ function install( s, player ) {
 	const begin = renderer.begin;
 	renderer.begin = function () {
 		const v = s.view;
-		if ( !s.exporting && ( v.zoom !== 1 || v.x || v.y ) ) {
+		if ( !s.exporting ) {
 			const camera = this.camera;
 			// Canvas pixels per CSS pixel, since the camera works in canvas pixels
 			const k = player.canvas.width / ( player.canvas.clientWidth || 1 );
-			camera.zoom /= v.zoom;
+			// At 100% the skeleton fits between the control rows (s.pad: their heights in CSS pixels)
+			const pad = s.pad || { top: 0, bottom: 0 };
+			const height = player.canvas.clientHeight || 1;
+			camera.zoom /= v.zoom * Math.max( 0.3, ( height - pad.top - pad.bottom ) / height );
 			camera.position.x -= v.x * k * camera.zoom;
-			camera.position.y += v.y * k * camera.zoom;
+			camera.position.y += ( v.y + ( pad.top - pad.bottom ) / 2 ) * k * camera.zoom;
 		}
 		return begin.apply( this, arguments );
 	};

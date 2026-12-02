@@ -77,7 +77,14 @@ function menu( o ) {
 	const buttons = [];
 
 	summary.title = o.title;
-	summary.append( value, icon( 'cdxIconExpand' ) );
+	if ( o.caption ) {
+		// A small caption over the value tells the menus apart without hovering
+		const text = make( 'span', 'spine-menu__text' );
+		text.append( make( 'span', 'spine-menu__caption', o.title ), value );
+		summary.append( text, icon( 'cdxIconExpand' ) );
+	} else {
+		summary.append( value, icon( 'cdxIconExpand' ) );
+	}
 	list.setAttribute( 'role', 'group' );
 	list.setAttribute( 'aria-label', o.title );
 	list.append( make( 'div', 'spine-menu__title', o.title ) );
@@ -206,7 +213,7 @@ function clipMenu( s, onPick ) {
 		g.clips.forEach( ( name ) => items.push( { value: name, label: name } ) );
 	} );
 	const m = menu( {
-		title: msg( 'spineviewer-animation' ), items, selected: s.clip, current: s.clip,
+		title: msg( 'spineviewer-animation' ), caption: true, items, selected: s.clip, current: s.clip,
 		onPick: ( v ) => {
 			onPick( v );
 			m.update( v, v );
@@ -246,7 +253,7 @@ function build( s, api ) {
 
 	if ( setOptions.length ) {
 		top.append( menu( {
-			title: msg( 'spineviewer-set' ), items: setOptions, selected: String( s.idx ),
+			title: msg( 'spineviewer-set' ), caption: true, items: setOptions, selected: String( s.idx ),
 			current: setLabel( s.idx ), onPick: ( v ) => api.loadSet( s, +v )
 		} ).node );
 	}
@@ -258,7 +265,7 @@ function build( s, api ) {
 	} ) );
 	if ( skins.length > 1 ) {
 		const m = menu( {
-			title: msg( 'spineviewer-skin' ), items: skins.map( ( n ) => ( { value: n, label: n } ) ),
+			title: msg( 'spineviewer-skin' ), caption: true, items: skins.map( ( n ) => ( { value: n, label: n } ) ),
 			selected: s.skin, current: s.skin,
 			onPick: ( v ) => {
 				skeleton.setSkinByName( v );

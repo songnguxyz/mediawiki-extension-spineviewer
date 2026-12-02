@@ -222,9 +222,14 @@ function onReady( s, player, first ) {
 	s.el.setAttribute( 'role', 'region' );
 	s.el.setAttribute( 'aria-label', msg( 'spineviewer-label', s.character, s.clip ) );
 	if ( s.data.controls !== 'no' && s.data.controls !== false ) {
-		s.el.appendChild( controls.build( s, {
+		const tools = controls.build( s, {
 			refresh, loadSet, openExport, licenseLink, onViewChange: () => onViewChange( s )
-		} ) );
+		} );
+		s.el.appendChild( tools );
+		// The skeleton fits between the two control rows
+		new ResizeObserver( () => {
+			s.pad = { top: tools.firstChild.offsetHeight, bottom: tools.lastChild.offsetHeight };
+		} ).observe( tools );
 		onViewChange( s );
 	}
 	viewport.install( s, player );
@@ -274,6 +279,7 @@ function loadSet( s, idx ) {
 	s.stage.setAttribute( 'role', 'group' );
 	s.stage.setAttribute( 'aria-label', msg( 'spineviewer-stage-hint' ) );
 	s.zoomReset = null;
+	s.pad = null;
 	s.view = viewport.FITTED;
 	viewport.bind( s, () => onViewChange( s ) );
 	s.el.appendChild( s.stage );
