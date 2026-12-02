@@ -80,10 +80,42 @@ Rationale: The wiki is read far more than it is edited; a broken or heavy player
   3. new code.
 
   New dependencies and build steps need a stated reason in the plan's Complexity Tracking.
-- Every non-trivial pure function (parsing, naming, lookup order) MUST have one runnable check
-  (`node tests/…` printing `ok`); no test framework unless the plan justifies one.
+- Every non-trivial pure function (parsing, naming, lookup order) MUST have a test. The extension
+  uses MediaWiki's standard test layout and tools (Principle VI); scripts outside the extension
+  (bot, on-wiki pages) keep one runnable check each (printing `ok`).
+- MediaWiki's standard development tooling (PHPUnit, QUnit, parser tests, CodeSniffer, Phan,
+  ESLint, Stylelint, banana-checker) required by Principle VI is not a new dependency in this
+  sense; it stays dev-only and never ships to readers.
 
 Rationale: The fewer moving parts there are, the less there is for interface admins to maintain.
+
+### VI. MediaWiki Extension Best Practices
+
+- The extension MUST follow [Best practices for extensions](https://www.mediawiki.org/wiki/Best_practices_for_extensions)
+  (revision checked: oldid=8551441, 2026-08-09). Items rated MUST there are mandatory here; items
+  rated SHOULD are mandatory unless the plan's Complexity Tracking records the reason and the
+  maintainer approves it; OPTIONAL items are chosen per feature.
+- Exception (hosting): the extension is hosted on GitHub. Its issue tracker is the GitHub repository's
+  issues, and code review is done through GitHub pull requests, instead of Phabricator and Gerrit.
+  Every other item, including translatewiki.net, still applies.
+- Items that apply only to deployment on Wikimedia Foundation wikis (performance and security
+  review, the Maintainers page) do not apply while the extension is not deployed there.
+- Items most likely to affect this project:
+  - standard layout: `src/` (PSR-4, `MediaWiki\Extension\SpineViewer`, `AutoloadNamespaces`, one
+    class per file), `modules/` or `resources/`, `i18n/` with `qqq.json` for every message,
+    `tests/phpunit/{unit,integration}`, `tests/qunit`, `tests/parser`, `COPYING`, `README`;
+  - an `Extension:SpineViewer` page and a `Help:Extension:SpineViewer` page on mediawiki.org;
+  - structured logging on an extension channel; services through dependency injection;
+  - every action available through the API as well as the interface, sharing one backend;
+  - no hardcoded wikitext, template names or wiki-specific values: they come from configuration or
+    messages, so the extension suits any wiki;
+  - CSRF tokens on every write; `Html`/`Sanitizer` for output; parser cache kept on;
+  - new rights and groups are discussed with the wiki's community before rollout.
+- When this principle and another rule of this constitution disagree, the stricter one applies;
+  Principle I always wins.
+
+Rationale: Following MediaWiki's own conventions keeps the extension maintainable by any MediaWiki
+developer and usable on wikis other than Cookie Run Wiki.
 
 ## Content & Asset Rules
 
@@ -123,4 +155,4 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 1.6.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 2.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
