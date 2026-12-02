@@ -78,7 +78,7 @@ A dataminer uploads a skeleton, atlas and textures. The wiki accepts them only i
 
 **Why this priority**: Opening new file types without checks lets anyone store arbitrary content under them; the stored version also drives runtime choice (US3).
 
-**Independent Test**: Through `Special:UploadSpine` (or the bot), upload a real `.skel`, `.json` and `.atlas`, then a renamed PNG and a text file as `.skel` and `.atlas`; the real ones are accepted and the fakes are refused. The `.skel` file page shows its version and a player.
+**Independent Test**: Through the bot (M2; `Special:UploadSpine` from M5 on), upload a real `.skel`, `.json` and `.atlas`, then a renamed PNG and a text file as `.skel` and `.atlas`; the real ones are accepted and the fakes are refused. The `.skel` file page shows its version and a player.
 
 **Acceptance Scenarios**:
 
@@ -265,7 +265,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 ### Measurable Outcomes
 
-- **SC-001**: Every documented `{{Spine}}` form (cookie only, cookie + set, `game=`, `sets=`, `skeleton=`/`atlas=` overrides) plays on the test page, and no page on Cookie Run Wiki needs an edit when the extension replaces the gadget.
+- **SC-001**: Every documented `{{Spine}}` form (name only, name + set, `game=`, `sets=`, `skeleton=`/`atlas=` overrides) plays on the test page, and no page on Cookie Run Wiki needs an edit when the extension replaces the gadget.
 - **SC-002**: One test page plays a 3.8, a 4.1 and a 4.2 set side by side with zero console errors in current Chrome, Firefox and Safari.
 - **SC-003**: A page with only `Crk_` sets downloads only the 3.8 runtime; pages without a player download no runtime.
 - **SC-004**: 100% of non-Spine files uploaded as `.skel`, `.atlas` or Spine-shaped `.json` in the validation test set are refused, and 100% of real exports in it are accepted with the correct version stored.
