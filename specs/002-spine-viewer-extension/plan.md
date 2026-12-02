@@ -32,7 +32,7 @@ Uploads go only through `Special:UploadSpine` (and the bot through the API). Fil
 
 **Open verifications** (do not block the plan): 4.1/4.2 headers of real `Crwc_`/`Crob_` files and their alpha mode (E3, E4); ES2020 runtime builds accepted as site JS on 1.45 (E2); the host has PHP `zip` (E10); export hooks into all three players and WebM alpha (E12); Litmus can run a list-based replacement (E13); QUnit invocation in CI (E16).
 
-**Open decision** (SHOULD, constitution VI): a second co-maintainer (research E15) — to be named by Pisces before the first release.
+**Maintainers** (SHOULD, constitution VI): Pisces and `EchoManiac267` (Spine licence holder), research E15.
 
 ## Constitution Check
 
@@ -47,7 +47,7 @@ Checked against constitution v2.1.0.
 | III. Pinned Runtimes, No Cross-Branch Fallback | Pass. Pins: `8b4844b`, 4.1.55, 4.2.120. Every field and method the wrapper uses was checked against those builds (E4). Unknown or unavailable branch → error, no fallback (E8). Pin changes go through the dev-wiki quickstart. |
 | IV. Readers First | Pass. Modules are added only on pages with a tag; runtimes load per branch on start. IntersectionObserver/visibility pause; cap of 4; reduced motion starts paused; mobile tap-to-load; keyboard controls with native `<select>`/`<optgroup>`; accessible name; error boxes rendered by the server; transparent default and per-game alpha mode. |
 | V. Simplest Thing On-Wiki | Pass. Spine files remain ordinary wiki files; runtimes come from wiki pages; no build step and no runtime dependencies; one adapter instead of three; MediaWiki's standard dev tooling is allowed by V and not counted as a dependency. The deviations are listed in Complexity Tracking. |
-| VI. MediaWiki Extension Best Practices | Pass with one recorded SHOULD deviation (muxers, Complexity Tracking) and one open SHOULD (second co-maintainer). Conformance table in research E15: standard layout (`src/` PSR-4, `tests/{phpunit,parser,qunit}`), DI services, `SpineViewer` log channel, API and UI share one backend, no Cookie Run values in code (map `dropSuffix`, messages), `spineviewer-` messages with `qqq.json`, CSRF, no shelling out, parser cache on, `Extension:`/`Help:Extension:` pages on mediawiki.org. Exceptions used: GitHub issues/PRs, no translatewiki. |
+| VI. MediaWiki Extension Best Practices | Pass with one recorded SHOULD deviation (muxers, Complexity Tracking); two maintainers named (Pisces, `EchoManiac267`). Conformance table in research E15: standard layout (`src/` PSR-4, `tests/{phpunit,parser,qunit}`), DI services, `SpineViewer` log channel, API and UI share one backend, no Cookie Run values in code (map `dropSuffix`, messages), `spineviewer-` messages with `qqq.json`, CSRF, no shelling out, parser cache on, `Extension:`/`Help:Extension:` pages on mediawiki.org. Exceptions used: GitHub issues/PRs, no translatewiki. |
 | Content & Asset Rules | Pass. `<game> <name> <set> spine.<ext>` naming (v1.6.0); no approved list; the bot dry-runs and skips equal SHA-1s; the Litmus GIF job is reviewed before writing; game assets stay out of the repo (test fixtures are built in code). |
 | Development Workflow | Pass. Dev wiki first, one live switch after M1–M5 (M6 later), results recorded under `checklists/`. |
 

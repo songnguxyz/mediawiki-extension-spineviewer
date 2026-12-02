@@ -161,7 +161,7 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 | Don't reinvent (MUST) | `WebRequest`, hooks, parser cache kept on, no Composer libraries needed. Stable libraries preferred: the muxers are a recorded SHOULD deviation (plan Complexity Tracking). |
 | Paths | Never assume `extensions/`: `extension.json` `localBasePath`/`remoteExtPath` only. |
 | Docs (MUST) | `Extension:SpineViewer` (categories, what it does, no hooks provided, dependencies: none beyond core; all config settings; compatibility policy "master"; licence split and Spine licence needed) and `Help:Extension:SpineViewer` (readers, editors, dataminers) on mediawiki.org. Drafts kept in `docs/mediawiki.org/`. |
-| Workflow | GitHub issues and PRs (exception). Co-maintainers: two minimum (SHOULD) — **open: second maintainer to be named by Pisces**. |
+| Workflow | GitHub issues and PRs (exception). Co-maintainers (SHOULD, two minimum): Pisces and `EchoManiac267` (the Spine licence holder), listed in `README.md` and on `Extension:SpineViewer`. |
 
 ## E16. Continuous integration — Resolved, Verify
 
