@@ -135,10 +135,15 @@ function main() {
 	}
 
 	function preview( result ) {
-		const atlas = result.files.find( ( f ) => /\.atlas$/i.test( f.name ) );
+		// Play the picked files from the browser: Special:UploadStash refuses to serve files over 1 MiB.
+		const local = result.files.map( ( f ) => {
+			const file = input.files[ keys.indexOf( f.filekey ) ];
+			return Object.assign( {}, f, { previewUrl: file ? URL.createObjectURL( file ) : f.previewUrl } );
+		} );
+		const atlas = local.find( ( f ) => /\.atlas$/i.test( f.name ) );
 		return fetch( atlas.previewUrl ).then( ( r ) => r.text() ).then( ( text ) => {
 			// Textures the atlas needs that are already on the wiki come as "existing".
-			const parts = result.files.concat( ( result.existing || [] ).map( ( f ) => ( {
+			const parts = local.concat( ( result.existing || [] ).map( ( f ) => ( {
 				name: f.name, previewUrl: f.url
 			} ) ) );
 			const set = names.previewSet( parts, names.atlasPages( text ), atlas.previewUrl );
@@ -148,7 +153,7 @@ function main() {
 			box.style.cssText = 'width:400px;max-width:100%;aspect-ratio:1';
 			box.dataset.spine = JSON.stringify( { sets: [ set ] } );
 			out.appendChild( box );
-			mw.hook( 'wikipage.content' ).fire( $( box ) );
+			mw.hook( 'wikipage.content' ).fire( $( out ) );
 		} );
 	}
 
