@@ -37,7 +37,8 @@ class ApiSpineUpload extends ApiBase {
 			$result['reasons']
 		);
 		foreach ( [ 'reasons', 'files', 'existing' ] as $list ) {
-			if ( isset( $result[$list] ) ) {
+			if ( is_array( $result[$list] ?? null ) ) {
+				// @phan-suppress-next-line PhanTypeMismatchArgumentNullable
 				ApiResult::setIndexedTagName( $result[$list], $list === 'reasons' ? 'reason' : 'file' );
 			}
 		}

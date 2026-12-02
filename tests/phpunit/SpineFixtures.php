@@ -2,8 +2,10 @@
 
 namespace MediaWiki\Extension\SpineViewer\Tests;
 
+use MediaWiki\Extension\SpineViewer\SpineNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\User\User;
+use UploadBase;
 use UploadFromFile;
 
 /**
@@ -88,12 +90,15 @@ trait SpineFixtures {
 	 */
 	protected function uploadFile( string $name, string $bytes, string $pageText = 'test' ) {
 		$user = $this->getTestUser( [ 'dataminer' ] )->getUser();
-		return $this->newUpload( $name, $bytes, $user )->performUpload( 'test upload', $pageText, false, $user );
+		$upload = $this->newUpload( $name, $bytes, $user );
+		// As in every real upload, verify first: it works out the MIME type from the extension
+		$this->assertSame( UploadBase::OK, $upload->verifyUpload()['status'], "Verifying $name" );
+		return $upload->performUpload( 'test upload', $pageText, false, $user );
 	}
 
 	/** Uploads a whole set named "$base.*" with one texture per atlas page, as Crk_ files. */
 	protected function uploadSet( string $base, string $skeleton, array $pages, string $pageText = 'test' ): void {
-		foreach ( \MediaWiki\Extension\SpineViewer\SpineNames::textureNames( $base, count( $pages ) ) as $name ) {
+		foreach ( SpineNames::textureNames( $base, count( $pages ) ) as $name ) {
 			$this->assertStatusGood( $this->uploadFile( $name, self::png(), $pageText ) );
 		}
 		$this->assertStatusGood( $this->uploadFile( "$base.atlas", self::atlas( $pages ), $pageText ) );

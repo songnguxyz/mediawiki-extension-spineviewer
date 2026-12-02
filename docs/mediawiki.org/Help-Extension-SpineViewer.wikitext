@@ -1,0 +1,27 @@
+<languages/>
+{{PD Help Page}}
+This page is for people who read, edit or upload with the [[Extension:SpineViewer|SpineViewer]] extension.
+
+== Readers ==
+A Spine player shows an animated character. Use the buttons to play or pause, change speed, pick an animation or skin, and export what you see as an image or video. Players outside the screen do not animate, and only a few animate at once, to keep the page light. Without JavaScript or WebGL you see a picture or a short notice instead.
+
+== Editors ==
+Place a player with the template or the tag:
+<syntaxhighlight lang="wikitext">
+{{Spine|Pure Vanilla}}
+{{Spine|Pure Vanilla|portrait|animation=idle|controls=no}}
+<spine skeleton="Crk Pure Vanilla default spine.skel" atlas="Crk Pure Vanilla default spine.atlas" />
+</syntaxhighlight>
+Parameters: <code>skeleton</code> and <code>atlas</code> (file names without <code>File:</code>), <code>sets</code> (extra skeleton file names, comma-separated), <code>animation</code>, <code>animations</code>, <code>skin</code>, <code>controls</code> (<code>no</code> hides the bar), <code>width</code> and <code>height</code> (pixels), <code>background</code> (CSS colour), <code>fallback</code> (an image on the wiki) and <code>version</code> (forces a Spine branch; rarely needed). The template builds the file names from the character name and the set.
+
+Errors show in a red box on the page and in preview, and the page joins the category of broken Spine players: a missing file, a texture the atlas names but the wiki lacks, an unknown animation, or a Spine version without a runtime. In preview you also see warnings, for example when the file's version differs from the one set for its prefix.
+
+== Dataminers ==
+Members of the Dataminer group upload on [[Special:UploadSpine]]:
+# Pick the game, enter the character and the set (<code>default</code>, <code>portrait</code>, ...), and choose the files: one skeleton (<code>.skel</code> or <code>.json</code>), one <code>.atlas</code> and the PNG textures, or one zip with them.
+# Press ''Check''. The page shows the names the files will get, whether each is new, unchanged or an overwrite, and a preview. Problems are listed with the file at fault.
+# Press ''Save''. Unchanged files are skipped.
+Names follow the pattern <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code> (textures <code>… spine.png</code>, <code>… spine 2.png</code>, by atlas page order). Skeleton, atlas and Spine JSON files cannot be uploaded on Special:Upload. A bot with the same right can use <code>action=spineupload</code> or the script <code>bot/upload_spine.py</code> from the repository, which produces the same names.
+
+== Interface administrators ==
+<code>MediaWiki:Spine-libraries.json</code> maps file-name prefixes to a game and a Spine version; saving an invalid map is refused. Runtime pages are created by the Spine license holder only. See [[Extension:SpineViewer]].

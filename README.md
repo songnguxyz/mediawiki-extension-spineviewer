@@ -2,7 +2,7 @@
 
 A MediaWiki extension that plays [Spine](http://esotericsoftware.com/) skeletal animations stored as uploaded files.
 
-- `<spineviewer>` tag on any page, a player on the file description page, and `Special:UploadSpine` for dataminers.
+- `<spine>` tag on any page, a player on the file description page, and `Special:UploadSpine` for dataminers.
 - PNG still and APNG/WebP/WebM loop export in the browser.
 - Requires MediaWiki 1.45 or later.
 
@@ -15,7 +15,7 @@ Documentation for users and wiki admins: <https://www.mediawiki.org/wiki/Extensi
 
    ```php
    wfLoadExtension( 'SpineViewer' );
-   $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );
+   $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );  // add 'zip' to accept zip uploads on Special:UploadSpine
    $wgSpineViewerMaxPlaying = 4;                            // players animating at once
    $wgSpineViewerRuntimeBranches = [ '3.8', '4.1', '4.2' ]; // add a branch only with its runtime page
    ```
@@ -26,6 +26,8 @@ Documentation for users and wiki admins: <https://www.mediawiki.org/wiki/Extensi
 ## License
 
 The extension's own code is GPL-2.0-or-later (see `COPYING`). Files adapted from other projects keep their MIT notice in the file header.
+
+The APNG and WebP muxers and the sprite density estimate in `resources/ext.spineViewer.export/` are adapted from [SKeyDB](https://github.com/dansa/SKeyDB) (`animated-image-export.ts`, `sprite-density.ts`, commit `b632b05`), MIT License, Copyright (c) the SKeyDB authors. The MIT permission notice is kept in the header of each adapted file.
 
 **The Spine Runtimes are not part of this extension and are not covered by its license.** They are licensed per wiki under the Spine Runtimes License. Each wiki that uses SpineViewer needs its own Spine license holder, who places the runtime on the wiki as `MediaWiki:Spine-runtime-<branch>.js` together with its notice page (`runtime/README.md`). Until that page exists, the player shows a "no runtime" message instead of the animation. Forks of this extension are not covered by any wiki's Spine license.
 

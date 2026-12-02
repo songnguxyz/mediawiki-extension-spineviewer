@@ -148,7 +148,7 @@ class PrefixMap {
 				$best = $prefix;
 			}
 		}
-		return $best === null ? null : [ 'prefix' => $best ] + $this->map[$best];
+		return $best === null ? null : [ 'prefix' => $best ] + ( $this->map ?? [] )[$best];
 	}
 
 	/**

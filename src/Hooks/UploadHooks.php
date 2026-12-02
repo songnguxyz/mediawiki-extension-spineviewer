@@ -77,6 +77,7 @@ class UploadHooks {
 		}
 	}
 
+	/** @param mixed $upload */
 	private static function extension( $upload ): ?string {
 		$title = $upload->getTitle();
 		return $title ? strtolower( pathinfo( $title->getText(), PATHINFO_EXTENSION ) ) : null;

@@ -123,7 +123,7 @@
 	"spineviewer-export-start": "Button that starts the export.",
 	"spineviewer-export-cancel": "Button that cancels the export.",
 	"spineviewer-export-progress": "Progress text of the export. $1 is a percentage.",
-	"spineviewer-export-unsupported": "Note in the export dialog. $1 is a list of format names.",
+	"spineviewer-export-unsupported": "Note in the export dialog. $1 is a list of formats that cannot be used, because the browser does not support them or because the chosen background is transparent (WebM).",
 	"spineviewer-export-too-long": "Error of the export.",
 	"spineviewer-export-too-large": "Error of the export.",
 	"spineviewer-export-failed": "Error of the export. $1 is the technical reason.",

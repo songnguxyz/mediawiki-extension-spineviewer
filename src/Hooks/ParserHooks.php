@@ -2,10 +2,10 @@
 
 namespace MediaWiki\Extension\SpineViewer\Hooks;
 
+use MediaWiki\Config\Config;
 use MediaWiki\Extension\SpineViewer\PlayerHtml;
 use MediaWiki\Extension\SpineViewer\PrefixMap;
 use MediaWiki\Extension\SpineViewer\SetResolver;
-use MediaWiki\Config\Config;
 use MediaWiki\Html\Html;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\PPFrame;

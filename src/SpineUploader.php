@@ -92,7 +92,7 @@ class SpineUploader {
 				$status = $verify['status'] === UploadBase::OK
 					? $upload->performUpload( $summary, $pageText, false, $user )
 					: Status::newFatal( 'spineviewer-reason-verify', $item['name'] );
-			} catch ( \Exception $e ) {
+			} catch ( \Exception ) {
 				$status = Status::newFatal( 'spineviewer-reason-stash', $item['key'] );
 			}
 			$result = [ 'name' => $item['name'], 'result' => $status->isGood() ? 'saved' : 'failed' ];
@@ -146,7 +146,7 @@ class SpineUploader {
 		if ( $pages === null ) {
 			$reasons[] = wfMessage( 'spineviewer-reason-bad-atlas' );
 		}
-		if ( $reasons ) {
+		if ( $reasons || $version === null || $pages === null || $sizes === null ) {
 			return $out;
 		}
 		$out['version'] = $version;
@@ -168,10 +168,13 @@ class SpineUploader {
 		foreach ( $this->matchTextures( $kinds['png'], $pages, $sizes ) as $i => $png ) {
 			if ( $png ) {
 				$planned[] = [ 'key' => $png['key'], 'name' => $textures[$i], 'file' => $png['file'] ];
-			} elseif ( $file = $this->findFile( $textures[$i] ) ) {
-				$out['existing'][] = [ 'name' => $textures[$i], 'url' => $file->getUrl() ];
 			} else {
-				$reasons[] = wfMessage( 'spineviewer-reason-texture-missing', $pages[$i] );
+				$file = $this->findFile( $textures[$i] );
+				if ( $file ) {
+					$out['existing'][] = [ 'name' => $textures[$i], 'url' => $file->getUrl() ];
+				} else {
+					$reasons[] = wfMessage( 'spineviewer-reason-texture-missing', $pages[$i] );
+				}
 			}
 		}
 		foreach ( $kinds['png'] as $png ) {
@@ -212,7 +215,7 @@ class SpineUploader {
 		foreach ( [ 'name', 'size' ] as $by ) {
 			foreach ( $pages as $i => $page ) {
 				foreach ( $pngs as $j => $png ) {
-					if ( !$matched[$i] && ( $by === 'name' ? $png['name'] === $page : $png['size'] === $sizes[$i] ) ) {
+					if ( $matched[$i] === null && ( $by === 'name' ? $png['name'] === $page : $png['size'] === $sizes[$i] ) ) {
 						$matched[$i] = $png;
 						unset( $pngs[$j] );
 						break;
@@ -223,14 +226,19 @@ class SpineUploader {
 		return $matched;
 	}
 
+	/** @return mixed */
 	private function findFile( string $name ) {
 		$title = $this->titleFactory->makeTitleSafe( NS_FILE, $name );
-		return $title ? ( $this->repoGroup->findFile( $title ) ?: null ) : null;
+		return $title ? ( $this->repoGroup->findFile( $title, [ 'latest' => true ] ) ?: null ) : null;
 	}
 
 	/**
 	 * Reads the stashed files, unpacking a zip into new stash entries.
 	 *
+	 * @param mixed $stash
+	 * @param string[] $keys
+	 * @param string[] $filenames
+	 * @param array &$reasons
 	 * @return array[] Each: key, name (original, or null), kind, file, path, text (atlas), size (png)
 	 */
 	private function readStash( $stash, array $keys, array $filenames, array &$reasons ): array {
@@ -238,7 +246,7 @@ class SpineUploader {
 		foreach ( $keys as $i => $key ) {
 			try {
 				$file = $stash->getFile( $key );
-			} catch ( \Exception $e ) {
+			} catch ( \Exception ) {
 				$reasons[] = wfMessage( 'spineviewer-reason-stash', $key );
 				continue;
 			}
@@ -255,6 +263,13 @@ class SpineUploader {
 		return array_filter( $entries );
 	}
 
+	/**
+	 * @param string $key
+	 * @param string|null $name
+	 * @param mixed $file
+	 * @param array &$reasons
+	 * @return array|null
+	 */
 	private function classify( string $key, ?string $name, $file, array &$reasons ): ?array {
 		$path = $file->getLocalRefPath();
 		$mime = $file->getMimeType();
@@ -280,7 +295,13 @@ class SpineUploader {
 		return $entry;
 	}
 
-	/** One zip: a set's files at most one folder deep, unpacked into new stash entries; the zip is dropped. */
+	/**
+	 * One zip: a set's files at most one folder deep, unpacked into new stash entries; the zip is dropped.
+	 * @param mixed $stash
+	 * @param string $key
+	 * @param mixed $file
+	 * @param array &$reasons
+	 */
 	private function unzip( $stash, string $key, $file, array &$reasons ): array {
 		$zip = new ZipArchive();
 		if ( !class_exists( ZipArchive::class ) || $zip->open( $file->getLocalRefPath() ) !== true ) {
@@ -288,23 +309,16 @@ class SpineUploader {
 			return [];
 		}
 		$files = [];
-		$total = 0;
+		$list = [];
 		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 			$stat = $zip->statIndex( $i );
-			if ( str_ends_with( $stat['name'], '/' ) ) {
-				continue;
+			if ( !str_ends_with( $stat['name'], '/' ) ) {
+				$list[$i] = [ $stat['name'], $stat['size'] ];
+				$files[$i] = [ basename( $stat['name'] ), $stat['size'] ];
 			}
-			if ( substr_count( $stat['name'], '/' ) > 1 ) {
-				$reasons[] = wfMessage( 'spineviewer-reason-zip-folders' );
-				return [];
-			}
-			$total += $stat['size'];
-			$files[$i] = [ basename( $stat['name'] ), $stat['size'] ];
 		}
-		if ( count( $files ) > self::MAX_ZIP_ENTRIES ) {
-			$reasons[] = wfMessage( 'spineviewer-reason-zip-too-many', self::MAX_ZIP_ENTRIES );
-		} elseif ( $total > UploadBase::getMaxUploadSize( 'file' ) ) {
-			$reasons[] = wfMessage( 'spineviewer-reason-zip-too-large' );
+		foreach ( self::zipProblems( $list, UploadBase::getMaxUploadSize( 'file' ) ) as $problem ) {
+			$reasons[] = wfMessage( array_shift( $problem ), ...$problem );
 		}
 		if ( $reasons ) {
 			return [];
@@ -328,5 +342,46 @@ class SpineUploader {
 		}
 		$stash->removeFile( $key );
 		return $entries;
+	}
+
+	/**
+	 * Limits for the files of a zip (edge cases of spec.md): at most 50 files, one folder level,
+	 * unpacked total within the maximum upload size, exactly one skeleton and one atlas, others PNG.
+	 *
+	 * @param array[] $entries [ path in the zip, unpacked size ] of each file (not folders)
+	 * @param int $maxTotal
+	 * @return array[] Message key and parameters of each problem
+	 */
+	public static function zipProblems( array $entries, int $maxTotal ): array {
+		$problems = [];
+		if ( count( $entries ) > self::MAX_ZIP_ENTRIES ) {
+			$problems[] = [ 'spineviewer-reason-zip-too-many', self::MAX_ZIP_ENTRIES ];
+		}
+		if ( array_sum( array_column( $entries, 1 ) ) > $maxTotal ) {
+			$problems[] = [ 'spineviewer-reason-zip-too-large' ];
+		}
+		$skeletons = $atlases = 0;
+		foreach ( $entries as [ $path ] ) {
+			$ext = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+			if ( substr_count( $path, '/' ) > 1 ) {
+				$problems[] = [ 'spineviewer-reason-zip-folders' ];
+				break;
+			}
+			if ( $ext === 'skel' || $ext === 'json' ) {
+				$skeletons++;
+			} elseif ( $ext === 'atlas' ) {
+				$atlases++;
+			} elseif ( $ext === 'png' ) {
+				continue;
+			} elseif ( in_array( $ext, [ 'jpg', 'jpeg', 'webp', 'gif', 'bmp' ], true ) ) {
+				$problems[] = [ 'spineviewer-reason-texture-not-png', basename( $path ) ];
+			} else {
+				$problems[] = [ 'spineviewer-reason-unknown-file', basename( $path ) ];
+			}
+		}
+		if ( $skeletons !== 1 || $atlases !== 1 ) {
+			$problems[] = [ 'spineviewer-reason-count', $skeletons, $atlases ];
+		}
+		return $problems;
 	}
 }

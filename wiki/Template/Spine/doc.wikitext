@@ -1,33 +1,48 @@
-Plays a Cookie Run: Kingdom Spine animation. The player is only visible to administrators who turned on the Spine gadget (Preferences → Gadgets); everyone else sees a short notice. Never state a Spine version: the system chooses it.
+Plays a Spine animation from files on this wiki. The player runs on the page; no gadget is needed. Never state a Spine version: the page <code>MediaWiki:Spine-libraries.json</code> chooses it from the file name.
 
 == Parameters ==
 {| class="wikitable"
-! Parameter !! Required !! Meaning
+! Parameter !! Default !! Meaning
 |-
-| <code>1</code> || Yes, unless both <code>skeleton</code> and <code>atlas</code> are given (or nothing at all is given, see below) || The game's file ID, e.g. <code>cookie0679</code>, <code>cookie0679_portrait</code>, <code>cookie0679_acquire_05</code>. Files <code>Crk_&lt;ID&gt;.skel</code> and <code>Crk_&lt;ID&gt;.atlas</code> are used.
+| <code>1</code> || required, unless <code>skeleton</code> and <code>atlas</code> are given || Character name without a trailing " Cookie": <code>Pure Vanilla</code>, <code>GingerBrave</code>
 |-
-| <code>skeleton</code> || No || File name without <code>File:</code>; overrides <code>Crk_&lt;ID&gt;.skel</code> (must start with <code>Crk_</code>)
+| <code>2</code> || <code>default</code> || Set name: <code>default</code>, <code>portrait</code>, <code>acquire 05</code>, ...
 |-
-| <code>atlas</code> || No || File name without <code>File:</code>; overrides <code>Crk_&lt;ID&gt;.atlas</code> (must start with <code>Crk_</code>)
+| <code>game</code> || <code>Crk</code> || Game prefix, as the key of <code>MediaWiki:Spine-libraries.json</code> without the <code>_</code>
 |-
-| <code>animation</code> || No || Clip played on load. Default: <code>idle</code> if it exists, else the first clip.
+| <code>skeleton</code>, <code>atlas</code> || built from the above || File names without <code>File:</code>; override the built names one by one
 |-
-| <code>animations</code> || No || Comma-separated clips to offer, in order. Default: all clips.
+| <code>sets</code> || none || Extra skeleton file names, comma-separated (for example <code>Crk Pure Vanilla portrait spine.skel</code>); each uses the atlas with the same base name
 |-
-| <code>skin</code> || No || Skin on load. Default: <code>default</code>.
+| <code>animation</code> || <code>idle</code>, else the first clip || Clip played on load (first set only)
+|-
+| <code>animations</code> || all clips || Comma-separated clips to offer, in order (first set only)
+|-
+| <code>skin</code> || <code>default</code> || Skin on load (first set only)
+|-
+| <code>controls</code> || <code>yes</code> || <code>no</code> hides the control bar
+|-
+| <code>width</code>, <code>height</code> || <code>400</code> || Box size in pixels; shrinks to the column width, keeping the ratio
+|-
+| <code>background</code> || transparent || CSS colour, for example <code>#fff</code>
+|-
+| <code>fallback</code> || text notice || Image on this wiki shown when scripts or WebGL are unavailable
+|-
+| <code>version</code> || automatic || Forces a Spine branch (<code>3.8</code>, <code>4.1</code>, <code>4.2</code>); edge cases only
 |}
 
-The background is transparent. An unknown clip or skin shows an error box instead of the player. If the skeleton or atlas file does not exist, the page is added to [[:Category:Pages with broken Spine players]].
+The file names are <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code> and <code>.atlas</code>, for example <code>Crk Pure Vanilla default spine.skel</code>. A missing file, an unknown clip or a version without a runtime shows an error box, and the page is added to the category of broken Spine players.
 
 == Examples ==
 <pre>
-{{Spine|cookie0679}}
-{{Spine|cookie0679|animation=walk|skin=cookie0679tr01}}
-{{Spine|cookie0679|animations=idle,walk,skill1}}
-{{Spine|cookie0679_portrait}}
-{{Spine|skeleton=Crk_cookie0679.json|atlas=Crk_cookie0679.atlas}}
-{{Spine}}
+{{Spine|Pure Vanilla}}
+{{Spine|Pure Vanilla|portrait|animation=idle}}
+{{Spine|Brave|game=Crob|animation=run|controls=no}}
+{{Spine|skeleton=Crk Pure Vanilla default spine.skel|atlas=Crk Pure Vanilla default spine.atlas}}
 </pre>
 
-== Empty player, for files from your computer ==
-<code><nowiki>{{Spine}}</nowiki></code> with no file ID, <code>skeleton</code> or <code>atlas</code> shows an empty player with only an "Open files from computer" button (administrators with the gadget on). Pick the <code>.skel</code> or <code>.json</code>, the <code>.atlas</code> and every texture the atlas names; the set plays in that player only. Nothing is uploaded, nobody else sees it, and a reload empties the player again. Use it to test exports; articles still need uploaded files. Giving only one of <code>skeleton</code> or <code>atlas</code> without a file ID is an error.
+== The tag ==
+The template calls <code>&lt;spine skeleton="..." atlas="..." /&gt;</code>, which takes the same parameters (<code>skeleton</code> and <code>atlas</code> required). Use the tag directly when you already have the file names. Extra sets and the editor help are described at [[Help:Extension:SpineViewer]].
+
+== Uploading ==
+Spine files are uploaded on [[Special:UploadSpine]] by the Dataminer group; they cannot be uploaded on Special:Upload.

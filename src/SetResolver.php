@@ -4,7 +4,6 @@ namespace MediaWiki\Extension\SpineViewer;
 
 use MediaWiki\Content\TextContent;
 use MediaWiki\FileRepo\RepoGroup;
-use MediaWiki\Message\Message;
 use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Revision\SlotRecord;
 use MediaWiki\Title\TitleFactory;
@@ -27,9 +26,7 @@ class SetResolver {
 	 * @param string $skeleton File name of the .skel or .json, without "File:"
 	 * @param string $atlas File name of the .atlas
 	 * @param string|null $version version= of the tag: forces a branch
-	 * @return array{name:string,skel:?string,atlas:?string,textures:array<string,string>,branch:?string,
-	 *   hide:string[],pma:bool,character:string,error:?Message,warning:?Message,
-	 *   files:array<int,array{0:string,1:string|false,2:string|false}>}
+	 * @return array Keys: name, skel, atlas, textures, branch, hide, pma, character, error, warning, files.
 	 *   'files' lists every file looked at, as [ DB key, timestamp, SHA-1 ] (false when missing) for
 	 *   ParserOutput::addImage().
 	 */
@@ -119,6 +116,12 @@ class SetResolver {
 		}
 	}
 
+	/**
+	 * @param array &$set
+	 * @param string|null $versionParam
+	 * @param string|null $header
+	 * @param mixed $title
+	 */
 	private function branch( array &$set, ?string $versionParam, ?string $header, $title ): void {
 		$map = $this->prefixMap->match( $title ? $title->getDBkey() : '' );
 		$choice = $this->prefixMap->chooseBranch( $versionParam, $header, $title ? $title->getDBkey() : '' );
@@ -134,13 +137,19 @@ class SetResolver {
 		$set['pma'] = $map['premultipliedAlpha'] ?? false;
 	}
 
-	/** Files uploaded before the extension have no stored version: read it from the file. */
+	/**
+	 * Files uploaded before the extension have no stored version: read it from the file.
+	 * @param mixed $file
+	 */
 	private function readVersion( $file ): ?string {
 		$path = $file->getLocalRefPath();
 		return $path ? SpineHandler::versionOfPath( $path ) : null;
 	}
 
-	/** character= of {{Spine file}} on the skeleton's file page */
+	/**
+	 * character= of {{Spine file}} on the skeleton's file page
+	 * @param mixed $file
+	 */
 	private function character( $file ): ?string {
 		$rev = $this->revisionLookup->getRevisionByTitle( $file->getTitle() );
 		$content = $rev ? $rev->getContent( SlotRecord::MAIN ) : null;

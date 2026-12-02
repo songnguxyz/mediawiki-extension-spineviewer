@@ -1,0 +1,80 @@
+{{Extension
+|status = beta
+|type1 = parser function
+|type2 = media
+|hook1 = ParserFirstCallInit
+|hook2 = MimeMagicInit
+|hook3 = UploadVerifyFile
+|hook4 = UploadVerifyUpload
+|hook5 = ImageOpenShowImageInlineBefore
+|hook6 = EditFilterMergedContent
+|username = Pisces
+|author = Pisces, EchoManiac267
+|description = Plays Spine skeletal animations on wiki pages
+|image = 
+|version = 0.1
+|update = 
+|mediawiki = 1.45+
+|php = 8.2+
+|license = GPL-2.0-or-later
+|download = {{GithubDownload|songnguxyz|mediawiki-extension-spineviewer}}
+|readme = 
+|example = 
+|compatibility policy = master
+}}
+'''SpineViewer''' plays [https://esotericsoftware.com/ Spine] skeletal animations (skeleton, atlas and textures uploaded to the wiki) in a player on the page, with controls, an animation list and an export to GIF, APNG, WebP and WebM. It adds the <code>&lt;spine&gt;</code> tag, a media handler for skeleton files, a restricted upload page and a prefix map that chooses the Spine runtime version per game.
+
+== Spine license ==
+The extension is GPL-2.0-or-later. The Spine runtime is '''not''' part of it and is not free software: it is added by someone who holds a [https://esotericsoftware.com/spine-purchase Spine license], as wiki pages (<code>MediaWiki:Spine-runtime-&lt;branch&gt;.js</code>) that only that person edits. Without a runtime page the player shows an error box. Forks of the Spine runtime are not covered. Game assets are not part of the extension.
+
+== Installation ==
+{{ExtensionInstall
+|registration=required
+|custom-steps=Add the file extensions and, optionally, the settings below.
+}}
+<syntaxhighlight lang="php">
+$wgEnableUploads = true;
+$wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json', 'zip' ] );
+</syntaxhighlight>
+<code>zip</code> is only needed for zip uploads on Special:UploadSpine and requires the PHP <code>zip</code> extension; it also allows zips on Special:Upload. No other extension is needed.
+
+Then create, as the license holder, the runtime pages and their notice pages (<code>MediaWiki:Spine-runtimes-license-&lt;pin&gt;</code>) and <code>MediaWiki:Spine-libraries.json</code>. See <code>runtime/README.md</code> and <code>wiki/</code> in the repository.
+
+== Configuration ==
+{| class="wikitable"
+! Setting !! Default !! Meaning
+|-
+| <code>$wgSpineViewerMaxPlaying</code> || <code>4</code> || Players animating at once on one page; others wait until scrolled into view
+|-
+| <code>$wgSpineViewerRuntimeBranches</code> || <code>[ '3.8', '4.1', '4.2' ]</code> || Spine branches offered. A branch is used only when <code>MediaWiki:Spine-runtime-&lt;branch&gt;.js</code> exists
+|}
+
+=== Rights and groups ===
+The right <code>spine-upload</code> is needed to upload skeleton, atlas and Spine JSON files and is given to the group <code>dataminer</code>, which bureaucrats can add and remove. Overwriting also needs <code>reupload</code>. The category of broken players is <code>spineviewer-broken-category</code>.
+
+=== On-wiki configuration ===
+Interface administrators edit these without server access:
+* <code>MediaWiki:Spine-libraries.json</code>: per file-name prefix (for example <code>Crk_</code>) the <code>game</code>, the <code>spine</code> branch (or <code>null</code> to read it from the file), <code>dropSuffix</code>, <code>hide</code> (clip patterns) and <code>premultipliedAlpha</code>. Validated when saved.
+* <code>MediaWiki:Spineviewer-upload-basename</code>: file-name pattern, default <code>$1 $2 $3 spine</code> (game prefix, name, set).
+* <code>MediaWiki:Spineviewer-upload-pagetext</code>: text of the file page created by uploads.
+* <code>MediaWiki:Spineviewer-upload-summary-new</code> and <code>-summary-update</code>: edit summaries.
+* <code>MediaWiki:Spineviewer-broken-category</code>: name of the tracking category.
+All other messages are in <code>i18n/en.json</code> and documented in <code>i18n/qqq.json</code>; all start with <code>spineviewer-</code>.
+
+== Usage ==
+<syntaxhighlight lang="wikitext">
+<spine skeleton="Crk Pure Vanilla default spine.skel" atlas="Crk Pure Vanilla default spine.atlas" animation="idle" />
+</syntaxhighlight>
+Attributes: <code>skeleton</code> and <code>atlas</code> (required), <code>sets</code>, <code>animation</code>, <code>animations</code>, <code>skin</code>, <code>controls</code>, <code>width</code>, <code>height</code>, <code>background</code>, <code>fallback</code>, <code>version</code>. See [[Help:Extension:SpineViewer]].
+
+== Hooks and dependencies ==
+The extension provides no hooks. It depends on nothing beyond MediaWiki core.
+
+== See also ==
+* [[Help:Extension:SpineViewer]]
+* [https://github.com/songnguxyz/mediawiki-extension-spineviewer Source and issue tracker on GitHub]
+
+[[Category:Media extensions{{#translation:}}]]
+[[Category:Tag extensions{{#translation:}}]]
+[[Category:Upload extensions{{#translation:}}]]
+[[Category:GPL licensed extensions{{#translation:}}]]

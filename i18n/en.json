@@ -123,7 +123,7 @@
 	"spineviewer-export-start": "Save",
 	"spineviewer-export-cancel": "Cancel",
 	"spineviewer-export-progress": "Saving… $1%",
-	"spineviewer-export-unsupported": "Not available in this browser: $1",
+	"spineviewer-export-unsupported": "Not available: $1",
 	"spineviewer-export-too-long": "The animation is too long to save (30 seconds at most).",
 	"spineviewer-export-too-large": "The result would be too large to save. Pick a smaller size.",
 	"spineviewer-export-failed": "Saving failed: $1",

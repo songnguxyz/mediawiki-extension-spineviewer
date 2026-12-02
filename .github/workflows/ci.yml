@@ -31,7 +31,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: intl, sqlite3, pdo_sqlite, zip
+          extensions: intl, sqlite3, pdo_sqlite, zip, ast
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -55,17 +55,19 @@ jobs:
           php maintenance/run.php update --quick
       - name: Phan
         working-directory: mw/extensions/SpineViewer
+        env:
+          MW_INSTALL_PATH: ${{ github.workspace }}/mw
         run: composer install --no-progress && composer phan
       - name: PHPUnit
         working-directory: mw
         run: composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit
       - name: Parser tests
         working-directory: mw
-        run: php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt
+        run: php tests/parser/parserTests.php --file=extensions/SpineViewer/tests/parser/spineViewer.txt
       - name: QUnit
         working-directory: mw
         run: |
           npm ci --no-audit --no-fund
           php -S localhost:4000 >/dev/null 2>&1 &
           sleep 2
-          MW_SERVER=http://localhost:4000 MW_SCRIPT_PATH= npx grunt karma:main --qunit-component=SpineViewer
+          MW_SERVER=http://localhost:4000 MW_SCRIPT_PATH= npx grunt qunit --qunit-component=SpineViewer

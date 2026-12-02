@@ -37,6 +37,7 @@ class FilePageHooks {
 		) );
 	}
 
+	/** @param mixed $file */
 	private static function isSkeleton( $file ): bool {
 		$mime = $file->getMimeType();
 		return $mime === 'application/x-spine-skel'

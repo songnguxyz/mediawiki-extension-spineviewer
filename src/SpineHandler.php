@@ -48,7 +48,7 @@ class SpineHandler extends MediaHandler {
 	public function getLongDesc( $file ) {
 		$version = self::versionOfFile( $file );
 		if ( $version === null ) {
-			return self::getGeneralLongDesc( $file );
+			return parent::getLongDesc( $file );
 		}
 		return wfMessage( 'spineviewer-file-longdesc', $version )
 			->sizeParams( $file->getSize() )->params( $file->getMimeType() )->escaped();
@@ -57,7 +57,7 @@ class SpineHandler extends MediaHandler {
 	/** @inheritDoc */
 	public function getShortDesc( $file ) {
 		$version = self::versionOfFile( $file );
-		return $version === null ? self::getGeneralShortDesc( $file )
+		return $version === null ? parent::getShortDesc( $file )
 			: wfMessage( 'spineviewer-file-shortdesc', $version )->escaped();
 	}
 
@@ -91,7 +91,10 @@ class SpineHandler extends MediaHandler {
 		return true;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @suppress PhanTypeMismatchReturnProbablyReal
+	 */
 	public function doTransform( $image, $dstPath, $dstUrl, $params, $flags = 0 ) {
 		return false;
 	}

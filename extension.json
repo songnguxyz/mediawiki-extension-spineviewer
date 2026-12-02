@@ -242,7 +242,8 @@
 				"ext.spineViewer.export/export.js",
 				"ext.spineViewer.export/apng.js",
 				"ext.spineViewer.export/webp.js",
-				"ext.spineViewer.export/density.js"
+				"ext.spineViewer.export/density.js",
+				"ext.spineViewer.export/timing.js"
 			],
 			"messages": [
 				"spineviewer-export-title",
