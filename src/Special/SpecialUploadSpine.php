@@ -14,7 +14,13 @@ use MediaWiki\SpecialPage\SpecialPage;
 class SpecialUploadSpine extends SpecialPage {
 
 	public function __construct( private PrefixMap $prefixMap ) {
-		parent::__construct( 'UploadSpine', 'spine-upload' );
+		parent::__construct( 'UploadSpine' );
+	}
+
+	/** @inheritDoc */
+	public function getRestriction(): string {
+		// The constructor's $restriction parameter was removed in 1.47
+		return 'spine-upload';
 	}
 
 	/** @inheritDoc */
