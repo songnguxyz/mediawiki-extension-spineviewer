@@ -18,6 +18,8 @@
 - Anyone (developers, interface admins) MAY change wrapper code without a Spine licence. Changing
   runtime code needs a Spine licence, so runtime pages and modules stay with the licence holder
   (see the first rule).
+- Forks do not inherit the licence: whoever forks this project and integrates the runtimes MUST
+  hold their own Spine Editor licence.
 
 Rationale: The Spine Runtimes License allows a public website only through the integrator's
 licence; mixing code would void the separation Esoteric asks for.
@@ -113,4 +115,4 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 1.2.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 1.2.2 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

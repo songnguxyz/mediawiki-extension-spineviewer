@@ -18,6 +18,7 @@
 - Q: May `Special:UploadSpine` overwrite existing files (new revisions when a game updates a character)? → A: Yes, but only for users who also hold the wiki's `reupload` right, and the preview warns which files will be overwritten; files with identical content are skipped.
 - Q: Must opening the player to all readers wait for Esoteric's answer? → A: No (Pisces): the licence holder's licence covers a public website under clause (a) of the Spine Runtimes License, as other public Spine viewers do; constitution amended to 1.2.0. The extension serves all readers, with no audience setting.
 - Q: Do others who change code around the runtimes need their own Spine licence? → A: Wrapper code: no. Runtime code: yes, so runtime pages stay with the licence holder (Pisces; constitution 1.2.1).
+- Q: Does a fork inherit the licence holder's licence? → A: No; whoever forks and integrates the runtimes needs their own Spine licence (Pisces; constitution 1.2.2).
 - Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–4 are done; the gadget stays until then. Milestones 5 and 6 follow later as updates.
 
 ## Context
@@ -216,7 +217,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Licensing and code split
 
 - **FR-031**: Wrapper code (tag, upload handling, adapters, special page) MUST be under GPL-2.0-or-later and MUST NOT contain runtime source; runtime pages MUST open with a statement that the wiki's content licence does not apply to them, keep their original headers plus the notice as a string, and be reached only through one registry entry per branch (constitution I).
-- **FR-032**: Each pinned runtime release MUST have a wiki notice page with its exact licence text (e.g. `MediaWiki:Spine-runtimes-license-4.1.24`), linked from the player's licence dialog; the README and extension metadata MUST state the licence split and that integrating the runtimes needs a Spine licence.
+- **FR-032**: Each pinned runtime release MUST have a wiki notice page with its exact licence text (e.g. `MediaWiki:Spine-runtimes-license-4.1.24`), linked from the player's licence dialog; the README and extension metadata MUST state the licence split, that integrating the runtimes needs a Spine licence, and that a fork does not inherit this project's licence: whoever forks it and integrates the runtimes needs their own.
 - **FR-033**: Runtime source MUST NOT be committed to this repository or shipped with the extension (constitution I); installing or upgrading a branch is the licence holder creating or editing its runtime page, with no change to the extension or the host's server. A branch whose runtime page is missing MUST show the "no runtime" error (FR-013).
 
 ### Key Entities
