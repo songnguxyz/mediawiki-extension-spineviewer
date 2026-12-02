@@ -97,7 +97,10 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   maintainer approves it; OPTIONAL items are chosen per feature.
 - Exception (hosting): the extension is hosted on GitHub. Its issue tracker is the GitHub repository's
   issues, and code review is done through GitHub pull requests, instead of Phabricator and Gerrit.
-  Every other item, including translatewiki.net, still applies.
+  Exception (translations): submitting messages to and merging translations from translatewiki.net
+  is not required. Messages still go through MediaWiki's i18n system (`i18n/en.json`, `qqq.json`
+  for every message, extension prefix); translations are added by contributors in the repository.
+  Every other item still applies.
 - Items that apply only to deployment on Wikimedia Foundation wikis (performance and security
   review, the Maintainers page) do not apply while the extension is not deployed there.
 - Items most likely to affect this project:
@@ -155,4 +158,4 @@ developer and usable on wikis other than Cookie Run Wiki.
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 2.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
