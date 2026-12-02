@@ -71,27 +71,50 @@ class SpineFile {
 	}
 
 	/**
+	 * @param string $text
+	 * @return string[]|null Page names in order, or null if the atlas is not valid
+	 * @see parseAtlas()
+	 */
+	public static function atlasPages( string $text ): ?array {
+		$pages = self::parseAtlas( $text );
+		return $pages === null ? null : array_column( $pages, 0 );
+	}
+
+	/**
+	 * @param string $text
+	 * @return array[]|null [ width, height ] of each page in order, or null if the atlas is not valid
+	 */
+	public static function atlasSizes( string $text ): ?array {
+		$pages = self::parseAtlas( $text );
+		return $pages === null ? null : array_map( static fn ( $page ) => [ $page[1], $page[2] ], $pages );
+	}
+
+	/**
 	 * Page names are the first non-blank line and each non-blank line after a blank line.
 	 * Valid when there is at least one page and each page header has a "size:" line.
 	 *
 	 * @param string $text
-	 * @return string[]|null Page names in order, or null if the atlas is not valid
+	 * @return array[]|null [ name, width, height ] per page, or null if the atlas is not valid
 	 */
-	public static function atlasPages( string $text ): ?array {
+	private static function parseAtlas( string $text ): ?array {
 		$pages = [];
-		$hasSize = [];
 		$first = true;
 		foreach ( preg_split( '/\r?\n/', preg_replace( '/^\xEF\xBB\xBF/', '', $text ) ) as $line ) {
 			if ( trim( $line ) === '' ) {
 				$first = true;
 			} elseif ( $first ) {
-				$pages[] = trim( $line );
-				$hasSize[] = false;
+				$pages[] = [ trim( $line ), null, null ];
 				$first = false;
-			} elseif ( preg_match( '/^size:\s*\d+\s*,\s*\d+\s*$/', $line ) ) {
-				$hasSize[count( $hasSize ) - 1] = true;
+			} elseif ( preg_match( '/^size:\s*(\d+)\s*,\s*(\d+)\s*$/', $line, $m ) ) {
+				$pages[count( $pages ) - 1][1] = (int)$m[1];
+				$pages[count( $pages ) - 1][2] = (int)$m[2];
 			}
 		}
-		return $pages && !in_array( false, $hasSize, true ) ? $pages : null;
+		foreach ( $pages as $page ) {
+			if ( $page[1] === null ) {
+				return null;
+			}
+		}
+		return $pages ?: null;
 	}
 }

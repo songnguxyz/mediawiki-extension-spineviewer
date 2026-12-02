@@ -15,6 +15,8 @@
 		"MediaWiki\\Extension\\SpineViewer\\": "src/"
 	},
 	"TestAutoloadNamespaces": {
+		"MediaWiki\\Extension\\SpineViewer\\Tests\\Unit\\": "tests/phpunit/unit/",
+		"MediaWiki\\Extension\\SpineViewer\\Tests\\Integration\\": "tests/phpunit/integration/",
 		"MediaWiki\\Extension\\SpineViewer\\Tests\\": "tests/phpunit/"
 	},
 	"MessagesDirs": {
@@ -50,7 +52,9 @@
 			"class": "MediaWiki\\Extension\\SpineViewer\\Hooks\\ParserHooks",
 			"services": [
 				"SpineViewer.SetResolver",
-				"SpineViewer.PrefixMap"
+				"SpineViewer.PrefixMap",
+				"TitleFactory",
+				"MainConfig"
 			]
 		},
 		"mime": {
@@ -155,6 +159,9 @@
 		"ext.spineViewer.player.styles": {
 			"styles": [
 				"ext.spineViewer.player/player.css"
+			],
+			"dependencies": [
+				"codex-styles"
 			]
 		},
 		"ext.spineViewer.player": {

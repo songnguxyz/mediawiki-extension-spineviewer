@@ -27,9 +27,9 @@ function make( tag, className, text ) {
 	return node;
 }
 
-function errorBox( text ) {
-	const box = make( 'div', 'cdx-message cdx-message--block cdx-message--error spine-error' );
-	box.setAttribute( 'role', 'alert' );
+function errorBox( text, type = 'error' ) {
+	const box = make( 'div', 'cdx-message cdx-message--block cdx-message--' + type + ' spine-error' );
+	box.setAttribute( 'role', type === 'error' ? 'alert' : 'status' );
 	box.appendChild( make( 'span', 'cdx-message__icon' ) );
 	box.appendChild( make( 'div', 'cdx-message__content', text ) );
 	return box;
@@ -359,6 +359,9 @@ function loadSet( s, idx ) {
 	s.ended = false;
 	s.capped = false;
 	s.el.textContent = '';
+	if ( first && s.data.warning ) {
+		s.el.appendChild( errorBox( s.data.warning, 'warning' ) );
+	}
 	s.stage = make( 'div', 'spine-stage' );
 	s.el.appendChild( s.stage );
 	if ( s.set.error ) {

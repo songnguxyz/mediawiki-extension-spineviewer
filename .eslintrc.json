@@ -21,7 +21,8 @@
 		"node_modules/",
 		"wiki/",
 		"runtime/",
-		"bot/"
+		"bot/",
+		"tests/spine.check.js"
 	],
 	"overrides": [
 		{

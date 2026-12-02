@@ -78,4 +78,10 @@ class SpineFileTest extends MediaWikiUnitTestCase {
 		$this->assertNull( SpineFile::atlasPages( '' ) );
 		$this->assertNull( SpineFile::atlasPages( "\n\n" ) );
 	}
+
+	public function testAtlasSizes() {
+		$atlas = "a.png\nsize: 8,16\nr\n  size: 1, 1\n\nb.png\nsize: 32, 64\n";
+		$this->assertSame( [ [ 8, 16 ], [ 32, 64 ] ], SpineFile::atlasSizes( $atlas ) );
+		$this->assertNull( SpineFile::atlasSizes( 'nope' ) );
+	}
 }

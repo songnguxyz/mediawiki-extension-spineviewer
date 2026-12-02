@@ -1,0 +1,93 @@
+const h = require( '../../../resources/ext.spineViewer.player/helpers.js' );
+
+QUnit.module( 'ext.spineViewer.player.helpers' );
+
+QUnit.test( 'defaultClip: requested, else idle, else first', ( assert ) => {
+	assert.strictEqual( h.defaultClip( [ 'run', 'idle' ], 'run' ), 'run' );
+	assert.strictEqual( h.defaultClip( [ 'run', 'idle' ] ), 'idle' );
+	assert.strictEqual( h.defaultClip( [ 'run', 'jump' ] ), 'run' );
+	assert.strictEqual( h.defaultClip( [ 'run', 'idle' ], 'gone' ), 'idle', 'not offered' );
+	assert.strictEqual( h.defaultClip( [] ), undefined );
+} );
+
+QUnit.test( 'groupClips: ungrouped first, then groups in first-seen order', ( assert ) => {
+	assert.deepEqual(
+		h.groupClips( [ 'b/two', 'idle', 'a/one', 'b/three', 'run', '/odd' ] ),
+		[
+			{ label: null, clips: [ 'idle', 'run', '/odd' ] },
+			{ label: 'b', clips: [ 'b/two', 'b/three' ] },
+			{ label: 'a', clips: [ 'a/one' ] }
+		]
+	);
+	assert.deepEqual( h.groupClips( [ 'a/x' ] ), [ { label: 'a', clips: [ 'a/x' ] } ], 'no ungrouped' );
+	assert.deepEqual( h.groupClips( [] ), [] );
+} );
+
+QUnit.test( 'visibleClips: hide patterns, animations= narrows and orders', ( assert ) => {
+	const all = [ 'idle', 'run', 'backup/x', 'test1' ];
+	assert.deepEqual( h.visibleClips( all, [ '^backup/', '^test' ] ), [ 'idle', 'run' ] );
+	assert.deepEqual( h.visibleClips( all, [], [ 'run', 'idle' ] ), [ 'run', 'idle' ] );
+	assert.deepEqual( h.visibleClips( all, [ '^run$' ], [ 'run', 'idle', 'nope' ] ), [ 'idle' ],
+		'a hidden or unknown name in animations= is dropped' );
+	assert.deepEqual( h.visibleClips( all, [ '(' ] ), all, 'an invalid pattern hides nothing' );
+} );
+
+QUnit.test( 'parseList', ( assert ) => {
+	assert.deepEqual( h.parseList( ' a, b ,,c ' ), [ 'a', 'b', 'c' ] );
+	assert.deepEqual( h.parseList( null ), [] );
+} );
+
+QUnit.test( 'setOptions: picker only for several sets, failed sets disabled', ( assert ) => {
+	assert.deepEqual( h.setOptions( [ { name: 'one' } ] ), [] );
+	assert.deepEqual(
+		h.setOptions( [ { name: 'one' }, { name: 'two', error: 'missing' } ] ),
+		[
+			{ value: '0', label: 'one', disabled: false },
+			{ value: '1', label: 'two', disabled: true }
+		]
+	);
+} );
+
+QUnit.test( 'startsPaused: reduced motion waits for the reader', ( assert ) => {
+	assert.true( h.startsPaused( true, false ) );
+	assert.false( h.startsPaused( true, true ), '"Load animation" pressed' );
+	assert.false( h.startsPaused( false, false ) );
+} );
+
+QUnit.test( 'buildConfig: names shared by all branches, textures keyed by atlas dir', ( assert ) => {
+	const set = {
+		skel: '/images/a/ab/Crk_X_default_spine.skel',
+		atlas: '/images/c/cd/Crk_X_default_spine.atlas',
+		textures: { 'cookie0.png': '/images/e/ef/T.png', 'cookie02.png': '/images/f/fa/T_2.png' },
+		pma: true
+	};
+	const cfg = h.buildConfig( set, { skin: 'alt' } );
+	assert.strictEqual( cfg.skelUrl, set.skel );
+	assert.strictEqual( cfg.jsonUrl, undefined );
+	assert.strictEqual( cfg.atlasUrl, set.atlas );
+	assert.strictEqual( cfg.rawDataURIs[ '/images/c/cd/cookie0.png' ], '/images/e/ef/T.png' );
+	assert.strictEqual( cfg.rawDataURIs[ '/images/c/cd/cookie02.png' ], '/images/f/fa/T_2.png' );
+	assert.true( cfg.premultipliedAlpha );
+	assert.false( cfg.showControls );
+	assert.true( cfg.alpha );
+	assert.strictEqual( cfg.skin, 'alt' );
+	assert.false( 'animation' in cfg );
+
+	set.skel = '/images/a/ab/Crk_X_default_spine.json';
+	set.pma = false;
+	const json = h.buildConfig( set );
+	assert.strictEqual( json.jsonUrl, set.skel );
+	assert.strictEqual( json.skelUrl, undefined );
+	assert.false( json.premultipliedAlpha );
+} );
+
+QUnit.test( 'createCap: starting one beyond the cap evicts the least recently started', ( assert ) => {
+	const cap = h.createCap( 2 );
+	assert.deepEqual( cap.start( 'a' ), [] );
+	assert.deepEqual( cap.start( 'b' ), [] );
+	assert.deepEqual( cap.start( 'c' ), [ 'a' ] );
+	cap.stop( 'b' );
+	assert.deepEqual( cap.start( 'd' ), [], 'room again after a stop' );
+	assert.deepEqual( cap.start( 'c' ), [], 'restarting a running one only refreshes it' );
+	assert.deepEqual( cap.start( 'e' ), [ 'd' ], 'c was started more recently than d' );
+} );
