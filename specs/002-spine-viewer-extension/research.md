@@ -106,14 +106,20 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 - **Full screen**: `element.requestFullscreen()` on the player box; hidden when `document.fullscreenEnabled` is false (iPhone Safari).
 - **Background picker**: sets the canvas container's CSS background (the canvas stays transparent), so changing it needs no player rebuild; export uses the same colour.
 
-## E12. Export (Milestone 6) — Resolved in outline, built later
+## E12. Export (Milestone 6) — Resolved, modelled on SKeyDB
 
-- **Frames**: Pause the player and render the clip frame by frame at a fixed 30 fps (`animationState.update(dt)` → `apply` → `skeleton.updateWorldTransform()` → draw), reading each frame with `canvas.toBlob()`. Requires `preserveDrawingBuffer: true` only while exporting (rebuild the player for export). 1× speed, one cycle = clip duration (FR-028).
-- **PNG**: `toBlob('image/png')` of the current frame.
-- **APNG**: assemble from the per-frame PNGs: keep the first frame's `IDAT`, turn later frames' `IDAT` into `fdAT` with sequence numbers, add `acTL`/`fcTL`, recompute CRCs. About 80 lines, no library; the "bundled encoder" of the source spec is this file.
-- **Animated WebP**: `toBlob('image/webp')` per frame where supported (Chrome, Firefox; not Safari), wrapped into a RIFF `ANIM`/`ANMF` container. About 60 lines, no library.
-- **WebM**: `MediaRecorder` on `canvas.captureStream()` while stepping frames; VP9 with alpha where `MediaRecorder.isTypeSupported('video/webm;codecs=vp9')`.
-- **Unsupported formats** show a short reason (FR-028); progress and cancel via a `<progress>` and an abort flag (FR-029).
+Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/features/database/sprite/runtime/{sprite-export,animated-image-export,sprite-density}.ts` (MIT). SKeyDB drives `spine-webgl` 4.1 directly; we keep spine-player and reach the same objects through it.
+
+- **Frames**: Pause the player. For each frame *i* of `count = max(1, round(duration × fps))`, pose the skeleton at clip time `i / fps × speed` (`animationState` track time → `apply` → `updateWorldTransform`), draw into an off-screen framebuffer (texture attachment of the export size) on the player's own GL context, `readPixels`, flip rows, un-premultiply RGB by alpha, `putImageData` on a 2D canvas, then `toBlob`. No `preserveDrawingBuffer` and no player rebuild. Background: clear the 2D canvas, fill the picked colour, draw the frame on top; transparent keeps alpha. **Verify** that the 3.8, 4.1.55 and 4.2.120 players all expose `context.gl`, `sceneRenderer`, `skeleton` and `animationState` (E4 list).
+- **Size**: "Native" = framed bounds × texel density of the visible attachments (SKeyDB `sprite-density.ts`: per-triangle stretch from atlas pixels to world units, area-weighted, 20th percentile), long edge capped at 2048; reader may pick a smaller long edge.
+- **Timing**: frame delay in ms = `round(end × 1000) − round(start × 1000)`, the last frame ending exactly at the clip end, so loops do not drift. Frame rate 12/24/30, default 30. Speed = player's current speed (FR-028).
+- **PNG**: `toBlob('image/png')` of the current pose through the same path.
+- **APNG**: per-frame PNGs from `toBlob`; first frame's `IDAT` kept, later frames' `IDAT` → `fdAT` with sequence numbers, `acTL`/`fcTL`, CRC32 table; colour chunks (`sRGB`, `gAMA`, …) copied from the first frame; layouts must match.
+- **Animated WebP**: `toBlob('image/webp')` per frame where supported (checked once with a 1×1 canvas); `VP8X` with the animation flag and alpha flag set when any frame has `ALPH` or alpha `VP8L`; one `ANMF` per frame with "no blend".
+- **WebM**: `MediaRecorder` on `canvas.captureStream(fps)`, first supported of `video/webm;codecs=vp8`, `vp9`, `video/webm`; 5 Mbps; real-time playback with frames sampled at `fps`; start timeout 8 s; if the recorder starts only after a short clip ended, record again with the warm encoder; stop and cancel when the tab is hidden. **Verify** whether transparent WebM keeps alpha in each browser; if not, WebM uses the picked background (transparent → shown as unsupported for WebM).
+- **Limits**: clip ≤ 30 s; total encoded bytes ≤ 96 MB, checked while capturing; two `toBlob` calls in flight when two frames fit in 16 MB of pixels, else one.
+- **Code**: the muxers (≈220 lines TS) are ported to ES2017 in `resources/ext.spine.export/` keeping SKeyDB's MIT notice in the file header and in README; logic is pure and covered by QUnit tests (byte layout of a two-frame APNG/WebP).
+- **Unsupported formats** show a short reason (FR-028); progress via `<progress>` and an `AbortController` (FR-029).
 - **Licence (b)**: export writes images/video only, never skeleton or atlas data.
 
 ## E13. GIF phase-out (Milestone 6) — Resolved in outline

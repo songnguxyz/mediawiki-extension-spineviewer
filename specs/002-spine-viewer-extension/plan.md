@@ -8,7 +8,7 @@
 
 Replace the 001 gadget with a MediaWiki extension, `SpineViewer`. A `<spine>` tag (wrapped by `{{Spine|<name>|<set>}}`) resolves everything on the server at parse time: file URLs for the skeleton, atlas and the textures named in the atlas, the runtime branch from `MediaWiki:Spine-libraries.json` and the version stored with the skeleton, hidden clips, the character name, and errors. Errors also put the page in `Category:Pages with broken Spine players`. The client gets one JSON blob per player and makes no API calls. It loads only the runtime branches its players need, as ResourceLoader wiki modules built from on-wiki runtime pages that only the licence holder creates. ResourceLoader's per-module closure keeps the three `spine` globals apart, and one config builder fits all three players, because 3.8, 4.1.55 and 4.2.120 share the fields we use.
 
-Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, a zip is unpacked on the server, the set is checked and previewed, and then saved under `<game> <name> <set> spine.<ext>` (textures numbered by atlas page order). Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export with small in-house muxers, and a reviewed Litmus job that replaces GIFs.
+Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, a zip is unpacked on the server, the set is checked and previewed, and then saved under `<game> <name> <set> spine.<ext>` (textures numbered by atlas page order). Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export modelled on SKeyDB (off-screen framebuffer readback, native size, 12/24/30 fps; muxers adapted under MIT), and a reviewed Litmus job that replaces GIFs.
 
 ## Technical Context
 
@@ -89,7 +89,7 @@ resources/
 ├── ext.spine.registry.js      # mw.spine.runtimes = {}
 ├── ext.spine/                 # player module: helpers.js, player.js, player.css
 ├── ext.spine.upload/          # Special:UploadSpine client: stash, check, preview, save
-└── ext.spine.export/          # M6: export.js, apng.js, webp.js (loaded on first Save click)
+└── ext.spine.export/          # M6: export.js, density.js, apng.js, webp.js (MIT notice from SKeyDB; loaded on first Save click)
 wiki/
 ├── Template/Spine.wikitext    # → {{#tag:spine}} with new names (contract)
 ├── Template/Spine/doc.wikitext
@@ -113,4 +113,4 @@ The 001 gadget files (`wiki/MediaWiki/Gadget-spine*`, `Gadgets-definition.txt`) 
 | --- | --- | --- |
 | Server-side PHP extension instead of a gadget | Spec: tag, upload checks, version metadata, special page, API, rights | A gadget cannot validate uploads, store metadata or add tracking categories on save |
 | PHP `zip` extension on the host | FR-023 zip uploads unpacked on the server | Browser-side unzip would need a JS library and contradicts "unpacked on the server"; loose files keep working without it |
-| In-house APNG and animated WebP muxers (~150 lines) | FR-027 formats browsers cannot encode natively | A library (UPNG.js, etc.) is a new dependency to vet and pin; muxing finished PNG/WebP frames needs no compression code |
+| APNG and animated WebP muxers (~220 lines, adapted from SKeyDB, MIT, notice kept) | FR-027 formats browsers cannot encode natively | A library (UPNG.js, etc.) is a new dependency to vet and pin; SKeyDB's muxers are small, proven on Spine exports, and need no compression code |

@@ -79,4 +79,4 @@ Expected in Chrome, Firefox, Safari: all three play at once, no console errors (
 
 ## 5. Export (US6, Milestone 6)
 
-In Chrome, Firefox, Safari: Save PNG; Save loop as APNG, WebP, WebM. Expected: files download, nothing in Special:ListFiles; unsupported formats say why (SC-008); a long clip shows progress and can be cancelled. Then run the Litmus GIF job dry run, review, approve; check `Project:Spine/GIFs to delete` (SC-010).
+In Chrome, Firefox, Safari: Save PNG; Save loop as APNG, WebP, WebM at Native size and at 30 and 12 fps, once at 0.5× speed (loop length doubles). Expected: files download, nothing in Special:ListFiles; unsupported formats say why (SC-008); a long clip shows progress and can be cancelled; a clip over 30 s is refused; hiding the tab stops a WebM recording; APNG and WebP keep transparency. Then run the Litmus GIF job dry run, review, approve; check `Project:Spine/GIFs to delete` (SC-010).

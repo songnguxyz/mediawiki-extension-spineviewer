@@ -38,6 +38,7 @@
 - Q: What parameters does `{{Spine}}` take with the new names? → A: The name, then the set name (default `default`), with `game=` (default `Crk`): `{{Spine|Pure Vanilla}}`, `{{Spine|Pure Vanilla|portrait|sets=acquire 05}}`, `{{Spine|Brave|game=Crob}}`. The file names it builds differ from 001's (`Crk_cookie0679.skel`); allowed once because no Cookie Run Wiki page uses `{{Spine}}` yet (constitution 1.4.0).
 - Q: Should Spine file names carry a marker so they are not confused with ordinary images? → A: Yes (a member's suggestion, Pisces): every file of a set ends with ` spine` before the extension (`Crk Pure Vanilla default spine.skel`); constitution 1.5.0.
 - Q: With the ` spine` marker, may names use the character's name instead of the in-game ID? → A: Yes (Pisces): `<name>` is the character's name with a trailing ` Cookie` dropped (`Pure Vanilla Cookie` → `Pure Vanilla`); names without it stay whole (`GingerBrave`, `Cookie of Darkness`). Textures use the same name plus the page number in the atlas's page order: page 1 `Crk Pure Vanilla default spine.png`, page 2 `Crk Pure Vanilla default spine 2.png`. The in-game ID is no longer used in names; constitution 1.6.0.
+- Q: How should loop exports work (after reviewing SKeyDB's sprite viewer, MIT)? → A: As SKeyDB does (Pisces): render each frame by clip time into an off-screen framebuffer of the player's own WebGL context and read it back, so the player is not rebuilt; output size defaults to the set's native detail (from atlas texel density), long edge at most 2048 px, reader may pick a smaller one; frame rate 12, 24 or 30 fps; loops use the playback speed currently picked; clips up to 30 s and encoded output up to 96 MB; WebM recorded in real time with MediaRecorder. The APNG and WebP muxers are adapted from SKeyDB under its MIT licence with attribution.
 
 ## Context
 
@@ -159,7 +160,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 **Acceptance Scenarios**:
 
 1. **Given** a playing player, **When** the reader picks "Save as PNG", **Then** the current pose downloads as a PNG at the player's pixel size, with a transparent or chosen background.
-2. **Given** a reader picks a loop format, **When** the export finishes, **Then** one full loop of the current clip at 1× speed downloads, and nothing is uploaded to or stored on the wiki.
+2. **Given** a reader picks a loop format, **When** the export finishes, **Then** one full loop of the current clip at the playback speed currently picked downloads, and nothing is uploaded to or stored on the wiki.
 3. **Given** a browser that cannot encode a format, **When** the reader opens the export menu, **Then** that format is shown as unsupported with a short reason.
 4. **Given** a clip hidden by the prefix map, **When** the reader opens the export menu, **Then** it cannot be exported.
 5. **Given** pages that use animated GIFs of Spine characters, **When** the Litmus phase-out job is reviewed and approved, **Then** they use `{{Spine}}` instead and the replaced GIFs are listed on a maintenance page for deletion review.
@@ -238,8 +239,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Export and GIF phase-out (Milestone 6)
 
 - **FR-027**: The player MUST offer "Save as PNG" of the current pose, and loop export as APNG, animated WebP and WebM, with the background currently picked on the player (transparent by default) or one chosen in the save dialog, encoded in the reader's browser and downloaded directly; nothing is uploaded or stored on the wiki.
-- **FR-028**: Loops MUST export one full cycle of the current clip at 1× speed with the current skin; formats the browser cannot encode MUST be shown as unsupported; hidden clips MUST NOT be exportable.
-- **FR-029**: Long exports MUST show progress and be cancellable.
+- **FR-028**: Loops MUST export one full cycle of the current clip at the playback speed currently picked, with the current skin, at a frame rate the reader picks (12, 24 or 30 fps, default 30) and a size the reader picks (default "Native": the set's own detail, estimated from atlas texel density; long edge at most 2048 px). Clips longer than 30 s and outputs above 96 MB MUST be refused with a message suggesting a smaller size or frame rate; formats the browser cannot encode MUST be shown as unsupported; hidden clips MUST NOT be exportable.
+- **FR-029**: Long exports MUST show progress and be cancellable; a WebM recording MUST also stop when the tab is hidden.
 - **FR-030**: GIFs MUST be replaced by a Litmus bot job that runs as a dry run first and writes only after a person reviews the diff and approves (constitution, Content & Asset Rules). The replaced GIFs MUST be listed on a maintenance page for deletion review by administrators; nothing is deleted automatically.
 
 #### Licensing and code split
@@ -284,7 +285,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - Anyone may change the wrapper code (tag, template, adapters, special page) without a Spine licence; runtime pages need a Spine licence and stay with the licence holder.
 - Spine files (skeletons, atlases, textures) are datamined game assets owned by Devsisters, not covered by the Spine licence (which covers only runtime code). The wiki hosts them under the same policy as its datamined images, even though the raw files can be downloaded from their file pages. If Devsisters asks, files are removed through the wiki's usual takedown process, using the existing Nuke tool for mass deletion; players on affected pages then show the tracked missing-file error (FR-020).
 - The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives, uploading through the API with an account that holds `spine-upload`; generalising it to other prefixes is a small follow-up, not part of this spec.
-- APNG export needs an encoder bundled with the extension; WebM and animated WebP use what the browser offers.
+- APNG and animated WebP are assembled by small muxers shipped with the extension, adapted from SKeyDB (`src/features/database/sprite/runtime/animated-image-export.ts`, MIT, commit `b632b05`) with its copyright notice kept; per-frame PNG/WebP and WebM encoding uses what the browser offers. MIT is compatible with the extension's GPL-2.0-or-later.
 - If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
 - The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
 - Publishing the extension for other wikis is out of scope; each such wiki would need its own Spine licence holder to add the runtimes.
