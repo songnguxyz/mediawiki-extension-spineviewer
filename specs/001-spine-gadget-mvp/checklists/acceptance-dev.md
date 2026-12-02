@@ -109,3 +109,12 @@ Venv with pywikibot 11.10.0, a family file for `localhost:8080`, a bot password 
 
 - The notice (`.spine-notice`) stays visible next to the "Load animation" button, and on desktop until the player starts, for administrators who have the gadget. FR-017 and T017 only say it is hidden "once a player starts"; confirm this is intended.
 - `contracts/gadget-definition.md` needs the `|spine-runtime-38.css` change (fix 1) and R4 needs the `.atlas` MIME note.
+
+## FR-023 licence notice (T044)
+
+Local MediaWiki 1.45, runtime page last line `window.spine = spine; spine.LICENSE_NOTICE = SPINE_LICENSE_NOTICE;`. Desktop and mobile (390 px), page with 10 players:
+
+- [X] Console prints the full licence (1469 chars) exactly once per page.
+- [X] "Spine Runtimes License" link on every player with a loaded runtime (~9.8px vs 16px body); empty `{{Spine}}` has none until local files are opened, then gets one.
+- [X] Click or Enter opens one shared `<dialog class="cdx-dialog">` with the full text in a scrollable `<pre>`; Esc and the close button close it; focus returns to the link.
+- [X] With `LICENSE_NOTICE` stubbed out, the link goes to `MediaWiki:Spine-runtimes-license-3.8-8b4844b`.

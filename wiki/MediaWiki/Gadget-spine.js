@@ -48,10 +48,58 @@ if ( typeof mw !== 'undefined' ) {
 			mobile = !!mw.config.get( 'wgMFMode' ),
 			states = new Map(), // placeholder -> { player, inView, userPaused, sysPaused, playBtn }
 			blobs = new Map(), // placeholder -> object URLs of its local files
-			runtime, observer;
+			runtime, runtimeReady, dialog, observer;
+
+		// FR-023: licence link on every control bar once the runtime is loaded; one shared <dialog>, made on first click.
+		function licenseLink( bar ) {
+			if ( !runtimeReady || bar.querySelector( '.spine-license-link' ) ) { return; }
+			var a = document.createElement( 'a' ), text = window.spine && window.spine.LICENSE_NOTICE;
+			a.className = 'spine-license-link';
+			a.textContent = 'Spine Runtimes License';
+			if ( text ) {
+				a.href = '#';
+				a.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					if ( !dialog ) {
+						var id = 'spine-license-title', head = document.createElement( 'header' ), h = document.createElement( 'h2' ),
+							x = document.createElement( 'button' ), body = document.createElement( 'div' ), pre = document.createElement( 'pre' );
+						dialog = document.createElement( 'dialog' );
+						dialog.className = 'cdx-dialog spine-license-dialog';
+						dialog.setAttribute( 'aria-labelledby', id );
+						head.className = 'cdx-dialog__header';
+						h.className = 'cdx-dialog__header__title';
+						h.id = id;
+						h.textContent = 'Spine Runtimes License';
+						x.type = 'button';
+						x.className = 'cdx-button cdx-button--weight-quiet cdx-button--icon-only';
+						x.setAttribute( 'aria-label', 'Close' );
+						x.textContent = '\u00d7';
+						x.addEventListener( 'click', function () { dialog.close(); } );
+						body.className = 'cdx-dialog__body';
+						pre.textContent = text;
+						body.appendChild( pre );
+						head.appendChild( h );
+						head.appendChild( x );
+						dialog.appendChild( head );
+						dialog.appendChild( body );
+						dialog.addEventListener( 'close', function () { if ( dialog.opener ) { dialog.opener.focus(); } } );
+						document.body.appendChild( dialog );
+					}
+					dialog.opener = a;
+					dialog.showModal();
+				} );
+			} else {
+				a.href = mw.util.getUrl( 'MediaWiki:Spine-runtimes-license-3.8-8b4844b' );
+			}
+			bar.appendChild( a );
+		}
 
 		function loadRuntime() {
-			runtime = runtime || mw.loader.using( 'ext.gadget.spine-runtime-38' );
+			runtime = runtime || mw.loader.using( 'ext.gadget.spine-runtime-38' ).then( function () {
+				runtimeReady = true;
+				if ( window.spine && window.spine.LICENSE_NOTICE ) { console.info( window.spine.LICENSE_NOTICE ); }
+				Array.prototype.forEach.call( document.querySelectorAll( '.spine-controls' ), licenseLink );
+			} );
 			return runtime;
 		}
 
@@ -91,6 +139,7 @@ if ( typeof mw !== 'undefined' ) {
 			var bar = document.createElement( 'div' );
 			bar.className = 'spine-controls';
 			bar.appendChild( openButton( el ) );
+			licenseLink( bar );
 			return bar;
 		}
 
@@ -188,6 +237,7 @@ if ( typeof mw !== 'undefined' ) {
 				player.speed = parseFloat( v ); // private in TypeScript, plain property in the pinned build
 			} ) );
 			bar.appendChild( openButton( el ) );
+			licenseLink( bar );
 			el.appendChild( bar );
 			el.setAttribute( 'role', 'region' );
 			el.setAttribute( 'aria-label', character + ' – ' + current );
