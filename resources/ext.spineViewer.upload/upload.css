@@ -1,9 +1,38 @@
 .spineviewer-upload-files {
+	margin-block: 16px;
+}
+
+.spineviewer-upload-files .cdx-field__control {
 	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 4px;
-	margin-block: 12px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+/* Visually hidden, still focusable; the label around it looks like a button */
+.spineviewer-upload-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect( 0, 0, 0, 0 );
+	border: 0;
+}
+
+.spineviewer-upload-pick {
+	position: relative;
+	cursor: pointer;
+}
+
+.spineviewer-upload-pick:focus-within {
+	outline: 2px solid var( --border-color-progressive--focus, #36c );
+	outline-offset: 1px;
+}
+
+.spineviewer-upload-count {
+	color: var( --color-subtle, #54595d );
 }
 
 .spineviewer-upload-actions {

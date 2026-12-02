@@ -36,7 +36,7 @@ class SpecialUploadSpine extends SpecialPage {
 		}
 		$licenses = class_exists( 'MediaWiki\\Specials\\FormFields\\Licenses' )
 			? 'MediaWiki\\Specials\\FormFields\\Licenses' : 'Licenses';
-		$form = HTMLForm::factory( 'ooui', [
+		$form = HTMLForm::factory( 'codex', [
 			'Game' => [
 				'type' => 'select', 'options' => $games, 'label-message' => 'spineviewer-uploadspine-game',
 			],

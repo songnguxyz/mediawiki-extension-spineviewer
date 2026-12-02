@@ -64,8 +64,25 @@ function main() {
 	saveBtn.type = 'button';
 	saveBtn.disabled = true;
 
-	const label = make( 'label', 'spineviewer-upload-files' );
-	label.append( make( 'span', '', msg( 'spineviewer-upload-files' ) ), input );
+	// Codex field: the native input is visually hidden inside a button-looking label.
+	const pick = make( 'label', 'cdx-button spineviewer-upload-pick' );
+	const count = make( 'span', 'spineviewer-upload-count', msg( 'spineviewer-upload-nofiles' ) );
+	const label = make( 'div', 'cdx-field spineviewer-upload-files' );
+	const caption = make( 'label', 'cdx-label__label' );
+	const control = make( 'div', 'cdx-field__control' );
+	input.id = 'spineviewer-upload-input';
+	input.className = 'spineviewer-upload-input';
+	caption.htmlFor = input.id;
+	caption.append( make( 'span', 'cdx-label__label__text', msg( 'spineviewer-upload-files' ) ) );
+	pick.append( input, make( 'span', '', msg( 'spineviewer-upload-choose' ) ) );
+	count.setAttribute( 'aria-live', 'polite' );
+	control.append( pick, count );
+	label.append( make( 'div', 'cdx-label' ), control );
+	label.firstChild.append( caption );
+	// HTMLForm's License field has no Codex class of its own
+	if ( field( 'license' ) ) {
+		field( 'license' ).classList.add( 'cdx-select' );
+	}
 	const actions = make( 'div', 'spineviewer-upload-actions' );
 	actions.append( checkBtn, saveBtn );
 	form.append( label, actions );
@@ -94,6 +111,8 @@ function main() {
 	}
 
 	input.addEventListener( 'change', () => {
+		count.textContent = input.files.length ?
+			mw.msg( 'spineviewer-upload-chosen', input.files.length ) : msg( 'spineviewer-upload-nofiles' );
 		keys = null;
 		filenames = [];
 		saveBtn.disabled = true;

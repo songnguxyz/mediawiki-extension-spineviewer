@@ -223,6 +223,9 @@
 			],
 			"messages": [
 				"spineviewer-upload-files",
+				"spineviewer-upload-choose",
+				"spineviewer-upload-nofiles",
+				"spineviewer-upload-chosen",
 				"spineviewer-upload-check",
 				"spineviewer-upload-save",
 				"spineviewer-upload-checking",
