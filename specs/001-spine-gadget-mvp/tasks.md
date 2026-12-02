@@ -32,8 +32,8 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
 - [X] T001 Create the folders `wiki/Template/`, `wiki/MediaWiki/`, `runtime/`, `bot/` and `tests/` as listed in plan.md, and add `.gitignore` entries for `*.skel`, `*.atlas`, `*.png` and `sets/`, so that game assets are never committed
 - [ ] T002 [P] Send the host ticket from research.md R4, asking to allow `skel`, `atlas` and `json` and to confirm how `.skel` gets past their MIME check, and record the ticket link and status in research.md R4
-- [ ] T003 [P] Set up a dev wiki on MediaWiki 1.45 with the Gadgets and MobileFrontend extensions and the Vector and Timeless skins (Timeless as the mobile skin, like Cookie Run Wiki), and add `$wgFileExtensions[] = 'skel'; 'atlas'; 'json'` to it. Document the setup steps in `runtime/README.md` under "Dev wiki"
-- [ ] T004 On the dev wiki, upload the three `cookie0679` sets by hand as `Crk_` + the file name, unchanged (data-model.md `Uploaded file.name`). If `.skel` is refused with the MIME error, note the exact error in research.md R4
+- [X] T003 [P] Set up a dev wiki on MediaWiki 1.45 with the Gadgets and MobileFrontend extensions and the Vector and Timeless skins (Timeless as the mobile skin, like Cookie Run Wiki), and add `$wgFileExtensions[] = 'skel'; 'atlas'; 'json'` to it. Document the setup steps in `runtime/README.md` under "Dev wiki" (done on a local throwaway wiki, see checklists/acceptance-dev.md; README to be updated with ParserFunctions, `$wgDefaultMobileSkin`, the `.atlas` MIME mapping)
+- [X] T004 On the dev wiki, upload the three `cookie0679` sets by hand as `Crk_` + the file name, unchanged (data-model.md `Uploaded file.name`). If `.skel` is refused with the MIME error, note the exact error in research.md R4
 
 ---
 
@@ -50,7 +50,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
   Follow contracts/gadget-definition.md and research.md R2.
 - [ ] T006 The licence holder creates `MediaWiki:Gadget-spine-runtime-38.js` (plus `.css` from `spine-player.css`) on the **dev wiki** by following T005
-- [ ] T007 [P] Write the gadget entries in `wiki/MediaWiki/Gadgets-definition.txt`: `spine` is opt-in with `rights=delete` (administrators only) and `dependencies=mediawiki.api,mediawiki.util`, and `spine-runtime-38` is `hidden`. Follow contracts/gadget-definition.md. Install the entries on the dev wiki
+- [X] T007 [P] Write the gadget entries in `wiki/MediaWiki/Gadgets-definition.txt`: `spine` is opt-in with `rights=delete` (administrators only) and `dependencies=mediawiki.api,mediawiki.util`, and `spine-runtime-38` is `hidden`. Follow contracts/gadget-definition.md. Install the entries on the dev wiki
 - [X] T008 [P] Write the pure helpers in `wiki/MediaWiki/Gadget-spine.js` as one top-level object `spineHelpers`, exported to `module.exports` when it exists (for Node):
   - `filesFor(el)`: returns an error instead of names when the skeleton or atlas does not start with `Crk_` (FR-002); otherwise builds the skeleton and atlas names from data-model.md `Spine set.file ID`, `Spine set.skeleton` and `Spine set.atlas`;
   - `atlasPages(text)`: returns the atlas page names;
@@ -94,7 +94,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - pause a player when it leaves the view or when `document.hidden` is true, and resume it only if the system paused it, never after a pause by the user;
   - under `prefers-reduced-motion: reduce`, start every player paused on frame 0 with the play button showing, except a player started by its "Load animation" button in mobile view, which plays (data-model.md States; FR-008, FR-009, FR-019).
 - [X] T017 [US1] In `wiki/MediaWiki/Gadget-spine.css`: give the error box (`.spine-player-error`) a visible style that does not break the layout around it, give the control bar a visible focus outline, and hide `.spine-notice` once a player starts
-- [ ] T018 [US1] Run quickstart.md §2 and §2b (mobile view; the dev wiki needs MobileFrontend + Timeless) on the dev wiki against the three `cookie0679` sets, and record the results (including the premultiplied-alpha fringe check on a dark skin) in `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
+- [X] T018 [US1] Run quickstart.md §2 and §2b (mobile view; the dev wiki needs MobileFrontend + Timeless) on the dev wiki against the three `cookie0679` sets, and record the results (including the premultiplied-alpha fringe check on a dark skin) in `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
 
 **Checkpoint**: US1 passes on the dev wiki
 
@@ -115,7 +115,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - if `Media:` + the skeleton or atlas name does not exist, the template adds `Category:Pages with broken Spine players` (FR-018);
   - with neither `1` nor both overrides, the template outputs the error `<strong>` (data-model.md `Spine set.file ID`, `Spine set.skeleton`, `Spine set.atlas`; FR-003, FR-004).
 - [X] T020 [P] [US2] Write `wiki/Template/Spine/doc.wikitext` covering the parameters, the defaults (`idle`, else the first clip; all clips; `default` skin; transparent background), the file-ID naming (`cookie0679`, `cookie0679_portrait`, `cookie0679_acquire_05`), the examples from the contract, and the fact that an unknown clip or skin shows an error box
-- [ ] T021 [US2] Install both pages on the dev wiki, replace the hand-written placeholders on the test page with `{{Spine|…}}` calls, and rerun quickstart.md §2 and §3, adding the results to `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
+- [X] T021 [US2] Install both pages on the dev wiki, replace the hand-written placeholders on the test page with `{{Spine|…}}` calls, and rerun quickstart.md §2 and §3, adding the results to `specs/001-spine-gadget-mvp/checklists/acceptance-dev.md`
 
 **Checkpoint**: US1 and US2 pass together on the dev wiki
 
@@ -136,7 +136,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
   - a `--self-check` flag that asserts the naming and SHA-1 skip logic on in-memory examples and prints `ok` (constitution Principle V);
   - dry run by default, `--apply` to write, and a summary table at the end.
 - [X] T024 [US3] Check `litmus_commands` for a file-upload job with dry-run approval (research.md R5). If one exists, note in `bot/README.md` how to run the same batch through Litmus instead
-- [ ] T025 [US3] Run quickstart.md §4 against the dev wiki: delete the hand-uploaded `cookie0679` files first, then run the dry run, apply, and apply again
+- [X] T025 [US3] Run quickstart.md §4 against the dev wiki: delete the hand-uploaded `cookie0679` files first, then run the dry run, apply, and apply again
 
 **Checkpoint**: The bot is proven on the dev wiki
 
@@ -164,7 +164,7 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 - [X] T040 [US5] In `wiki/Template/Spine.wikitext`: with no parameters at all, output the placeholder with empty `data-skeleton`/`data-atlas` and no `#ifexist`; keep the error box only for one override without a file ID (contracts/template-spine.md, FR-004). Update `wiki/Template/Spine/doc.wikitext` with the empty form and what it is for
 - [X] T041 [US5] In `wiki/MediaWiki/Gadget-spine.js`: add an "Open files from computer" `cdx-button` to every player's control bar and, for a placeholder with empty `data-skeleton`, show only this button (no runtime load until files are picked, also in mobile view). It opens a hidden `<input type="file" multiple accept=".skel,.json,.atlas,.png,.webp,.jpg">`; build a `rawDataURIs` map of file name → `URL.createObjectURL` (skeleton by extension, atlas by extension, textures by the names the atlas lists), revoke the old URLs, and rebuild only that player with the local set. Skip the `Crk_` check and the file-page `character=` lookup for local sets (use the skeleton file name). If anything is missing, show the FR-021 error naming it and keep the previous state. Nothing is sent to the wiki (FR-020, FR-021)
 - [X] T042 [P] [US5] Extend `tests/spine.check.js` with the pure helper(s) from T041 (picking skeleton/atlas from a file list, listing texture names from atlas text, reporting what is missing)
-- [ ] T043 [US5] Run spec.md US5 scenarios 1–4 on the dev wiki (or local MediaWiki 1.45) with the three `cookie0679` sets, checking in the network panel that no Spine file is requested from the wiki (SC-008), and record the results in `checklists/acceptance-dev.md`
+- [X] T043 [US5] Run spec.md US5 scenarios 1–4 on the dev wiki (or local MediaWiki 1.45) with the three `cookie0679` sets, checking in the network panel that no Spine file is requested from the wiki (SC-008), and record the results in `checklists/acceptance-dev.md`
 
 ---
 

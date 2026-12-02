@@ -5,7 +5,7 @@
 ```text
 == spine ==
 * spine[ResourceLoader|rights=delete|dependencies=mediawiki.api,mediawiki.util,codex-styles]|spine.js|spine.css
-* spine-runtime-38[ResourceLoader|hidden]|spine-runtime-38.js
+* spine-runtime-38[ResourceLoader|hidden]|spine-runtime-38.js|spine-runtime-38.css
 ```
 
 If the wiki uses JSON gadget definitions (`MediaWiki:Gadgets/*.json`), the same fields apply. No `requiresES6` is needed because the wiki runs MediaWiki 1.45.
