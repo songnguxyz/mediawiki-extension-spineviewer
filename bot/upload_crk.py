@@ -51,6 +51,7 @@ def main():
 
     import pywikibot  # imported late so --self-check needs no wiki setup
     site = pywikibot.Site()
+    site.login()  # Site() alone is anonymous; upload needs the bot account
     rows = []
     for path in find_files(a.batch):
         page = pywikibot.FilePage(site, 'File:' + target_name(path))
@@ -58,7 +59,7 @@ def main():
         action = decide(sha1(path), remote)
         if a.apply and action != 'skipped':
             site.upload(page, source_filename=path, comment='Update from datamine' if remote else 'Upload from datamine',
-                        text=PAGE_TEXT % a.character, ignore_warnings=bool(remote))
+                        text=PAGE_TEXT % a.character, ignore_warnings=True if remote else ['was-deleted', 'exists-normalized'])  # harmless on new names; 'duplicate' still stops
         rows.append((action, page.title(with_ns=False)))
     print('%-10s %s' % ('action', 'file') + ('' if a.apply else '   (dry run, nothing written)'))
     for action, name in rows:

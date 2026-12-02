@@ -26,9 +26,11 @@ Items marked **Verify** could not be checked from here, because Cookie Run Wiki 
 - **Status**: Not possible yet. The host has not whitelisted these file types (2026-12-01).
 - **Action**: Send the host one ticket asking for:
   1. `skel`, `atlas` and `json` in the allowed file extensions;
-  2. if their MIME check would reject `.skel` as `application/octet-stream`, either a MIME mapping or an exclusion, or confirmation that only `.json` will be allowed.
+  2. if their MIME check would reject `.skel` as `application/octet-stream`, either a MIME mapping or an exclusion, or confirmation that only `.json` will be allowed;
+  3. a MIME mapping of `atlas` to `text/plain`, since a stock 1.45 refuses `.atlas` otherwise (see Local test below).
 
   CORS is already in place (R3), so it does not need to be in the ticket.
+- **Local test (2026-12-02, MediaWiki 1.45.8)**: with only the extensions whitelisted, `.skel` is accepted (stored as `unknown/unknown`) but `.atlas` is refused: `verification-error: File extension ".atlas" does not match the detected MIME type of the file (text/plain).` (`filetype-mime-mismatch`). The fix is a MIME mapping in site config (`MimeMagicInit` hook: `$mime->addExtraTypes( 'text/plain atlas' );`, see runtime/README.md). Add this to the host ticket.
 - **Decision once unblocked**: Test-upload one real `Crk_` set. If `.skel` is still refused, export `.json` skeletons. The template keeps building the skeleton name from the file ID, so its built extension changes once, from `.skel` to `.json`, and no pages need editing.
 - **Until then**: Development and the test page can use a private or local MediaWiki 1.45 where we control the config. Wiki-side acceptance (SC-001, SC-002) waits for the host.
 
