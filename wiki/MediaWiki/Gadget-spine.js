@@ -21,6 +21,18 @@ var spineHelpers = {
 		var m = /\|\s*character\s*=\s*([^|}]*)/.exec( wikitext || '' );
 		return ( m && m[ 1 ].trim() ) || fallback;
 	},
+	// Local files (FR-020/021): skeleton and atlas by extension; textures are the atlas page names, matched exactly.
+	// atlasText may be left out to find the atlas first.
+	localCheck: function ( names, atlasText ) {
+		var skeleton = names.filter( function ( n ) { return /\.(skel|json)$/i.test( n ); } )[ 0 ],
+			atlas = names.filter( function ( n ) { return /\.atlas$/i.test( n ); } )[ 0 ],
+			pages = atlasText ? spineHelpers.atlasPages( atlasText ) : [],
+			missing = [];
+		if ( !skeleton ) { missing.push( 'skeleton (.skel or .json)' ); }
+		if ( !atlas ) { missing.push( 'atlas (.atlas)' ); }
+		pages.forEach( function ( p ) { if ( names.indexOf( p ) < 0 ) { missing.push( 'texture ' + p ); } } );
+		return { skeleton: skeleton, atlas: atlas, pages: pages, missing: missing };
+	},
 	parseList: function ( str ) {
 		return ( str || '' ).split( ',' ).map( function ( s ) { return s.trim(); } ).filter( Boolean );
 	}
@@ -35,6 +47,7 @@ if ( typeof mw !== 'undefined' ) {
 		var reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches,
 			mobile = !!mw.config.get( 'wgMFMode' ),
 			states = new Map(), // placeholder -> { player, inView, userPaused, sysPaused, playBtn }
+			blobs = new Map(), // placeholder -> object URLs of its local files
 			runtime, observer;
 
 		function loadRuntime() {
@@ -42,13 +55,59 @@ if ( typeof mw !== 'undefined' ) {
 			return runtime;
 		}
 
+		function errorBox( msg ) {
+			var box = document.createElement( 'div' ), icon = document.createElement( 'span' ), content = document.createElement( 'div' );
+			box.className = 'cdx-message cdx-message--block cdx-message--error spine-player-error';
+			box.setAttribute( 'role', 'alert' );
+			icon.className = 'cdx-message__icon';
+			content.className = 'cdx-message__content';
+			content.textContent = msg;
+			box.appendChild( icon );
+			box.appendChild( content );
+			return box;
+		}
+
+		// "Open files from computer": hidden file input + button (FR-020). Returns both, to append to a bar.
+		function openButton( el ) {
+			var frag = document.createDocumentFragment(), input = document.createElement( 'input' ), btn = document.createElement( 'button' );
+			input.type = 'file';
+			input.multiple = true;
+			input.accept = '.skel,.json,.atlas,.png,.webp,.jpg';
+			input.hidden = true;
+			input.addEventListener( 'change', function () {
+				if ( input.files.length ) { openLocal( el, Array.prototype.slice.call( input.files ) ); }
+				input.value = '';
+			} );
+			btn.type = 'button';
+			btn.className = 'cdx-button';
+			btn.textContent = 'Open files from computer';
+			btn.addEventListener( 'click', function () { input.click(); } );
+			frag.appendChild( btn );
+			frag.appendChild( input );
+			return frag;
+		}
+
+		function openBar( el ) {
+			var bar = document.createElement( 'div' );
+			bar.className = 'spine-controls';
+			bar.appendChild( openButton( el ) );
+			return bar;
+		}
+
+		// A failed load leaves the open button so the tester can try other files.
 		function showError( el, msg ) {
-			var p = document.createElement( 'p' );
-			p.className = 'spine-player-error';
-			p.setAttribute( 'role', 'alert' );
-			p.textContent = msg;
 			el.textContent = '';
-			el.appendChild( p );
+			el.appendChild( errorBox( msg ) );
+			el.appendChild( openBar( el ) );
+		}
+
+		function newStage( el ) {
+			var stage = document.createElement( 'div' );
+			stage.className = 'spine-stage';
+			el.textContent = '';
+			el.appendChild( stage );
+			el.classList.add( 'spine-started' );
+			return stage;
 		}
 
 		function norm( name ) { return 'File:' + name.replace( /_/g, ' ' ); }
@@ -85,6 +144,7 @@ if ( typeof mw !== 'undefined' ) {
 
 		function select( label, options, value, onchange ) {
 			var sel = document.createElement( 'select' );
+			sel.className = 'cdx-select';
 			sel.setAttribute( 'aria-label', label );
 			options.forEach( function ( o ) {
 				var opt = document.createElement( 'option' );
@@ -109,6 +169,7 @@ if ( typeof mw !== 'undefined' ) {
 			bar.className = 'spine-controls';
 			s.playBtn = document.createElement( 'button' );
 			s.playBtn.type = 'button';
+			s.playBtn.className = 'cdx-button';
 			s.playBtn.addEventListener( 'click', function () {
 				s.sysPaused = false;
 				s.userPaused = s.playBtn.textContent === 'Pause';
@@ -126,6 +187,7 @@ if ( typeof mw !== 'undefined' ) {
 			bar.appendChild( select( 'Speed', [ [ '0.25', '0.25×' ], [ '0.5', '0.5×' ], [ '1', '1×' ], [ '2', '2×' ] ], '1', function ( v ) {
 				player.speed = parseFloat( v ); // private in TypeScript, plain property in the pinned build
 			} ) );
+			bar.appendChild( openButton( el ) );
 			el.appendChild( bar );
 			el.setAttribute( 'role', 'region' );
 			el.setAttribute( 'aria-label', character + ' – ' + current );
@@ -140,11 +202,7 @@ if ( typeof mw !== 'undefined' ) {
 			states.set( el, null ); // started, player not ready yet
 			var files = spineHelpers.filesFor( el.dataset );
 			if ( files.error ) { showError( el, files.error ); return; }
-			el.textContent = '';
-			var stage = document.createElement( 'div' ), character, urls;
-			stage.className = 'spine-stage';
-			el.appendChild( stage );
-			el.classList.add( 'spine-started' );
+			var stage = newStage( el ), character, urls;
 
 			Promise.all( [ loadRuntime(), lookup( [ files.skeleton, files.atlas ], true ) ] ).then( function ( r ) {
 				var skel = r[ 1 ]( files.skeleton ), atlas = r[ 1 ]( files.atlas );
@@ -172,31 +230,66 @@ if ( typeof mw !== 'undefined' ) {
 					return raw;
 				} );
 			} ).then( function ( raw ) {
-				var cfg = {
-					atlasUrl: urls.atlas,
-					rawDataURIs: raw,
-					showControls: false,
-					alpha: true,
-					backgroundColor: '#00000000',
-					premultipliedAlpha: false, // Crk_ textures are straight alpha (R11)
-					success: function ( player ) {
-						var s = { player: player, inView: true, userPaused: false, sysPaused: false };
-						states.set( el, s );
-						stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
-						var list = spineHelpers.parseList( el.dataset.animations );
-						if ( !el.dataset.animation && player.skeleton.data.findAnimation( 'idle' ) && ( !list.length || list.indexOf( 'idle' ) >= 0 ) ) {
-							player.setAnimation( 'idle', true );
-						}
-						buildControls( el, s, character, forcePlay );
-					},
-					error: function ( p, msg ) { showError( el, msg ); }
-				};
-				cfg[ /\.json$/i.test( files.skeleton ) ? 'jsonUrl' : 'skelUrl' ] = urls.skel;
-				if ( el.dataset.animation ) { cfg.animation = el.dataset.animation; }
-				if ( el.dataset.animations ) { cfg.animations = spineHelpers.parseList( el.dataset.animations ); }
-				if ( el.dataset.skin ) { cfg.skin = el.dataset.skin; }
-				new window.spine.SpinePlayer( stage, cfg );
+				play( el, stage, { skel: urls.skel, skelName: files.skeleton, atlas: urls.atlas }, raw, character, forcePlay );
 			} ).catch( function ( e ) { showError( el, e.message || String( e ) ); } );
+		}
+
+		// Build the player in a fresh stage. urls: { skel, skelName, atlas }; raw: rawDataURIs.
+		function play( el, stage, urls, raw, character, forcePlay ) {
+			var cfg = {
+				atlasUrl: urls.atlas,
+				rawDataURIs: raw,
+				showControls: false,
+				alpha: true,
+				backgroundColor: '#00000000',
+				premultipliedAlpha: false, // Crk_ textures are straight alpha (R11)
+				success: function ( player ) {
+					var s = { player: player, inView: true, userPaused: false, sysPaused: false };
+					states.set( el, s );
+					stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
+					var list = spineHelpers.parseList( el.dataset.animations );
+					if ( !el.dataset.animation && player.skeleton.data.findAnimation( 'idle' ) && ( !list.length || list.indexOf( 'idle' ) >= 0 ) ) {
+						player.setAnimation( 'idle', true );
+					}
+					buildControls( el, s, character, forcePlay );
+				},
+				error: function ( p, msg ) { showError( el, msg ); }
+			};
+			cfg[ /\.json$/i.test( urls.skelName ) ? 'jsonUrl' : 'skelUrl' ] = urls.skel;
+			if ( el.dataset.animation ) { cfg.animation = el.dataset.animation; }
+			if ( el.dataset.animations ) { cfg.animations = spineHelpers.parseList( el.dataset.animations ); }
+			if ( el.dataset.skin ) { cfg.skin = el.dataset.skin; }
+			new window.spine.SpinePlayer( stage, cfg );
+		}
+
+		// Local files: no Crk_ rule, no file-page lookup, nothing sent to the wiki (FR-020).
+		// Missing parts leave the player as it was (FR-021).
+		function openLocal( el, files ) {
+			var by = {}, names = files.map( function ( f ) { by[ f.name ] = f; return f.name; } ),
+				first = spineHelpers.localCheck( names );
+			Promise.resolve( first.atlas && by[ first.atlas ].text() ).then( function ( text ) {
+				var r = spineHelpers.localCheck( names, text );
+				if ( r.missing.length ) { throw new Error( 'Cannot open these files, missing: ' + r.missing.join( ', ' ) ); }
+				return loadRuntime().then( function () { return r; } );
+			} ).then( function ( r ) {
+				var old = states.get( el ), raw = {}, blob = function ( n ) { return URL.createObjectURL( by[ n ] ); };
+				// 3.8 SpinePlayer has no dispose(); stop its render loop before the stage is replaced.
+				if ( old ) { old.player.stopRendering(); }
+				( blobs.get( el ) || [] ).forEach( function ( u ) { URL.revokeObjectURL( u ); } );
+				states.set( el, null );
+				// The player asks for <atlas dir>/<page>; a fixed dir keeps every path in the map.
+				raw[ 'local/' + r.skeleton ] = blob( r.skeleton );
+				raw[ 'local/' + r.atlas ] = blob( r.atlas );
+				r.pages.forEach( function ( p ) { raw[ 'local/' + p ] = blob( p ); } );
+				blobs.set( el, Object.keys( raw ).map( function ( k ) { return raw[ k ]; } ) );
+				play( el, newStage( el ), { skel: 'local/' + r.skeleton, skelName: r.skeleton, atlas: 'local/' + r.atlas }, raw,
+					r.skeleton.replace( /\.[^.]+$/, '' ), true );
+			} ).catch( function ( e ) {
+				var old = el.querySelector( '.spine-local-error' ), box = errorBox( e.message || String( e ) );
+				box.classList.add( 'spine-local-error' );
+				if ( old ) { old.remove(); }
+				el.insertBefore( box, el.firstChild );
+			} );
 		}
 
 		function init( root ) {
@@ -215,10 +308,17 @@ if ( typeof mw !== 'undefined' ) {
 				} );
 			} );
 			els.forEach( function ( el ) {
+				if ( !el.dataset.skeleton ) { // empty {{Spine}}: only the open button, no runtime load (FR-004)
+					el.textContent = '';
+					el.classList.add( 'spine-started' );
+					el.appendChild( openBar( el ) );
+					return;
+				}
 				observer.observe( el );
 				if ( mobile ) {
 					var btn = document.createElement( 'button' );
 					btn.type = 'button';
+					btn.className = 'cdx-button';
 					btn.textContent = 'Load animation';
 					btn.addEventListener( 'click', function () { start( el, true ); } );
 					el.appendChild( btn );

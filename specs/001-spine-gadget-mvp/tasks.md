@@ -154,6 +154,20 @@ description: "Tasks for the Spine animation gadget MVP on Cookie Run Wiki"
 
 ---
 
+## Phase 6b: User Story 5 — Local files + Codex controls (P2)
+
+**Goal**: Testers play Spine files from their computer in any player or an empty `{{Spine}}`; all controls use Codex CSS
+
+**Independent Test**: spec.md US5 scenarios on the dev wiki (or a local MediaWiki 1.45)
+
+- [X] T039 [US5] Add `codex-styles` to the `spine` gadget's dependencies in `wiki/MediaWiki/Gadgets-definition.txt` (contracts/gadget-definition.md). In `wiki/MediaWiki/Gadget-spine.js`/`.css`, switch the controls to Codex CSS-only markup: buttons `cdx-button`, pickers `cdx-select`, error boxes `cdx-message cdx-message--block cdx-message--error` with the message text in `cdx-message__content`; keep the existing classes the code relies on and drop CSS that Codex replaces (FR-022)
+- [X] T040 [US5] In `wiki/Template/Spine.wikitext`: with no parameters at all, output the placeholder with empty `data-skeleton`/`data-atlas` and no `#ifexist`; keep the error box only for one override without a file ID (contracts/template-spine.md, FR-004). Update `wiki/Template/Spine/doc.wikitext` with the empty form and what it is for
+- [X] T041 [US5] In `wiki/MediaWiki/Gadget-spine.js`: add an "Open files from computer" `cdx-button` to every player's control bar and, for a placeholder with empty `data-skeleton`, show only this button (no runtime load until files are picked, also in mobile view). It opens a hidden `<input type="file" multiple accept=".skel,.json,.atlas,.png,.webp,.jpg">`; build a `rawDataURIs` map of file name → `URL.createObjectURL` (skeleton by extension, atlas by extension, textures by the names the atlas lists), revoke the old URLs, and rebuild only that player with the local set. Skip the `Crk_` check and the file-page `character=` lookup for local sets (use the skeleton file name). If anything is missing, show the FR-021 error naming it and keep the previous state. Nothing is sent to the wiki (FR-020, FR-021)
+- [X] T042 [P] [US5] Extend `tests/spine.check.js` with the pure helper(s) from T041 (picking skeleton/atlas from a file list, listing texture names from atlas text, reporting what is missing)
+- [ ] T043 [US5] Run spec.md US5 scenarios 1–4 on the dev wiki (or local MediaWiki 1.45) with the three `cookie0679` sets, checking in the network panel that no Spine file is requested from the wiki (SC-008), and record the results in `checklists/acceptance-dev.md`
+
+---
+
 ## Phase 7: Cookie Run Wiki rollout (⛔ blocked on host whitelist, T002)
 
 **Purpose**: Repeat on the live wiki what was proven on the dev wiki

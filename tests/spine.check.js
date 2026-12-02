@@ -24,4 +24,12 @@ assert.strictEqual( h.characterFrom( undefined, 'f' ), 'f' );
 assert.deepStrictEqual( h.parseList( 'idle, walk ,skill1' ), [ 'idle', 'walk', 'skill1' ] );
 assert.deepStrictEqual( h.parseList( '' ), [] );
 
+// localCheck: pick by extension, textures by atlas page names, report what is missing (FR-021)
+const atlas = 'a.png\nsize: 1,1\nx\n  rotate: false\n\nb.png\nsize: 1,1\n';
+assert.deepStrictEqual( h.localCheck( [ 'c.skel', 'c.atlas', 'a.png', 'b.png' ], atlas ),
+	{ skeleton: 'c.skel', atlas: 'c.atlas', pages: [ 'a.png', 'b.png' ], missing: [] } );
+assert.strictEqual( h.localCheck( [ 'c.JSON', 'c.atlas' ] ).skeleton, 'c.JSON' );
+assert.deepStrictEqual( h.localCheck( [ 'c.skel', 'c.atlas', 'a.png' ], atlas ).missing, [ 'texture b.png' ] );
+assert.deepStrictEqual( h.localCheck( [ 'a.png' ] ).missing, [ 'skeleton (.skel or .json)', 'atlas (.atlas)' ] );
+
 console.log( 'ok' );

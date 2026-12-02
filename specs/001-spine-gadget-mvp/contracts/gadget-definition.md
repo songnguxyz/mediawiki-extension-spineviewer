@@ -4,7 +4,7 @@
 
 ```text
 == spine ==
-* spine[ResourceLoader|rights=delete|dependencies=mediawiki.api,mediawiki.util]|spine.js|spine.css
+* spine[ResourceLoader|rights=delete|dependencies=mediawiki.api,mediawiki.util,codex-styles]|spine.js|spine.css
 * spine-runtime-38[ResourceLoader|hidden]|spine-runtime-38.js
 ```
 

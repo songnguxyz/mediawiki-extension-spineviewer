@@ -26,6 +26,11 @@
 - Q: On phones, should players load by themselves or wait for a tap? → A: In mobile view, every player waits for a tap on a "Load animation" button before downloading anything; desktop view loads when scrolled into view.
 - Q: Does the bot need an approved list of announced characters? → A: No. Only trusted dataminers upload and they are responsible for not uploading unannounced characters; the bot takes the character name as an argument for each run.
 
+### Session 2026-12-02
+
+- Q: Can a tester play Spine files from their own computer without uploading them? → A: Yes (Pisces). Every player gets an "Open files from computer" button; `{{Spine}}` with no parameters now outputs an empty player that only has this button, instead of the error box. Same audience as the gadget (administrators who opted in). Purpose: avoid depending on the host's upload rules, and a test tool. The files stay in the tester's browser; nothing is uploaded and nobody else sees them, so articles still need uploaded files.
+- Q: Should the player's controls use OOUI or Codex? → A: Codex, CSS-only (`codex-styles`, in core since 1.41; no Vue). OOUI is in maintenance mode and heavier for a few buttons and selects.
+
 **Input**: User description: "Spine viewer extension technical spec for Cookie Run Wiki (Nov 28, 2026), Milestone 0 only: a gadget that plays Cookie Run: Kingdom animations for opted-in testers, using one runtime branch (3.8), no extension code, and the `{{Spine}}` template that the later extension will take over."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -99,7 +104,27 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 
 ---
 
+### User Story 5 - Tester plays Spine files from their own computer (Priority: P2)
+
+A tester has a Spine 3.8 export on their computer and wants to see it play without uploading anything to the wiki. They press "Open files from computer" on any player, or on an empty `{{Spine}}` placed on a test page, pick the skeleton, atlas and textures, and the set plays in that player.
+
+**Why this priority**: It lets testers check exports while the host has not yet allowed `.skel`/`.atlas` uploads, and before running the bot.
+
+**Independent Test**: Put `{{Spine}}` with no parameters on a test page, open the three `cookie0679` files from disk, and watch the set play; reload the page and see the player empty again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a tester with the gadget on, **When** they view a page with `{{Spine}}` and no parameters, **Then** they see an empty square player with an "Open files from computer" button and no error.
+2. **Given** that empty player, **When** they pick a `.skel` (or `.json`), an `.atlas` and every texture the atlas names, **Then** the set plays with the same controls as an uploaded set, and nothing is sent to the wiki.
+3. **Given** a player showing an uploaded set, **When** the tester opens files from their computer, **Then** that player switches to the local set; other players and the page are unchanged, and a reload brings back the uploaded set.
+4. **Given** a reader without the gadget, **When** they view a page with an empty `{{Spine}}`, **Then** they see the same text notice as for any other player.
+
+---
+
 ### Edge Cases
+
+- Local files missing a part (no skeleton, no atlas, or a texture the atlas names was not picked): the player shows a plain message naming what is missing and does not try to play.
+- Local files of any name may be opened; the `Crk_` prefix rule (FR-002) applies only to files on the wiki.
 
 - Skeleton or atlas file named in `{{Spine}}` does not exist: the player shows a plain message naming the missing file, and the page is listed in `Category:Pages with broken Spine players` for everyone (FR-018).
 - A texture named in the atlas is not on the wiki: the player shows a plain message naming the texture and the file names it tried (`Crk_` + atlas name, then the name as written).
@@ -119,7 +144,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-001**: The gadget MUST be off by default and available only to administrators (sysop) and above, who MAY opt in from their preferences; it MUST NOT appear in the preferences of other users, and logged-out readers and non-administrators never get the player.
 - **FR-002**: The gadget MUST play Spine 3.8 exports of files whose names start with `Crk_`, and MUST NOT attempt files of any other prefix or version.
 - **FR-003**: `{{Spine}}` MUST accept the game's file ID as its first unnamed parameter (e.g. `{{Spine|cookie0679}}`, `{{Spine|cookie0679_portrait}}`), from which it builds `Crk_<ID>.skel` and `Crk_<ID>.atlas`; and `animation`, `animations` (comma-separated, ordered) and `skin` (optional), with the defaults: `idle` if the skeleton has it, else the first clip; all clips (none hidden); `default` skin.
-- **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with neither a file ID nor both overrides, it MUST show the error box instead of a player.
+- **FR-004**: `{{Spine}}` MUST also accept `skeleton=` and `atlas=`, which override the built file names one by one (for sets named off the convention or exported as `.json`); with no parameters at all, it MUST output an empty player for local files (FR-020); with only one of `skeleton=`/`atlas=` and no file ID, it MUST show the error box instead of a player.
 - **FR-005**: Wikitext written with `{{Spine}}` during the MVP MUST keep working unchanged when the template later outputs the extension's tag.
 - **FR-006**: The player MUST resolve each texture named in the atlas by trying `Crk_` + the atlas name first, then the name as written.
 - **FR-007**: The player MUST offer play/pause, an animation picker, a skin picker and a speed picker (0.25×, 0.5×, 1×, 2×; default 1×).
@@ -135,6 +160,9 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **FR-017**: The player MUST work the same in desktop view (Vector) and mobile view (MobileFrontend with Timeless); the gadget MUST NOT be limited by skin. The notice for readers without the gadget MUST say the preview is being tested and point administrators to Preferences → Gadgets on the desktop site, since mobile preferences have no Gadgets tab.
 - **FR-018**: `{{Spine}}` MUST check, when the page is saved, that the skeleton and atlas files exist, using `#ifexist` on the `Media:` namespace, and MUST add the page to `Category:Pages with broken Spine players` if either is missing, whether or not the reader has the gadget. Textures, clips and skins are not checked by the template.
 - **FR-019**: In mobile view (MobileFrontend), each player MUST show a keyboard-operable "Load animation" button and MUST download no runtime or Spine file until it is pressed. Pressing it loads and plays that one player, even under reduced motion, because the press is the reader's explicit request. Other players stay waiting.
+- **FR-020**: Every player, and the empty player from `{{Spine}}` with no parameters, MUST offer a keyboard-operable "Open files from computer" button that accepts several files at once (skeleton `.skel` or `.json`, `.atlas`, and the textures). The set MUST play in that player only, from the files in the browser, with the same controls (FR-007) and pausing rules (FR-008, FR-009); nothing is uploaded or saved, and a reload restores the page as written. Textures are matched by the name written in the atlas. The `Crk_` rule of FR-002 does not apply to local files; the 3.8-only rule does.
+- **FR-022**: The player's buttons, pickers, "Load animation" and "Open files from computer" buttons and error boxes MUST use the Codex design system's CSS-only components (`cdx-button`, `cdx-select`, `cdx-message`) from the core `codex-styles` module, with no Vue and no OOUI, so they match the wiki's own interface in Vector and Timeless.
+- **FR-021**: If the picked files lack a skeleton, an atlas or any texture the atlas names, the player MUST show a plain message naming what is missing (FR-011) and keep its previous state.
 
 ### Key Entities
 
@@ -156,6 +184,7 @@ The team member who holds the Spine Editor licence creates the runtime gadget pa
 - **SC-005**: Readers who have not opted in download no Spine runtime on any page, and in mobile view testers download none until they tap a player.
 - **SC-006**: Zero pages using `{{Spine}}` need a wikitext edit when the template switches to the extension (Milestone 1 check).
 - **SC-007**: Re-running the bot over an unchanged batch uploads zero files.
+- **SC-008**: All three `cookie0679` sets play from local files in an empty `{{Spine}}` with no request to the wiki for Spine files.
 
 ## Assumptions
 
