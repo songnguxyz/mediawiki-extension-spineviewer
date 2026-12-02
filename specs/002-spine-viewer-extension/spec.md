@@ -19,7 +19,7 @@
 - Q: Must opening the player to all readers wait for Esoteric's answer? → A: No (Pisces): the licence holder's licence covers a public website under clause (a) of the Spine Runtimes License, as other public Spine viewers do; constitution amended to 1.2.0. The extension serves all readers, with no audience setting.
 - Q: Do others who change code around the runtimes need their own Spine licence? → A: Wrapper code: no. Runtime code: yes, so runtime pages stay with the licence holder (Pisces; constitution 1.2.1).
 - Q: Does a fork inherit the licence holder's licence? → A: No; whoever forks and integrates the runtimes needs their own Spine licence (Pisces; constitution 1.2.2).
-- Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–4 are done; the gadget stays until then. Milestones 5 and 6 follow later as updates.
+- Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–5 are done (`Special:UploadSpine` included, since Spine files can no longer go up through `Special:Upload`); the gadget stays until then. Milestone 6 follows later as an update. The bot keeps uploading through the API.
 - Q: Who gets the "Open files from computer" button once the player is open to all readers? → A: Nobody; the extension drops it (001 FR-020 is not carried over).
 - Q: Where do the extra actions (save image/loop, licence) sit on the player? → A: As in 001, visible on the player: the control bar gets "Save PNG" and "Save loop" buttons, and the small "Spine Runtimes License" link stays below it. No overflow (⋯) menu.
 - Q: Does the player have a full-screen button? → A: Yes, on the control bar; Esc leaves full screen.
@@ -119,7 +119,7 @@ When the extension goes live, the player is open to all readers, logged in or no
 
 ---
 
-### User Story 5 - Dataminer uploads a whole set in one go (Priority: P2) · Milestone 5
+### User Story 5 - Dataminer uploads a whole set in one go (Priority: P1) · Milestone 5
 
 A dataminer opens `Special:UploadSpine`, drops in a skeleton, atlas and textures (or one zip), checks a preview, and saves the whole set at once, named and described exactly as the bot does.
 
@@ -265,7 +265,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - The wiki host will install a custom extension and allow its site settings (file types, MIME mapping, upload hook, rights); until then all work and acceptance runs on a private wiki on the live wiki's MediaWiki version.
 - Until the open question on file naming is settled, the 001 convention applies: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), with the character only in `{{Spine file|character=}}`.
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not supported.
-- The extension goes onto Cookie Run Wiki once, when Milestones 1–4 pass on the private wiki; the 001 gadget keeps running until that switch. Milestones 5 and 6 ship later as extension updates.
+- The extension goes onto Cookie Run Wiki once, when Milestones 1–5 pass on the private wiki; the 001 gadget keeps running until that switch. Milestone 6 ships later as an extension update.
 - Anyone may change the wrapper code (tag, template, adapters, special page) without a Spine licence; runtime pages need a Spine licence and stay with the licence holder.
 - The name of the wiki's licence template for game assets is supplied by Pisces at plan time; the bot adds it too.
 - The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives, uploading through the API with an account that holds `spine-upload`; generalising it to other prefixes is a small follow-up, not part of this spec.
