@@ -21,13 +21,13 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
 
 ## 1. Uploads (US2, US5)
 
-1. As the test user, upload the `cookie0679` `default` set in `Special:UploadSpine` as loose files, game `Crk`, iID `cookie0679`, set `default`, a licence from the dropdown. Expected: preview plays; names `Crk cookie0679 default.skel`, `.atlas`, `Crk cookie0679 default.png`; page text per `contracts/upload.md`.
+1. As the test user, upload the `cookie0679` `default` set in `Special:UploadSpine` as loose files, game `Crk`, iID `cookie0679`, set `default`, a licence from the dropdown. Expected: preview plays; names `Crk cookie0679 default spine.skel`, `.atlas`, `Crk cookie0679 default spine.png`; page text per `contracts/upload.md`.
 2. Repeat with the same set zipped. Expected: every file `same` → skipped (SC-007).
 3. Try `Special:Upload` with the `.skel`. Expected: refused, message links `Special:UploadSpine`.
 4. Fakes: a PNG renamed `.skel`, a text file renamed `.atlas`. Expected: refused with a reason (SC-004).
 5. Remove one texture from the set. Expected: refused naming the texture.
 6. A test user without `reupload` uploads a changed texture. Expected: refused naming the existing file.
-7. Open `File:Crk cookie0679 default.skel`. Expected: "Spine 3.8.99" and a playing player.
+7. Open `File:Crk cookie0679 default spine.skel`. Expected: "Spine 3.8.99" and a playing player.
 8. Bot: `python3 bot/upload_spine.py <folder> --game Crk --iid cookie0679 --set portrait --character "…" --licence "…"` → dry run listing; `--apply` uploads; `--apply` again → all skipped.
 
 ## 2. Player (US1)
@@ -37,7 +37,7 @@ On `Project:Spine test`:
 ```wikitext
 {{Spine|cookie0679}}
 {{Spine|cookie0679|portrait|sets=default}}
-<spine skeleton="Crk cookie0679 default.skel" atlas="Crk cookie0679 default.atlas" animation="idle" controls="no" />
+<spine skeleton="Crk cookie0679 default spine.skel" atlas="Crk cookie0679 default spine.atlas" animation="idle" controls="no" />
 {{Spine}}
 ```
 

@@ -90,11 +90,11 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
 - Sets for characters a game has not publicly announced MUST NOT be uploaded to a public wiki. This
   is the responsibility of the uploader: uploads are done only by trusted dataminers. Tools are not
   required to enforce it with an approved list or a confirmation step.
-- Every file of a set is named `<game> <iID> <set>.<ext>`, agreed with the wiki's admin team: the
+- Every file of a set is named `<game> <iID> <set> spine.<ext>`, agreed with the wiki's admin team: the
   short game prefix (`Crk`, `Crob`, `Crwc`), an in-game ID and the set name (`default` for the
   main export, `portrait`, `acquire 05`, ...). Skeleton and atlas use the cookie's in-game ID
-  (`Crk cookie0679 default.skel`); each texture uses its page name in the atlas without the
-  extension (`Crk cookie06792 default.png`). The atlas is stored unchanged; the cookie's name goes
+  (`Crk cookie0679 default spine.skel`); each texture uses its page name in the atlas without the
+  extension (`Crk cookie06792 default spine.png`). The atlas is stored unchanged; the cookie's name goes
   only in `{{Spine file|character=}}`.
 - Game assets (skeletons, atlases, textures) MUST NOT be committed to this repository; test sets
   stay local or on the dev wiki.
@@ -123,4 +123,4 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 1.4.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 1.5.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

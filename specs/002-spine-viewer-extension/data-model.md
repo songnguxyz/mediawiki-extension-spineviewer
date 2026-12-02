@@ -9,14 +9,14 @@ No new database tables. Data lives in wiki files, file metadata, one JSON page a
 | game | `{{Spine|…|game=}}`, default `Crk` | Short prefix; one of the map's prefixes without `_` |
 | iID | `{{Spine|<iID>}}` | In-game ID, e.g. `cookie0679` |
 | set | `{{Spine|<iID>|<set>}}`, default `default` | `default`, `portrait`, `acquire 05`, … |
-| skeleton | `<game> <iID> <set>.skel` (or `skeleton=`, e.g. `.json`) | Must exist; must have a stored or readable Spine version |
-| atlas | `<game> <iID> <set>.atlas` (or `atlas=`) | Must exist and parse; stored unchanged |
-| textures | one per atlas page | `<game> <page name without extension> <set>.png`; PNG only |
+| skeleton | `<game> <iID> <set> spine.skel` (or `skeleton=`, e.g. `.json`) | Must exist; must have a stored or readable Spine version |
+| atlas | `<game> <iID> <set> spine.atlas` (or `atlas=`) | Must exist and parse; stored unchanged |
+| textures | one per atlas page | `<game> <page name without extension> <set> spine.png`; PNG only |
 | character | `character=` in `{{Spine file}}` on the skeleton's file page | Falls back to the iID |
 
-Example: atlas `Crk cookie0679 default.atlas` names `cookie0679.png` and `cookie06792.png` → textures `Crk cookie0679 default.png`, `Crk cookie06792 default.png`.
+Example: atlas `Crk cookie0679 default spine.atlas` names `cookie0679.png` and `cookie06792.png` → textures `Crk cookie0679 default spine.png`, `Crk cookie06792 default spine.png`.
 
-DB keys use underscores (`Crk_cookie0679_default.skel`), which is what the prefix map matches.
+DB keys use underscores (`Crk_cookie0679_default spine.skel`), which is what the prefix map matches.
 
 ## Skeleton file revision metadata
 
@@ -97,7 +97,7 @@ A user pause is never undone by coming back into view (as in 001).
 | set | default `default` |
 | character | free text, required |
 | licence | `MediaWiki:Licenses` dropdown |
-| planned names | `<game> <iID> <set>.skel|.json|.atlas`; textures `<game> <page> <set>.png` |
+| planned names | `<game> <iID> <set> spine.skel|.json|.atlas`; textures `<game> <page> <set> spine.png` |
 | per file | `new` / `same` (skipped) / `overwrite` (needs `reupload`) |
 
 ### States

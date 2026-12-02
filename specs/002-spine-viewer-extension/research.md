@@ -76,7 +76,7 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 
 ## E8. Choosing the branch — Resolved
 
-- Order (FR-011): `version=` → header version when the map entry is `null`, no prefix matches, or the header disagrees → map. Prefix match on the DB key (`Crk_cookie0679_default.skel` matches `Crk_`), longest wins.
+- Order (FR-011): `version=` → header version when the map entry is `null`, no prefix matches, or the header disagrees → map. Prefix match on the DB key (`Crk_cookie0679_default spine.skel` matches `Crk_`), longest wins.
 - Branch from version: `major.minor` (`3.8.99` → `3.8`). Supported branches are those listed in `$wgSpineRuntimeBranches` (default `[ '3.8', '4.1', '4.2' ]`) whose runtime page exists. Anything else is the "no runtime" error (FR-013, FR-033).
 
 ## E9. Prefix map page — Resolved

@@ -33,7 +33,7 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 { "spineupload": {
   "result": "ok" | "refused",
   "reasons": [ "Texture not in the set or on the wiki: cookie06792.png", … ],
-  "files": [ { "filekey": "…", "name": "Crk cookie0679 default.skel", "action": "new|same|overwrite", "previewUrl": "…" } ],
+  "files": [ { "filekey": "…", "name": "Crk cookie0679 default spine.skel", "action": "new|same|overwrite", "previewUrl": "…" } ],
   "version": "3.8.99", "branch": "3.8"
 } }
 ```

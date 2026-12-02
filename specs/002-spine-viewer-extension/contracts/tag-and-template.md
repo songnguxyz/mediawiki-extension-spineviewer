@@ -17,7 +17,7 @@ Frozen from the extension's first live release (constitution II). Parameters may
 | `skeleton`, `atlas` | built | Override the built names one by one |
 | others | as `<spine>` | Passed through |
 
-Output: `{{#tag:spine||skeleton=<game> <iID> <set>.skel|atlas=<game> <iID> <set>.atlas|sets=<game> <iID> <s>.skel,…|…}}`.
+Output: `{{#tag:spine||skeleton=<game> <iID> <set> spine.skel|atlas=<game> <iID> <set> spine.atlas|sets=<game> <iID> <s> spine.skel,…|…}}`.
 With no `1`, `skeleton` or `atlas`: the error box "no Spine file given" (edge case) and the tracking category.
 
 Examples:
@@ -31,7 +31,7 @@ Examples:
 ## `<spine>` tag
 
 ```wikitext
-<spine skeleton="Crk cookie0679 default.skel" atlas="Crk cookie0679 default.atlas" animation="idle" />
+<spine skeleton="Crk cookie0679 default spine.skel" atlas="Crk cookie0679 default spine.atlas" animation="idle" />
 ```
 
 | Attribute | Required | Default | Meaning |
