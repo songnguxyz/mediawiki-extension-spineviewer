@@ -1,0 +1,246 @@
+# Feature Specification: Spine viewer extension for Cookie Run Wiki
+
+**Feature Branch**: `002-spine-viewer-extension`
+
+**Created**: 2026-12-02
+
+**Status**: Draft
+
+**Input**: User description: "002: Implement the MediaWiki Spine viewer extension (replacing the 001 gadget MVP) based on the technical spec 'Spine viewer extension: technical spec for Cookie Run Wiki' (Nov 28, 2026), milestones 1–6: `<spine>` parser tag, upload validation and version metadata with file-page player, multi-runtime (3.8, 4.1, 4.2) side by side with a `MediaWiki:Spine-libraries.json` prefix map, production rollout (player cap, reduced motion, error tracking category), `Special:UploadSpine`, reader export and GIF phase-out."
+
+## Context
+
+Spine data plays only in a runtime of the same branch: 3.8, 4.0, 4.1 and 4.2 cannot read each other's files. Cookie Run Wiki covers several games that export with different branches, all in one file repository, told apart only by the file-name prefix.
+
+| Game | Prefix | Spine version | Source |
+| --- | --- | --- | --- |
+| Cookie Run: Kingdom | `Crk_` | 3.8.99 | Confirmed |
+| Cookie Run: OvenBreak | `Crob_` | 4.2.43 | Datamine, to confirm from file headers |
+| Cookie Run: Witch's Castle | `Crwc_` | 4.1.24 | Datamine, to confirm from file headers |
+
+Spec 001 shipped a gadget for administrators who opt in, playing `Crk_` (3.8) only, behind the `{{Spine}}` template. This feature replaces that gadget with a wiki extension, adds the other games, and takes the player to every reader once Esoteric confirms the licence scope. The behaviour fixed by 001 (template parameters, file naming, controls, pausing, mobile tap-to-load, local files, licence dialog, error category) carries over unless a requirement below says otherwise.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Pages keep playing when the extension replaces the gadget (Priority: P1) · Milestone 1
+
+A reader opens a Kingdom character page written during the MVP. The page now plays through the extension instead of the gadget, with the same controls and look, and nobody edited the page.
+
+**Why this priority**: The extension must at least do what the gadget did, on the same wikitext, before anything new is worth adding.
+
+**Independent Test**: On a private test wiki with the gadget removed and the extension installed, every 001 acceptance page plays as before, and `{{Spine}}` and a hand-written `<spine>` tag give the same player.
+
+**Acceptance Scenarios**:
+
+1. **Given** a page using `{{Spine|cookie0679}}`, **When** the template is switched to output the `<spine>` tag, **Then** the page shows the same player with the same clip, skin and controls, and its wikitext is unchanged.
+2. **Given** `<spine skeleton="Crk_cookie0679.skel" atlas="Crk_cookie0679.atlas" animation="idle" />`, **When** the page is viewed, **Then** the set plays with textures resolved from the atlas (prefix + atlas name, then the name as written) and working animation, skin and speed pickers.
+3. **Given** a reader in the wiki's mobile view, **When** a page with players loads, **Then** each player waits for a tap on "Load animation", as in 001.
+4. **Given** a browser without JavaScript or WebGL, **When** the page loads, **Then** the player area shows the `fallback=` image if given, else a short text notice.
+
+---
+
+### User Story 2 - Dataminer uploads Spine files that the wiki checks (Priority: P1) · Milestone 2
+
+A dataminer uploads a skeleton, atlas and textures. The wiki accepts them only if they really are Spine data, records the Spine version of each skeleton, and shows a working player on the skeleton's file page.
+
+**Why this priority**: Opening new file types without checks lets anyone store arbitrary content under them; the stored version also drives runtime choice (US3).
+
+**Independent Test**: Upload a real `.skel`, `.json` and `.atlas`, then a renamed PNG and a text file as `.skel` and `.atlas`; the real ones are accepted and the fakes are refused. The `.skel` file page shows its version and a player.
+
+**Acceptance Scenarios**:
+
+1. **Given** a valid Spine skeleton (`.skel` or `.json`), **When** it is uploaded, **Then** it is accepted and its Spine version (e.g. `3.8.99`) is stored with the file revision and shown on the file page.
+2. **Given** a file named `.skel` or `.json` with no readable Spine version, or an `.atlas` that does not parse, **When** it is uploaded, **Then** the upload is refused with a message saying why.
+3. **Given** a skeleton file page whose atlas exists under the same base name, **When** anyone views it, **Then** a player for that set appears on the page.
+4. **Given** a new revision of a skeleton with a different version, **When** it is uploaded, **Then** the stored version follows the new revision.
+
+---
+
+### User Story 3 - Players from several games play side by side (Priority: P1) · Milestone 3
+
+An editor builds a cross-game comparison page with a Kingdom, an OvenBreak and a Witch's Castle character. Each player picks the right Spine runtime by itself; the editor never states a version.
+
+**Why this priority**: Multi-game support is the main reason for an extension rather than the gadget.
+
+**Independent Test**: One test page with a `Crk_` (3.8), a `Crwc_` (4.1) and a `Crob_` (4.2) set: all three play at once with no console errors. A page with only `Crk_` sets fetches only the 3.8 runtime.
+
+**Acceptance Scenarios**:
+
+1. **Given** the prefix map lists `Crk_`, `Crob_` and `Crwc_`, **When** a page shows one set of each, **Then** each plays in its own branch's runtime and none breaks another.
+2. **Given** a page with only `Crk_` sets, **When** it loads, **Then** only the 3.8 runtime is downloaded.
+3. **Given** prefixes `Cro_` and `Crob_` both in the map, **When** a `Crob_` file is played, **Then** the longer prefix `Crob_` wins.
+4. **Given** a prefix mapped to `"spine": null`, or a file matching no prefix, **When** it is played, **Then** the version stored from the file's header decides the runtime.
+5. **Given** the map says 4.2 but the file header says 4.1, **When** an editor previews the page, **Then** the player uses 4.1 and shows a warning naming both versions; readers of the saved page see no warning.
+6. **Given** a file whose version has no bundled runtime (e.g. 4.0), **When** it is played, **Then** the player shows an error naming the version found and does not try another branch.
+7. **Given** the map hides clips matching `^backup/` for a game, **When** a reader opens the animation picker of that game's player, **Then** those clips are not offered.
+8. **Given** an interface admin adds a new prefix to the map for a game on a bundled branch, **When** a page uses that prefix, **Then** it plays with no code change.
+
+---
+
+### User Story 4 - Every reader sees players, and broken ones are tracked (Priority: P2) · Milestone 4
+
+Once Esoteric confirms the licence scope, the player is open to all readers, logged in or not. Pages with many players stay light, readers who prefer less motion get paused players, and editors find broken players through a category.
+
+**Why this priority**: This is the public launch; it depends on US1–US3 and on Esoteric's answer.
+
+**Independent Test**: With the audience switch set to all readers, a logged-out reader opens a page with 10 players: at most 4 animate at once, the rest wait on their first frame until clicked. A page with a missing texture is listed in `Category:Pages with broken Spine players`.
+
+**Acceptance Scenarios**:
+
+1. **Given** the audience is still limited (before Esoteric's answer), **When** a reader outside that audience views a page with a player, **Then** they see the 001 text notice and download no runtime.
+2. **Given** the audience is set to all readers, **When** a logged-out reader views a page with a player, **Then** the player works for them.
+3. **Given** a page with more players in view than the cap (default 4), **When** it loads, **Then** at most that many animate; the others show their first frame and start when clicked, pausing the least recently started one.
+4. **Given** reduced motion is requested, **When** the page loads, **Then** every player starts paused on its first frame with a play button.
+5. **Given** a page whose player names a missing skeleton, atlas or texture, or a version with no runtime, **When** the page is saved, **Then** it is added to `Category:Pages with broken Spine players`, and a preview shows the error box.
+6. **Given** the extension is live, **When** an editor opens `Template:Spine/doc`, **Then** it documents every parameter, and the gadget is removed from Gadgets-definition.
+
+---
+
+### User Story 5 - Dataminer uploads a whole set in one go (Priority: P2) · Milestone 5
+
+A dataminer opens `Special:UploadSpine`, drops in a skeleton, atlas and textures (or one zip), checks a preview, and saves the whole set at once, named and described exactly as the bot does.
+
+**Why this priority**: It replaces the bot for day-to-day uploads, but the bot keeps working meanwhile.
+
+**Independent Test**: A user in the `dataminer` group uploads the `cookie0679` set as separate files, then as one zip; both produce the same file names and descriptions as `bot/upload_crk.py`. A set missing a texture is refused.
+
+**Acceptance Scenarios**:
+
+1. **Given** a user without the `spine-upload` right, **When** they open `Special:UploadSpine`, **Then** they are told they lack permission.
+2. **Given** a dataminer picks several files or one `.zip`, **When** they submit, **Then** the zip is unpacked on the server (never stored as a zip), the set is checked, and a playing preview is shown before anything is saved.
+3. **Given** a set whose atlas names a texture that is neither in the set nor already on the wiki, **When** it is checked, **Then** it is refused with a message naming the texture.
+4. **Given** a skeleton whose version disagrees with the prefix map, **When** it is checked, **Then** it is refused with a message naming both versions.
+5. **Given** a confirmed preview, **When** the dataminer saves, **Then** each file is saved separately with the bot's naming and `{{Spine file|game=|character=|source=datamine}}` description; files whose content matches the current revision are skipped.
+6. **Given** one file fails to save, **When** the save finishes, **Then** the dataminer sees which files saved and which did not.
+
+---
+
+### User Story 6 - Reader saves an animation, and GIFs are phased out (Priority: P3) · Milestone 6
+
+A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or WebM, with a transparent or chosen background, straight from the player. Editors then replace animated GIFs of Spine characters with `{{Spine}}`.
+
+**Why this priority**: Nice to have once players are public; it lets the wiki stop hosting GIF uploads.
+
+**Independent Test**: In current Chrome, Firefox and Safari, export a PNG and each loop format from one player; formats the browser cannot encode are marked unsupported. A list of replaced GIFs exists for deletion.
+
+**Acceptance Scenarios**:
+
+1. **Given** a playing player, **When** the reader picks "Save as PNG", **Then** the current pose downloads as a PNG at the player's pixel size, with a transparent or chosen background.
+2. **Given** a reader picks a loop format, **When** the export finishes, **Then** one full loop of the current clip at 1× speed downloads, and nothing is uploaded to or stored on the wiki.
+3. **Given** a browser that cannot encode a format, **When** the reader opens the export menu, **Then** that format is shown as unsupported with a short reason.
+4. **Given** a clip hidden by the prefix map, **When** the reader opens the export menu, **Then** it cannot be exported.
+5. **Given** pages that use animated GIFs of Spine characters, **When** the phase-out runs, **Then** they use `{{Spine}}` instead and the replaced GIFs are listed on a maintenance page for deletion review.
+
+---
+
+### Edge Cases
+
+- A page mixes `{{Spine}}` and a hand-written `<spine>` tag for the same set: both work, each is its own player.
+- `version=` names a branch that is bundled: it overrides map and header; a branch that is not bundled is an error (no fallback).
+- The prefix map page is missing or is not valid JSON: players fall back to the header version and an editor preview shows a warning naming the map page; saving the map page with invalid JSON is refused.
+- A skeleton uploaded before the extension (no stored version): the version is read from the file on first use and stored, or the map decides; if neither works the player shows the "no runtime" error.
+- `skeleton=` or `atlas=` points to a file that is not a Spine file (for example a PNG): error box, page tracked.
+- Two players of the same set on one page: textures and data are fetched once.
+- Zip containing folders, non-Spine files or more than one skeleton: only one set per upload; extra files are listed and the set is refused.
+- Zip bomb or very large upload: the size limits of normal uploads apply to the unpacked total.
+- The file page of an atlas or texture: no player (only the skeleton's page has one).
+- A reader exports a very long loop: a progress indicator is shown and the export can be cancelled.
+- The player cap is reached and the reader presses play on a waiting player: it starts, and the least recently started one pauses.
+- A local-files set (001 FR-020) of version 4.1 or 4.2: it plays in the matching runtime, since local files follow the header version.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+#### Tag and template (Milestone 1)
+
+- **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width`/`height` (default 400 px each), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of the technical spec and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
+- **FR-002**: `{{Spine}}` MUST output the `<spine>` tag with the same parameters it takes today, and no page using it MUST need an edit (constitution II).
+- **FR-003**: Without JavaScript or WebGL, the player area MUST show the `fallback=` image (an existing wiki image) or, if none, a short text notice. The server MUST NOT pre-render frames, GIFs or videos.
+- **FR-004**: The 001 behaviours MUST carry over to the extension's player: square box that shrinks on narrow screens without layout shift, play/pause and animation, skin and speed pickers, start in view and pause off screen or in a hidden tab, mobile tap-to-load, "Open files from computer", keyboard operation, accessible name (character + animation), Codex CSS-only controls, the licence console notice and dialog, and texture lookup (prefix + atlas name, then the name as written).
+- **FR-005**: Without JavaScript the `fallback=` image MUST keep its size, so the page does not jump when the player replaces it.
+
+#### Uploads and file pages (Milestone 2)
+
+- **FR-006**: The wiki MUST accept `.skel`, `.atlas` and `.json` uploads only when the content is Spine data: a skeleton (`.skel`, or `.json` with a `skeleton.spine` field) must contain a readable Spine version string, and an atlas must parse. Anything else under those extensions MUST be refused with a message saying why. A `.json` upload without a `skeleton` object is treated as non-Spine JSON and is accepted or refused by the wiki's normal rules.
+- **FR-007**: The detected Spine version MUST be stored with each skeleton file revision and shown on its file page.
+- **FR-008**: A skeleton's file page MUST show a player for the set, using the atlas with the same base name.
+
+#### Runtime choice (Milestone 3)
+
+- **FR-009**: The extension MUST bundle runtimes for the 3.8, 4.1 and 4.2 branches, each pinned to one exact release recorded in the repository and on its notice page (constitution III), and MUST be able to run them on the same page without interference.
+- **FR-010**: A page MUST download only the runtime branches its players need, and only once a player needs to start (in view on desktop, tapped on mobile).
+- **FR-011**: The runtime branch for a player MUST be chosen as follows: `version=` on the tag wins; otherwise the prefix map gives the branch, except that the version stored from the file header is used when the map entry is `null`, no prefix matches, or the header disagrees with the map (FR-012). The prefix map is the on-wiki page `MediaWiki:Spine-libraries.json`, editable by interface admins; prefixes match the file's DB key; the longest matching prefix wins.
+- **FR-012**: When the map and the header disagree, the player MUST follow the header and show a warning naming both versions, in preview only.
+- **FR-013**: A version with no bundled runtime MUST show an error naming that version; the player MUST NOT fall back to another branch.
+- **FR-014**: A prefix map entry MAY list clip-name patterns to hide (`"hide": ["^backup/", "^test"]`); hidden clips MUST NOT appear in pickers or exports; `animations=` narrows further for one player. A hidden clip named in `animation=` MUST show the "unknown clip" error.
+- **FR-015**: Saving `MediaWiki:Spine-libraries.json` with invalid JSON or an unknown branch MUST be refused with a message.
+- **FR-016**: The `Crk_`-only rule of 001 FR-002 is lifted: any file whose branch is bundled MAY be played; files on no map prefix are still allowed if their header version is bundled.
+
+#### Rollout (Milestone 4)
+
+- **FR-017**: Who sees the player MUST be a single site setting with two values: the 001 audience (administrators who opt in from preferences) and all readers. It MUST stay on the 001 audience until Esoteric confirms the licence scope (constitution I); readers outside the audience get the 001 text notice and no runtime.
+- **FR-018**: At most a set number of players (default 4, site setting) MAY animate at once on a page; others MUST wait on their first frame until clicked, and starting one beyond the cap MUST pause the least recently started one.
+- **FR-019**: Under a reduced-motion preference, every player MUST start paused on its first frame with a play button (as in 001).
+- **FR-020**: Errors MUST show as a visible box naming the cause (missing skeleton or atlas; missing texture and the names tried; version with no runtime; general load error with the version used), and on save the page MUST be added to `Category:Pages with broken Spine players` for every cause the server can detect without running a runtime: missing skeleton or atlas, missing texture named in the atlas, and a version with no bundled runtime.
+- **FR-021**: At rollout the 001 gadget and its runtime gadget page MUST be removed or disabled, `Template:Spine/doc` MUST document every parameter, and the editor help page MUST link it.
+
+#### Special:UploadSpine (Milestone 5)
+
+- **FR-022**: `Special:UploadSpine` MUST require a new `spine-upload` right, granted by default to a new `dataminer` group that bureaucrats manage.
+- **FR-023**: It MUST accept several files or one `.zip` holding one set; a zip MUST be unpacked on the server and never stored as a zip, and the unpacked total MUST respect the wiki's upload size limit.
+- **FR-024**: Before saving, it MUST check that the skeleton and atlas parse, that the skeleton's version matches the prefix map for its prefix (when the map gives one), and that every texture named in the atlas is in the set or already on the wiki, and MUST show a playing preview.
+- **FR-025**: It MUST save each file separately, named by the convention (`<Prefix><game file name>`, unchanged) and described with `{{Spine file|game=|character=|source=datamine}}` exactly as the bot does, skipping files whose content matches the current revision, and MUST report which files saved if any fail.
+- **FR-026**: The form MUST ask for the character name (for `character=`) and the game (from the prefix map); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).
+
+#### Export and GIF phase-out (Milestone 6)
+
+- **FR-027**: The player MUST offer "Save as PNG" of the current pose, and loop export as APNG, animated WebP and WebM, with a transparent or chosen background, encoded in the reader's browser and downloaded directly; nothing is uploaded or stored on the wiki.
+- **FR-028**: Loops MUST export one full cycle of the current clip at 1× speed with the current skin; formats the browser cannot encode MUST be shown as unsupported; hidden clips MUST NOT be exportable.
+- **FR-029**: Long exports MUST show progress and be cancellable.
+- **FR-030**: A maintenance list MUST collect animated GIFs of Spine characters that pages have stopped using after switching to `{{Spine}}`, for deletion review by administrators; nothing is deleted automatically.
+
+#### Licensing and code split
+
+- **FR-031**: Wrapper code (tag, upload handling, adapters, special page) MUST be under GPL-2.0-or-later and MUST NOT contain runtime source; runtime modules MUST sit in their own directory with their own Spine Runtimes License file, keep their original headers plus the notice as a string, and be reached only through one registry entry per branch (constitution I).
+- **FR-032**: Each pinned runtime release MUST have a wiki notice page with its exact licence text (e.g. `MediaWiki:Spine-runtimes-license-4.1.24`), linked from the player's licence dialog; the README and extension metadata MUST state the licence split and that integrating the runtimes needs a Spine licence.
+- **FR-033**: Runtime source MUST NOT be committed to this repository (constitution I); only the licence holder adds the runtime builds when installing the extension.
+
+### Key Entities
+
+- **Spine set**: one character's skeleton, atlas and textures, sharing a game prefix and a game file ID.
+- **Skeleton file**: `<Prefix><ID>.skel` or `.json`; carries the stored Spine version per revision.
+- **Atlas file**: `<Prefix><ID>.atlas`; names the texture pages.
+- **Texture**: `<Prefix>` + page name as written in the atlas.
+- **Prefix map**: `MediaWiki:Spine-libraries.json`; maps each prefix to a game name, a branch (or `null`) and optional hidden-clip patterns.
+- **Runtime branch**: one bundled, pinned Spine runtime (3.8, 4.1, 4.2) with its notice page.
+- **Player**: one `<spine>` tag on a page, with its set, clips, skin, size, background and fallback.
+- **Dataminer**: a user in the `dataminer` group, holding `spine-upload`.
+- **Audience setting**: who gets the player: the 001 opt-in group or all readers.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 100% of pages using `{{Spine}}` before the switch play under the extension with zero wikitext edits.
+- **SC-002**: One test page plays a 3.8, a 4.1 and a 4.2 set side by side with zero console errors in current Chrome, Firefox and Safari.
+- **SC-003**: A page with only `Crk_` sets downloads only the 3.8 runtime; readers outside the audience download no runtime.
+- **SC-004**: 100% of non-Spine files uploaded as `.skel`, `.atlas` or Spine-shaped `.json` in the validation test set are refused, and 100% of real exports in it are accepted with the correct version stored.
+- **SC-005**: On a page with 10 players in view, no more than the cap (4 by default) animate at any time.
+- **SC-006**: Every page saved with a missing skeleton, atlas or texture, or an unsupported version, appears in `Category:Pages with broken Spine players` within the normal category update delay.
+- **SC-007**: A dataminer uploads a full set through `Special:UploadSpine` in one submit and one confirm, and the saved names and descriptions match the bot's output for the same set exactly.
+- **SC-008**: PNG export works in current Chrome, Firefox and Safari; each loop format either exports or is marked unsupported in each of them, with no silent failure.
+- **SC-009**: A reader sees the first frame of an in-view player within 3 seconds on a 25 Mbps connection with the cache disabled (as 001 SC-003), for every bundled branch.
+- **SC-010**: After the GIF phase-out, no main-namespace page shows an animated GIF of a character that has an uploaded Spine set, and every replaced GIF is on the deletion-review list.
+
+## Assumptions
+
+- The wiki host will install a custom extension and allow its site settings (file types, MIME mapping, upload hook, rights); until then all work and acceptance runs on a private wiki on the live wiki's MediaWiki version.
+- File naming stays as in 001 and the constitution: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), not character names; the character goes only in `{{Spine file|character=}}`.
+- The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not bundled.
+- Opening the player to all readers waits on Esoteric's answer; until then the audience setting stays at the 001 opt-in group, and Milestones 1–3, 5 and 6 can still be built and tested in that group.
+- The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives; generalising it to other prefixes is a small follow-up, not part of this spec.
+- APNG export needs an encoder bundled with the extension; WebM and animated WebP use what the browser offers.
+- If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
+- The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
+- Publishing the extension for other wikis is out of scope and depends on Esoteric's answer.
