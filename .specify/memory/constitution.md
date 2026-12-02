@@ -32,8 +32,8 @@ licence; mixing code would void the separation Esoteric asks for.
   and a migration that needs no page edits.
 - Moving from the gadget to the extension (or between runtime branches) MUST NOT require editing
   any page that uses the template.
-- One-time exception (2026-12-02): `{{Spine}}`'s unnamed parameters change from the game file ID
-  to the cookie name and set name (spec 002), before any page on Cookie Run Wiki uses the
+- One-time exception (2026-12-02): `{{Spine}}`'s unnamed parameters become the in-game ID and set
+  name, building the new file names (spec 002), before any page on Cookie Run Wiki uses the
   template (the host had not opened the Spine file types). Pages on the dev wiki are updated by
   hand. The rules above apply again from the extension's first live release.
 
@@ -90,10 +90,12 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
 - Sets for characters a game has not publicly announced MUST NOT be uploaded to a public wiki. This
   is the responsibility of the uploader: uploads are done only by trusted dataminers. Tools are not
   required to enforce it with an approved list or a confirmation step.
-- Skeleton and atlas file names follow `<Game> <Cookie> <set>`, agreed with the wiki's admin team:
-  the short game prefix (`Crk`, `Crob`, `Crwc`), the cookie's name and the set name (`default` for
-  the main export, `portrait`, `acquire 05`, ...), for example `Crk Pure Vanilla Cookie default.skel`.
-  Texture file names are still being settled with the admin team.
+- Every file of a set is named `<game> <iID> <set>.<ext>`, agreed with the wiki's admin team: the
+  short game prefix (`Crk`, `Crob`, `Crwc`), an in-game ID and the set name (`default` for the
+  main export, `portrait`, `acquire 05`, ...). Skeleton and atlas use the cookie's in-game ID
+  (`Crk cookie0679 default.skel`); each texture uses its page name in the atlas without the
+  extension (`Crk cookie06792 default.png`). The atlas is stored unchanged; the cookie's name goes
+  only in `{{Spine file|character=}}`.
 - Game assets (skeletons, atlases, textures) MUST NOT be committed to this repository; test sets
   stay local or on the dev wiki.
 - Bots MUST run as a dry run first and write only after a human reviews the result; they MUST skip
@@ -121,4 +123,4 @@ Rationale: The fewer moving parts there are, the less there is for interface adm
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 1.4.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

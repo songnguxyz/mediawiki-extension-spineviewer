@@ -34,8 +34,8 @@
 - Q: How does the animation picker show sets with many clips (30+)? → A: Grouped by the part of the clip name before the first `/` (`skill/attack` under "skill"); clips without `/` come first, ungrouped.
 - Q: Can one player switch between a character's several sets (e.g. `default`, `portrait`, `acquire 05`)? → A: Yes: a new optional `sets=` parameter lists extra sets, and the player gets a set picker; a set is downloaded only when picked.
 - Q: How does the player change from one clip to another? → A: At once: the new clip starts from its first frame, with no crossfade.
-- Q: What is the agreed file naming format? → A: `<Game> <Cookie> <set>` (agreed with the admin team): short game prefix (`Crk`, `Crob`, `Crwc`), the cookie's name, and the set name (`default` for the main export, `portrait`, `acquire 05`, ...), e.g. `Crk Pure Vanilla Cookie default.skel` and `.atlas`. The DB key (`Crk_Pure_Vanilla_Cookie_default.skel`) still matches the `Crk_` prefix map entry. Texture naming is still open (may conflict with the atlas's own texture names).
-- Q: What parameters does `{{Spine}}` take with the new names? → A: Cookie name, then set name (default `default`), with `game=` (default `Crk`): `{{Spine|Pure Vanilla Cookie}}`, `{{Spine|Pure Vanilla Cookie|portrait|sets=acquire 05}}`, `{{Spine|Brave Cookie|game=Crob}}`. This changes the 001 meaning of the unnamed parameter; allowed once because no Cookie Run Wiki page uses `{{Spine}}` yet (constitution 1.3.0).
+- Q: What is the agreed file naming format? → A: `<game> <iID> <set>.<ext>` for every file of a set (agreed with the admin team): short game prefix (`Crk`, `Crob`, `Crwc`), the in-game ID, and the set name (`default` for the main export, `portrait`, `acquire 05`, ...). For the skeleton and atlas the iID is the cookie's in-game ID (`Crk cookie0679 default.skel`, `.atlas`); for each texture it is the page name written in the atlas without its extension (`cookie06792.png` → `Crk cookie06792 default.png`). The cookie's name goes only in `{{Spine file|character=}}`. DB keys (`Crk_cookie0679_default.skel`) still match the `Crk_` prefix map entry.
+- Q: What parameters does `{{Spine}}` take with the new names? → A: The in-game ID, then the set name (default `default`), with `game=` (default `Crk`): `{{Spine|cookie0679}}`, `{{Spine|cookie0679|portrait|sets=acquire 05}}`, `{{Spine|cookie0012|game=Crob}}`. The file names it builds differ from 001's (`Crk_cookie0679.skel`); allowed once because no Cookie Run Wiki page uses `{{Spine}}` yet (constitution 1.4.0).
 
 ## Context
 
@@ -61,8 +61,8 @@ A reader opens a Kingdom character page written during the MVP. The page now pla
 
 **Acceptance Scenarios**:
 
-1. **Given** a page using `{{Spine|Pure Vanilla Cookie}}`, **When** the page is viewed, **Then** it shows the player for `Crk Pure Vanilla Cookie default.skel`/`.atlas` with the same clip, skin and controls as the 001 gadget had.
-2. **Given** `<spine skeleton="Crk Pure Vanilla Cookie default.skel" atlas="Crk Pure Vanilla Cookie default.atlas" animation="idle" />`, **When** the page is viewed, **Then** the set plays with textures resolved from the atlas (rule depends on the texture naming open question) and working animation, skin and speed pickers.
+1. **Given** a page using `{{Spine|cookie0679}}`, **When** the page is viewed, **Then** it shows the player for `Crk cookie0679 default.skel`/`.atlas` with the same clip, skin and controls as the 001 gadget had.
+2. **Given** `<spine skeleton="Crk cookie0679 default.skel" atlas="Crk cookie0679 default.atlas" animation="idle" />`, **When** the page is viewed, **Then** the set plays with textures resolved from the atlas (`<game> <atlas page name without extension> <set>.png`) and working animation, skin and speed pickers.
 3. **Given** a reader in the wiki's mobile view, **When** a page with players loads, **Then** each player waits for a tap on "Load animation", as in 001.
 4. **Given** a browser without JavaScript or WebGL, **When** the page loads, **Then** the player area shows the `fallback=` image if given, else a short text notice.
 
@@ -132,7 +132,7 @@ A dataminer opens `Special:UploadSpine`, drops in a skeleton, atlas and textures
 
 **Why this priority**: It replaces the bot for day-to-day uploads, but the bot keeps working meanwhile.
 
-**Independent Test**: A user in the `dataminer` group uploads the Pure Vanilla Cookie `default` set as separate files, then as one zip; both produce the same file names and descriptions as `bot/upload_crk.py`. A set missing a texture is refused.
+**Independent Test**: A user in the `dataminer` group uploads the `cookie0679` `default` set as separate files, then as one zip; both produce the same file names and descriptions as `bot/upload_crk.py`. A set missing a texture is refused.
 
 **Acceptance Scenarios**:
 
@@ -190,11 +190,11 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Tag and template (Milestone 1)
 
 - **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width`/`height` (default 400 px each), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of the technical spec and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
-- **FR-001a**: The tag and `{{Spine}}` MUST accept an optional `sets=` parameter: a comma-separated list of extra sets for the same player (in `{{Spine}}`, set names such as `portrait`, for the same cookie and game; in `<spine>`, skeleton file names whose atlas has the same base name). The player then MUST show a set picker listing the first set and the extra ones in that order; a set MUST be downloaded only when picked, and switching set resets the clip and skin to that set's defaults (`animation=`, `animations=` and `skin=` apply to the first set only). Each set picks its own runtime branch (FR-011). On save, every listed set's skeleton and atlas are checked for FR-020.
-- **FR-001b**: `{{Spine}}` MUST take the cookie name as its first unnamed parameter, the set name as its second (default `default`) and `game=` (default `Crk`), and build `<game> <cookie> <set>.skel` and `.atlas` from them; `skeleton=` and `atlas=` still override the built names one by one (e.g. for `.json` skeletons).
-- **FR-002**: `{{Spine}}` MUST output the `<spine>` tag with the same parameters it takes today, and no page using it MUST need an edit (constitution II).
+- **FR-001a**: The tag and `{{Spine}}` MUST accept an optional `sets=` parameter: a comma-separated list of extra sets for the same player (in `{{Spine}}`, set names such as `portrait`, for the same in-game ID and game; in `<spine>`, skeleton file names whose atlas has the same base name). The player then MUST show a set picker listing the first set and the extra ones in that order; a set MUST be downloaded only when picked, and switching set resets the clip and skin to that set's defaults (`animation=`, `animations=` and `skin=` apply to the first set only). Each set picks its own runtime branch (FR-011). On save, every listed set's skeleton and atlas are checked for FR-020.
+- **FR-001b**: `{{Spine}}` MUST take the in-game ID as its first unnamed parameter, the set name as its second (default `default`) and `game=` (default `Crk`), and build `<game> <iID> <set>.skel` and `.atlas` from them; `skeleton=` and `atlas=` still override the built names one by one (e.g. for `.json` skeletons).
+- **FR-002**: `{{Spine}}` MUST output the `<spine>` tag; from the extension's first live release on, no page using it MUST need an edit (constitution II).
 - **FR-003**: Without JavaScript or WebGL, the player area MUST show the `fallback=` image (an existing wiki image) or, if none, a short text notice. The server MUST NOT pre-render frames, GIFs or videos.
-- **FR-004**: The 001 behaviours MUST carry over to the extension's player: square box that shrinks on narrow screens without layout shift, play/pause and animation, skin and speed pickers, start in view and pause off screen or in a hidden tab, mobile tap-to-load, keyboard operation, accessible name (character + animation), Codex CSS-only controls, the licence console notice and dialog, and texture lookup (rule depends on the texture naming open question). The "Open files from computer" button of 001 (FR-020, FR-021) MUST NOT be carried over.
+- **FR-004**: The 001 behaviours MUST carry over to the extension's player: square box that shrinks on narrow screens without layout shift, play/pause and animation, skin and speed pickers, start in view and pause off screen or in a hidden tab, mobile tap-to-load, keyboard operation, accessible name (character + animation), Codex CSS-only controls, the licence console notice and dialog, and texture lookup (`<game> <atlas page name without extension> <set>.png`). The "Open files from computer" button of 001 (FR-020, FR-021) MUST NOT be carried over.
 - **FR-004a**: The control bar MUST hold, as visible controls: play/pause, a set picker (only when `sets=` is given), animation, skin and speed pickers, a loop toggle (on by default; off plays the clip once and stops on its last frame; pressing play then restarts it), a background picker (transparent, light, dark, custom colour; starts at the tag's `background=`, not kept after a reload), "Save PNG" and "Save loop" buttons (FR-027), and a full-screen button (Esc leaves; hidden where the browser does not allow it). The small "Spine Runtimes License" link stays below the bar. All of them MUST be keyboard operable, and the bar MUST wrap onto more lines on narrow screens rather than scroll sideways. `controls=no` hides the whole bar.
 - **FR-004b**: The animation picker MUST group clips by the part of the name before the first `/` (one labelled group per prefix, in order of first appearance); clips without `/` MUST come first, ungrouped. Within a group the order follows the file, or `animations=` when given. Picking a clip MUST start it at once from its first frame, with no crossfade, keeping the speed and loop settings.
 - **FR-005**: Without JavaScript the `fallback=` image MUST keep its size, so the page does not jump when the player replaces it.
@@ -230,8 +230,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **FR-022**: `Special:UploadSpine` MUST require a new `spine-upload` right, granted by default to a new `dataminer` group that bureaucrats manage.
 - **FR-023**: It MUST accept several files or one `.zip` holding exactly one set; a zip MUST be unpacked on the server and never stored as a zip. Files and zips MUST go up in chunks to the upload stash, each bounded by the wiki's maximum upload size, which also bounds the unpacked total.
 - **FR-024**: Before saving, it MUST check that the skeleton and atlas parse, that the skeleton's version matches the prefix map for its prefix (when the map gives one), and that every texture named in the atlas is in the set or already on the wiki, and MUST show a playing preview.
-- **FR-025**: It MUST save each file separately, named `<Game> <Cookie> <set>` for the skeleton and atlas (textures: see Open Questions) and described with `{{Spine file|game=|character=|source=datamine}}` plus the licence tag picked from the ordinary upload form's licence dropdown (`MediaWiki:Licenses`), exactly as the bot does with its licence argument, skipping files whose content matches the current revision. Overwriting an existing file (a new revision under the same name) MUST be allowed only when the user also holds the `reupload` right, and the preview MUST list which files would be overwritten; without that right such a set is refused with a message naming the existing files. It MUST report which files saved if any fail.
-- **FR-026**: The form MUST ask for the character name (for `character=`), the game (from the prefix map) and the licence (the ordinary upload form's licence dropdown); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).
+- **FR-025**: It MUST save each file separately, named `<game> <iID> <set>.<ext>`: the skeleton and atlas with the in-game ID and set given in the form, each texture with its atlas page name (without extension) as iID; the atlas itself is stored unchanged and described with `{{Spine file|game=|character=|source=datamine}}` plus the licence tag picked from the ordinary upload form's licence dropdown (`MediaWiki:Licenses`), exactly as the bot does with its licence argument, skipping files whose content matches the current revision. Overwriting an existing file (a new revision under the same name) MUST be allowed only when the user also holds the `reupload` right, and the preview MUST list which files would be overwritten; without that right such a set is refused with a message naming the existing files. It MUST report which files saved if any fail.
+- **FR-026**: The form MUST ask for the in-game ID (prefilled from the skeleton's file name), the set name (default `default`), the character name (for `character=`), the game (from the prefix map) and the licence (the ordinary upload form's licence dropdown); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).
 
 #### Export and GIF phase-out (Milestone 6)
 
@@ -248,10 +248,10 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 ### Key Entities
 
-- **Spine set**: one cookie's export of one kind (`default`, `portrait`, `acquire 05`, ...): a skeleton, an atlas and textures.
-- **Skeleton file**: `<Game> <Cookie> <set>.skel` or `.json`; carries the stored Spine version per revision.
-- **Atlas file**: `<Game> <Cookie> <set>.atlas`; names the texture pages by their original game names.
-- **Texture**: a PNG page named in the atlas; its wiki file name is an open question.
+- **Spine set**: one in-game ID's export of one kind (`default`, `portrait`, `acquire 05`, ...): a skeleton, an atlas and textures.
+- **Skeleton file**: `<game> <iID> <set>.skel` or `.json`; carries the stored Spine version per revision.
+- **Atlas file**: `<game> <iID> <set>.atlas`; stored unchanged, so it names its texture pages by their original game names.
+- **Texture**: a PNG page named in the atlas, stored as `<game> <page name without extension> <set>.png` (e.g. `Crk cookie06792 default.png`).
 - **Prefix map**: `MediaWiki:Spine-libraries.json`; maps each prefix to a game name, a branch (or `null`) and optional hidden-clip patterns.
 - **Runtime branch**: one supported, pinned Spine runtime (3.8, 4.1, 4.2), held on its own on-wiki runtime page created by the licence holder, with its notice page.
 - **Player**: one `<spine>` tag on a page, with its first set and optional extra sets (`sets=`), clips, skin, size, background and fallback.
@@ -286,6 +286,3 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
 - Publishing the extension for other wikis is out of scope; each such wiki would need its own Spine licence holder to add the runtimes.
 
-## Open Questions
-
-- **Texture file names**: skeleton and atlas follow `<Game> <Cookie> <set>`, but an atlas names its textures by their original game names (`cookie0679.png`, `cookie06792.png`). Either textures keep a name derived from the atlas (e.g. `Crk_cookie0679.png`, so the atlas resolves as is) or they follow the new format (e.g. `Crk Pure Vanilla Cookie default.png`, `... default 2.png`), which needs the player and upload tools to map atlas names to wiki names. Pisces will settle this with the admin team; it decides the texture lookup in FR-004 and FR-024.
