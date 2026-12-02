@@ -12,7 +12,7 @@ Uploads go only through `Special:UploadSpine` (and the bot through the API). Fil
 
 ## Technical Context
 
-**Language/Version**: PHP 8.1+ and JavaScript ES2017 (MediaWiki 1.45 now, 1.47 LTS later; research E1); wikitext for templates; Python 3 for the bot.
+**Language/Version**: PHP 8.1+ and JavaScript ES2017 (MediaWiki 1.45 and 1.47 stable, both tested in CI; research E1); wikitext for templates; Python 3 for the bot.
 
 **Primary Dependencies**: MediaWiki core only at runtime (parser tag, upload hooks, media handler, upload stash, `RL\WikiModule`, `HTMLForm` license field, `codex-styles`). Dev-only: `mediawiki-codesniffer`, `mediawiki-phan-config`, `minus-x` (composer); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm) (research E15). Runtime builds are on-wiki pages, not dependencies of the code: 3.8 @ `8b4844b`, npm `@esotericsoftware/spine-player` 4.1.55 and 4.2.120 (research E3). PHP `zip` for zip uploads (E10).
 

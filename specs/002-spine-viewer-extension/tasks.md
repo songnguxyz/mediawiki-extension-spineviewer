@@ -26,7 +26,7 @@
 - [ ] T003 [P] Add `composer.json` (dev: `mediawiki/mediawiki-codesniffer`, `mediawiki/mediawiki-phan-config`, `mediawiki/minus-x`, `php-parallel-lint/php-parallel-lint`; scripts `test`, `fix`, `phan`), `.phpcs.xml` and `.phan/config.php`
 - [ ] T004 [P] Add `package.json` (dev: `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt`, `grunt-eslint`, `grunt-stylelint`, `grunt-banana-checker`; script `test` → `grunt test`), `Gruntfile.js`, `.eslintrc.json` (ES2017, browser, `mw`/`$` globals), `.stylelintrc.json`, and `vendor/` + `node_modules/` in `.gitignore`
 - [ ] T005 [P] Add `i18n/en.json`, `i18n/qqq.json` (every key documented, prefix `spineviewer-`) with `spineviewer-desc`, and `SpineViewer.alias.php` with the `UploadSpine` alias
-- [ ] T006 Add `.github/workflows/ci.yml` per research E16: job 1 `composer test` + `npm test`; job 2 MediaWiki `REL1_45` on SQLite with the extension loaded, then `composer phan`, PHPUnit `extensions/SpineViewer/tests/phpunit`, parser tests `tests/parser/spineViewer.txt`, QUnit filtered to SpineViewer
+- [ ] T006 Add `.github/workflows/ci.yml` per research E16: job 1 `composer test` + `npm test`; job 2 MediaWiki matrix `REL1_45` and `REL1_47` on SQLite with the extension loaded, then `composer phan`, PHPUnit `extensions/SpineViewer/tests/phpunit`, parser tests `tests/parser/spineViewer.txt`, QUnit filtered to SpineViewer
 
 ---
 
@@ -211,7 +211,7 @@
 - [ ] T076 [P] Write `docs/mediawiki.org/Help-Extension-SpineViewer.wikitext` for readers, editors and dataminers
 - [ ] T077 Publish both pages on mediawiki.org (Pisces)
 - [ ] T078 [P] Check `i18n/qqq.json` covers every key (banana) and run the right-to-left check of quickstart.md §2 (`?uselang=he`)
-- [ ] T079 Run quickstart.md §0 checks and confirm CI is green; add a `REL1_47` CI matrix entry once 1.47 is released
+- [ ] T079 Run quickstart.md §0 checks and confirm CI is green on both `REL1_45` and `REL1_47`
 - [ ] T080 Update `specs/002-spine-viewer-extension/spec.md` Status, and `research.md` items marked Verify with their results
 
 ---

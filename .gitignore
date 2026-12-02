@@ -7,4 +7,13 @@ spine-player.js
 spine-player.css
 __pycache__/
 *.pyc
-node_modules/
+# Tooling
+/vendor/
+/node_modules/
+/composer.lock
+/package-lock.json
+.phpunit.result.cache
+*.log
+.DS_Store
+.idea/
+.vscode/

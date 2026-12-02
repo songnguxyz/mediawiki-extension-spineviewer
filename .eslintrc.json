@@ -1,0 +1,36 @@
+{
+	"root": true,
+	"extends": [
+		"wikimedia/client",
+		"wikimedia/jquery",
+		"wikimedia/mediawiki"
+	],
+	"env": {
+		"browser": true,
+		"commonjs": true
+	},
+	"parserOptions": {
+		"ecmaVersion": 2017
+	},
+	"globals": {
+		"mw": "readonly",
+		"$": "readonly"
+	},
+	"ignorePatterns": [
+		"vendor/",
+		"node_modules/",
+		"wiki/",
+		"runtime/",
+		"bot/"
+	],
+	"overrides": [
+		{
+			"files": [ "Gruntfile.js" ],
+			"extends": "wikimedia/server"
+		},
+		{
+			"files": [ "tests/qunit/**/*.js" ],
+			"extends": "wikimedia/qunit"
+		}
+	]
+}

@@ -4,7 +4,7 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
 
 ## E1. MediaWiki target — Resolved
 
-- **Decision**: Target MediaWiki 1.45 (live wiki today), with `requires: >= 1.45` in `extension.json`; re-run the quickstart on 1.47 LTS after the upgrade (001 R1).
+- **Decision**: Target MediaWiki 1.45 (live wiki today), with `requires: >= 1.45` in `extension.json`; must also work on 1.47 stable (CI matrix, E16; 001 R1).
 - **Rationale**: Every API used below (tag hook, `UploadVerifyUpload`, `MimeMagicInit`, media handlers, upload stash and chunked API upload, `EditFilterMergedContent`, tracking categories, `RL\WikiModule`) exists in 1.45 and is stable in 1.47.
 - **Language**: PHP 8.1+ (1.45 minimum); JavaScript ES2017 in modules, no build step.
 - **Conventions** (constitution VI): PSR-4 classes in `src/` under `MediaWiki\Extension\SpineViewer`, services wired in `src/ServiceWiring.php`, hook handlers as `HookHandlers` with injected services, a `SpineViewer` log channel, messages prefixed `spineviewer-`, config keys prefixed `SpineViewer`, module names `ext.spineViewer.*` (E15).
@@ -168,6 +168,6 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 
 - **Decision**: GitHub Actions on pull requests and `main`:
   1. `composer test` (parallel-lint, minus-x, phpcs) and `npm test` (eslint, stylelint, banana) in the repo alone.
-  2. A job that checks out MediaWiki `REL1_45` core, installs it on SQLite (`maintenance/install.php`), loads the extension, then runs `composer phan`, PHPUnit (`composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit`), parser tests (`php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt`) and QUnit (core `npm run qunit` against the built-in server, filtered to SpineViewer). A second matrix entry runs `REL1_47` once released.
+  2. A job that checks out MediaWiki `REL1_45` core, installs it on SQLite (`maintenance/install.php`), loads the extension, then runs `composer phan`, PHPUnit (`composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit`), parser tests (`php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt`) and QUnit (core `npm run qunit` against the built-in server, filtered to SpineViewer). A matrix runs both `REL1_45` and `REL1_47` (stable); both must pass.
 - **Rationale**: Same tools as Wikimedia CI, which the best practices name; runs where the repo lives.
 - **Verify**: the exact QUnit invocation for an extension on REL1_45 (Karma + headless Chrome); fall back to `Special:JavaScriptTest` in the quickstart if the CI run is unreliable, recorded as a deviation.

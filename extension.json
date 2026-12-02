@@ -1,0 +1,275 @@
+{
+	"name": "SpineViewer",
+	"author": [
+		"Pisces",
+		"EchoManiac267"
+	],
+	"url": "https://www.mediawiki.org/wiki/Extension:SpineViewer",
+	"descriptionmsg": "spineviewer-desc",
+	"license-name": "GPL-2.0-or-later",
+	"type": "media",
+	"requires": {
+		"MediaWiki": ">= 1.45.0"
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\SpineViewer\\": "src/"
+	},
+	"TestAutoloadNamespaces": {
+		"MediaWiki\\Extension\\SpineViewer\\Tests\\": "tests/phpunit/"
+	},
+	"MessagesDirs": {
+		"SpineViewer": [
+			"i18n"
+		]
+	},
+	"ExtensionMessagesFiles": {
+		"SpineViewerAlias": "SpineViewer.alias.php"
+	},
+	"ServiceWiringFiles": [
+		"src/ServiceWiring.php"
+	],
+	"config": {
+		"SpineViewerMaxPlaying": {
+			"value": 4,
+			"description": "How many players may animate at once on one page (FR-018)."
+		},
+		"SpineViewerRuntimeBranches": {
+			"value": [
+				"3.8",
+				"4.1",
+				"4.2"
+			],
+			"description": "Spine runtime branches this wiki offers. A branch is used only when its runtime page MediaWiki:Spine-runtime-<branch>.js exists."
+		}
+	},
+	"ConfigRegistry": {
+		"spineviewer": "GlobalVarConfig::newInstance"
+	},
+	"HookHandlers": {
+		"parser": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Hooks\\ParserHooks",
+			"services": [
+				"SpineViewer.SetResolver",
+				"SpineViewer.PrefixMap"
+			]
+		},
+		"mime": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Hooks\\MimeHooks"
+		},
+		"upload": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Hooks\\UploadHooks",
+			"services": [
+				"PermissionManager"
+			]
+		},
+		"filepage": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Hooks\\FilePageHooks",
+			"services": [
+				"SpineViewer.SetResolver"
+			]
+		},
+		"mapedit": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Hooks\\MapEditHooks",
+			"services": [
+				"SpineViewer.PrefixMap"
+			]
+		}
+	},
+	"Hooks": {
+		"ParserFirstCallInit": "parser",
+		"MimeMagicInit": "mime",
+		"UploadVerifyFile": "upload",
+		"UploadVerifyUpload": "upload",
+		"ImageOpenShowImageInlineBefore": "filepage",
+		"EditFilterMergedContent": "mapedit"
+	},
+	"MediaHandlers": {
+		"application/x-spine-skel": "MediaWiki\\Extension\\SpineViewer\\SpineHandler",
+		"application/json": "MediaWiki\\Extension\\SpineViewer\\SpineHandler"
+	},
+	"TrackingCategories": [
+		"spineviewer-broken-category"
+	],
+	"AvailableRights": [
+		"spine-upload"
+	],
+	"GroupPermissions": {
+		"dataminer": {
+			"spine-upload": true
+		}
+	},
+	"AddGroups": {
+		"bureaucrat": [
+			"dataminer"
+		]
+	},
+	"RemoveGroups": {
+		"bureaucrat": [
+			"dataminer"
+		]
+	},
+	"SpecialPages": {
+		"UploadSpine": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Special\\SpecialUploadSpine",
+			"services": [
+				"SpineViewer.PrefixMap"
+			]
+		}
+	},
+	"APIModules": {
+		"spineupload": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\Api\\ApiSpineUpload",
+			"services": [
+				"SpineViewer.Uploader"
+			]
+		}
+	},
+	"ResourceFileModulePaths": {
+		"localBasePath": "resources",
+		"remoteExtPath": "SpineViewer/resources"
+	},
+	"ResourceModules": {
+		"ext.spineViewer.registry": {
+			"packageFiles": [
+				"ext.spineViewer.registry.js"
+			]
+		},
+		"ext.spineViewer.runtime.38": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\RuntimeModule",
+			"scripts": [
+				"MediaWiki:Spine-runtime-3.8.js"
+			]
+		},
+		"ext.spineViewer.runtime.41": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\RuntimeModule",
+			"scripts": [
+				"MediaWiki:Spine-runtime-4.1.js"
+			]
+		},
+		"ext.spineViewer.runtime.42": {
+			"class": "MediaWiki\\Extension\\SpineViewer\\RuntimeModule",
+			"scripts": [
+				"MediaWiki:Spine-runtime-4.2.js"
+			]
+		},
+		"ext.spineViewer.player.styles": {
+			"styles": [
+				"ext.spineViewer.player/player.css"
+			]
+		},
+		"ext.spineViewer.player": {
+			"packageFiles": [
+				"ext.spineViewer.player/init.js",
+				"ext.spineViewer.player/helpers.js",
+				"ext.spineViewer.player/player.js",
+				{
+					"name": "ext.spineViewer.player/config.json",
+					"config": [
+						"SpineViewerMaxPlaying"
+					]
+				}
+			],
+			"dependencies": [
+				"ext.spineViewer.registry",
+				"mediawiki.util"
+			],
+			"messages": [
+				"spineviewer-play",
+				"spineviewer-pause",
+				"spineviewer-animation",
+				"spineviewer-skin",
+				"spineviewer-speed",
+				"spineviewer-set",
+				"spineviewer-loop",
+				"spineviewer-background",
+				"spineviewer-background-transparent",
+				"spineviewer-background-light",
+				"spineviewer-background-dark",
+				"spineviewer-background-custom",
+				"spineviewer-fullscreen",
+				"spineviewer-save-png",
+				"spineviewer-save-loop",
+				"spineviewer-load",
+				"spineviewer-license-link",
+				"spineviewer-close",
+				"spineviewer-ungrouped",
+				"spineviewer-error-load",
+				"spineviewer-error-noruntime-client",
+				"spineviewer-error-unknownclip",
+				"spineviewer-label"
+			]
+		},
+		"ext.spineViewer.upload": {
+			"packageFiles": [
+				"ext.spineViewer.upload/upload.js",
+				"ext.spineViewer.upload/names.js"
+			],
+			"styles": [
+				"ext.spineViewer.upload/upload.css"
+			],
+			"dependencies": [
+				"mediawiki.api",
+				"mediawiki.util",
+				"ext.spineViewer.player",
+				"ext.spineViewer.player.styles"
+			],
+			"messages": [
+				"spineviewer-upload-files",
+				"spineviewer-upload-check",
+				"spineviewer-upload-save",
+				"spineviewer-upload-checking",
+				"spineviewer-upload-saving",
+				"spineviewer-upload-refused",
+				"spineviewer-upload-planned",
+				"spineviewer-upload-action-new",
+				"spineviewer-upload-action-same",
+				"spineviewer-upload-action-overwrite",
+				"spineviewer-upload-result-saved",
+				"spineviewer-upload-result-skipped",
+				"spineviewer-upload-result-failed",
+				"spineviewer-upload-done"
+			]
+		},
+		"ext.spineViewer.export": {
+			"packageFiles": [
+				"ext.spineViewer.export/export.js",
+				"ext.spineViewer.export/apng.js",
+				"ext.spineViewer.export/webp.js",
+				"ext.spineViewer.export/density.js"
+			],
+			"messages": [
+				"spineviewer-export-title",
+				"spineviewer-export-format",
+				"spineviewer-export-size",
+				"spineviewer-export-size-native",
+				"spineviewer-export-fps",
+				"spineviewer-export-background",
+				"spineviewer-export-start",
+				"spineviewer-export-cancel",
+				"spineviewer-export-progress",
+				"spineviewer-export-unsupported",
+				"spineviewer-export-too-long",
+				"spineviewer-export-too-large",
+				"spineviewer-export-failed",
+				"spineviewer-export-hidden-tab"
+			]
+		}
+	},
+	"QUnitTestModule": {
+		"localBasePath": "",
+		"remoteExtPath": "SpineViewer",
+		"packageFiles": [
+			"tests/qunit/index.js",
+			"tests/qunit/ext.spineViewer.player/helpers.test.js",
+			"tests/qunit/ext.spineViewer.upload.test.js",
+			"tests/qunit/ext.spineViewer.export.test.js",
+			"resources/ext.spineViewer.player/helpers.js",
+			"resources/ext.spineViewer.upload/names.js",
+			"resources/ext.spineViewer.export/apng.js",
+			"resources/ext.spineViewer.export/webp.js",
+			"resources/ext.spineViewer.export/density.js",
+			"resources/ext.spineViewer.export/timing.js"
+		]
+	},
+	"manifest_version": 2
+}
