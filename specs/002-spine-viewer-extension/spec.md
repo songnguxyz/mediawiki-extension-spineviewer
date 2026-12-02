@@ -25,6 +25,11 @@
 - Q: Does the player have a full-screen button? → A: Yes, on the control bar; Esc leaves full screen.
 - Q: May readers change the background on the player itself, not only when exporting? → A: Yes: a background picker on the control bar (transparent, light, dark, custom colour); the choice is not kept after a reload. Placed on the bar, since there is no overflow menu.
 
+- Q: Who may upload `.skel`, `.atlas` and Spine `.json` through the ordinary upload page? → A: Nobody: Spine files go up only through `Special:UploadSpine` (and the bot account through the API, which holds `spine-upload`); `Special:Upload` refuses them for everyone.
+- Q: How many character sets may one `.zip` in `Special:UploadSpine` hold? → A: One. Large files and zips go up in chunks to the upload stash (MediaWiki 1.46/1.47), bounded by the wiki's maximum upload size.
+- Q: How do uploaded Spine files state their copyright/licence? → A: With the wiki's existing licence template for game assets, added by `Special:UploadSpine` and the bot next to `{{Spine file}}`; the template's name is supplied at plan time.
+- Q: Which image formats may textures use? → A: PNG only; an atlas naming any other format makes the set refused with a message.
+
 ## Context
 
 Spine data plays only in a runtime of the same branch: 3.8, 4.0, 4.1 and 4.2 cannot read each other's files. Cookie Run Wiki covers several games that export with different branches, all in one file repository, told apart only by the file-name prefix.
@@ -62,14 +67,15 @@ A dataminer uploads a skeleton, atlas and textures. The wiki accepts them only i
 
 **Why this priority**: Opening new file types without checks lets anyone store arbitrary content under them; the stored version also drives runtime choice (US3).
 
-**Independent Test**: Upload a real `.skel`, `.json` and `.atlas`, then a renamed PNG and a text file as `.skel` and `.atlas`; the real ones are accepted and the fakes are refused. The `.skel` file page shows its version and a player.
+**Independent Test**: Through `Special:UploadSpine` (or the bot), upload a real `.skel`, `.json` and `.atlas`, then a renamed PNG and a text file as `.skel` and `.atlas`; the real ones are accepted and the fakes are refused. The `.skel` file page shows its version and a player.
 
 **Acceptance Scenarios**:
 
-1. **Given** a valid Spine skeleton (`.skel` or `.json`), **When** it is uploaded, **Then** it is accepted and its Spine version (e.g. `3.8.99`) is stored with the file revision and shown on the file page.
-2. **Given** a file named `.skel` or `.json` with no readable Spine version, or an `.atlas` that does not parse, **When** it is uploaded, **Then** the upload is refused with a message saying why.
-3. **Given** a skeleton file page whose atlas exists under the same base name, **When** anyone views it, **Then** a player for that set appears on the page.
-4. **Given** a new revision of a skeleton with a different version, **When** it is uploaded, **Then** the stored version follows the new revision.
+1. **Given** any user, **When** they try to upload a `.skel`, `.atlas` or Spine `.json` through `Special:Upload`, **Then** it is refused with a message pointing to `Special:UploadSpine`.
+2. **Given** a valid Spine skeleton (`.skel` or `.json`), **When** it is uploaded through `Special:UploadSpine` or the bot, **Then** it is accepted and its Spine version (e.g. `3.8.99`) is stored with the file revision and shown on the file page.
+3. **Given** a file named `.skel` or `.json` with no readable Spine version, or an `.atlas` that does not parse, **When** it is uploaded, **Then** the upload is refused with a message saying why.
+4. **Given** a skeleton file page whose atlas exists under the same base name, **When** anyone views it, **Then** a player for that set appears on the page.
+5. **Given** a new revision of a skeleton with a different version, **When** it is uploaded, **Then** the stored version follows the new revision.
 
 ---
 
@@ -160,7 +166,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - `skeleton=` or `atlas=` points to a file that is not a Spine file (for example a PNG): error box, page tracked.
 - Two players of the same set on one page: textures and data are fetched once.
 - Zip containing folders, non-Spine files or more than one skeleton: only one set per upload; extra files are listed and the set is refused.
-- Zip bomb or very large upload: the size limits of normal uploads apply to the unpacked total.
+- Zip bomb or very large upload: the wiki's maximum upload size applies to each upload and to the unpacked total; large uploads go in chunks to the upload stash.
+- An atlas naming a texture that is not PNG (for example `.webp` or `.jpg`): the set is refused with a message naming the texture.
 - The file page of an atlas or texture: no player (only the skeleton's page has one).
 - A reader exports a very long loop: a progress indicator is shown and the export can be cancelled.
 - The player cap is reached and the reader presses play on a waiting player: it starts, and the least recently started one pauses.
@@ -182,6 +189,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 #### Uploads and file pages (Milestone 2)
 
+- **FR-005a**: `.skel`, `.atlas` and Spine `.json` files MUST be uploadable only through `Special:UploadSpine` and, for accounts holding `spine-upload` (the bot), through the API; `Special:Upload` MUST refuse them for everyone with a message pointing to `Special:UploadSpine`. Textures MUST be PNG.
 - **FR-006**: The wiki MUST accept `.skel`, `.atlas` and `.json` uploads only when the content is Spine data: a skeleton (`.skel`, or `.json` with a `skeleton.spine` field) must contain a readable Spine version string, and an atlas must parse. Anything else under those extensions MUST be refused with a message saying why. A `.json` upload without a `skeleton` object is treated as non-Spine JSON and is accepted or refused by the wiki's normal rules.
 - **FR-007**: The detected Spine version MUST be stored with each skeleton file revision and shown on its file page.
 - **FR-008**: A skeleton's file page MUST show a player for the set, using the atlas with the same base name.
@@ -208,9 +216,9 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 #### Special:UploadSpine (Milestone 5)
 
 - **FR-022**: `Special:UploadSpine` MUST require a new `spine-upload` right, granted by default to a new `dataminer` group that bureaucrats manage.
-- **FR-023**: It MUST accept several files or one `.zip` holding one set; a zip MUST be unpacked on the server and never stored as a zip, and the unpacked total MUST respect the wiki's upload size limit.
+- **FR-023**: It MUST accept several files or one `.zip` holding exactly one set; a zip MUST be unpacked on the server and never stored as a zip. Files and zips MUST go up in chunks to the upload stash, each bounded by the wiki's maximum upload size, which also bounds the unpacked total.
 - **FR-024**: Before saving, it MUST check that the skeleton and atlas parse, that the skeleton's version matches the prefix map for its prefix (when the map gives one), and that every texture named in the atlas is in the set or already on the wiki, and MUST show a playing preview.
-- **FR-025**: It MUST save each file separately, named by the wiki's file naming convention (see Open Questions) and described with `{{Spine file|game=|character=|source=datamine}}` exactly as the bot does, skipping files whose content matches the current revision. Overwriting an existing file (a new revision under the same name) MUST be allowed only when the user also holds the `reupload` right, and the preview MUST list which files would be overwritten; without that right such a set is refused with a message naming the existing files. It MUST report which files saved if any fail.
+- **FR-025**: It MUST save each file separately, named by the wiki's file naming convention (see Open Questions) and described with `{{Spine file|game=|character=|source=datamine}}` plus the wiki's existing licence template for game assets, exactly as the bot does, skipping files whose content matches the current revision. Overwriting an existing file (a new revision under the same name) MUST be allowed only when the user also holds the `reupload` right, and the preview MUST list which files would be overwritten; without that right such a set is refused with a message naming the existing files. It MUST report which files saved if any fail.
 - **FR-026**: The form MUST ask for the character name (for `character=`) and the game (from the prefix map); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).
 
 #### Export and GIF phase-out (Milestone 6)
@@ -259,7 +267,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not supported.
 - The extension goes onto Cookie Run Wiki once, when Milestones 1–4 pass on the private wiki; the 001 gadget keeps running until that switch. Milestones 5 and 6 ship later as extension updates.
 - Anyone may change the wrapper code (tag, template, adapters, special page) without a Spine licence; runtime pages need a Spine licence and stay with the licence holder.
-- The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives; generalising it to other prefixes is a small follow-up, not part of this spec.
+- The name of the wiki's licence template for game assets is supplied by Pisces at plan time; the bot adds it too.
+- The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives, uploading through the API with an account that holds `spine-upload`; generalising it to other prefixes is a small follow-up, not part of this spec.
 - APNG export needs an encoder bundled with the extension; WebM and animated WebP use what the browser offers.
 - If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
 - The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
