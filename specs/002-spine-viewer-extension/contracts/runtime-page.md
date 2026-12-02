@@ -6,9 +6,9 @@ Only the licence holder creates or edits these pages (constitution I). Runtime s
 
 | Branch | Runtime page | Module | Pin | Notice page |
 | --- | --- | --- | --- | --- |
-| 3.8 | `MediaWiki:Spine-runtime-3.8.js` | `ext.spine.runtime.38` | git `3.8` @ `8b4844b` | `MediaWiki:Spine-runtimes-license-3.8-8b4844b` |
-| 4.1 | `MediaWiki:Spine-runtime-4.1.js` | `ext.spine.runtime.41` | npm `4.1.55` | `MediaWiki:Spine-runtimes-license-4.1.55` |
-| 4.2 | `MediaWiki:Spine-runtime-4.2.js` | `ext.spine.runtime.42` | npm `4.2.120` | `MediaWiki:Spine-runtimes-license-4.2.120` |
+| 3.8 | `MediaWiki:Spine-runtime-3.8.js` | `ext.spineViewer.runtime.38` | git `3.8` @ `8b4844b` | `MediaWiki:Spine-runtimes-license-3.8-8b4844b` |
+| 4.1 | `MediaWiki:Spine-runtime-4.1.js` | `ext.spineViewer.runtime.41` | npm `4.1.55` | `MediaWiki:Spine-runtimes-license-4.1.55` |
+| 4.2 | `MediaWiki:Spine-runtime-4.2.js` | `ext.spineViewer.runtime.42` | npm `4.2.120` | `MediaWiki:Spine-runtimes-license-4.2.120` |
 
 ## Page layout (in order)
 
@@ -22,7 +22,9 @@ Only the licence holder creates or edits these pages (constitution I). Runtime s
 mw.spine.runtimes[ '4.2' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '4.2.120' };
 ```
 
-Nothing is put on `window`. The module depends on `ext.spine.registry` (which defines `mw.spine.runtimes = {}`), so the line always has its object.
+No CSS page: the wrapper ships the few container rules it needs and never loads `spine-player.css` (research E2), so different branches' CSS never meet on one page.
+
+Nothing is put on `window`. The module depends on `ext.spineViewer.registry` (which defines `mw.spine.runtimes = {}`), so the line always has its object.
 
 ## What the wrapper uses (verified against the pins, research E4)
 

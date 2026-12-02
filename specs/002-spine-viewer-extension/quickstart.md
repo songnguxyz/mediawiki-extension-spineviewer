@@ -4,20 +4,29 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
 
 ## 0. Setup
 
-1. Offline checks: each prints `ok`.
+1. Checks (CI runs the same on every pull request, research E16):
    ```bash
-   node tests/spine.check.js
+   composer install && composer test
    ```
    ```bash
-   php tests/spine.check.php
+   npm ci && npm test
    ```
    ```bash
    python3 bot/upload_spine.py --self-check
    ```
+   In a MediaWiki 1.45 checkout with the extension loaded:
+   ```bash
+   composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit
+   ```
+   ```bash
+   php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt
+   ```
+   QUnit: open `Special:JavaScriptTest?filter=SpineViewer` (or CI's `npm run qunit`).
 2. Clone the repo into `extensions/SpineViewer` and add `contracts/config.md` to `LocalSettings.php`. Remove the 001 gadget lines from `MediaWiki:Gadgets-definition`.
 3. Licence holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
 4. Interface admin: create `MediaWiki:Spine-libraries.json` from `contracts/prefix-map.md`; copy `wiki/Template/*` to the template pages.
-5. Bureaucrat: add a test user to `dataminer`.
+5. Bureaucrat: add a test user to `dataminer`. (On Cookie Run Wiki: only after the community discussion of the new right and group.)
+6. Licence holder (Echo): if saving a 4.x runtime page is refused for its ES2020 syntax, record the message (research E2).
 
 ## 1. Uploads (US2, US5)
 
@@ -48,9 +57,10 @@ Expected:
 - Background picker changes the backdrop; full-screen button works (hidden on iPhone).
 - `controls="no"` shows no bar; `{{Spine}}` alone shows "no Spine file given".
 - Licence link opens the 3.8 notice text; console shows it once.
-- Network: no `api.php` request from the player; only `ext.spine.runtime.38` loaded.
+- Network: no `api.php` request from the player; only `ext.spineViewer.runtime.38` loaded.
 - Mobile view (`?useformat=mobile`): nothing downloads until "Load animation".
 - JS off: fallback image or notice.
+- Right-to-left: `?uselang=he` — control bar mirrors, nothing overlaps, messages show (qqq-documented keys, no raw `⧼…⧽`).
 
 ## 3. Multi-runtime (US3)
 
@@ -68,7 +78,7 @@ Expected in Chrome, Firefox, Safari: all three play at once, no console errors (
 - `version="4.0"` → error naming 4.0, no fallback.
 - Add `"hide": ["^idle"]` to `Crk_` and purge: `idle` gone from the picker.
 - Save the map with a bad branch → refused.
-- Page with only `Crk_` players → only `ext.spine.runtime.38` loaded (SC-003).
+- Page with only `Crk_` players → only `ext.spineViewer.runtime.38` loaded (SC-003).
 
 ## 4. Rollout behaviour (US4)
 

@@ -10,7 +10,7 @@
 
 Every accepted skeleton/atlas passes the content check (FR-006); every texture must be PNG.
 
-## Rights and groups (extension.json defaults)
+## Rights and groups (extension.json defaults; host may override; discussed with the community before rollout)
 
 ```php
 $wgGroupPermissions['dataminer']['spine-upload'] = true;
@@ -25,7 +25,7 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 | `step` | `check` or `save` |
 | `filekeys` | stash keys of the picked files, or one zip |
 | `game`, `character`, `set` | form fields |
-| `name` | file-name part; optional, default `character` with a trailing ` Cookie` dropped |
+| `name` | file-name part; optional, default `character` minus the game's `dropSuffix` (prefix map) |
 | `licence` | licence template name from the dropdown, or empty |
 
 `step=check` returns:
@@ -43,17 +43,21 @@ Refusal reasons: not exactly one skeleton/atlas; skeleton/atlas does not parse; 
 
 `step=save` re-runs the check, then publishes each `new`/`overwrite` file and returns `[ { "name", "result": "saved|skipped|failed", "error"? } ]`.
 
-## Saved file page text
+## Saved file names and page text (wiki-configurable messages)
+
+- Base name: message `spineviewer-upload-basename`, default `$1 $2 $3 spine` ($1 game prefix without `_`, $2 name, $3 set). Skeleton `<base>.skel|.json`, atlas `<base>.atlas`, textures by atlas page order `<base>.png`, `<base> <k>.png`.
+- Page text: message `spineviewer-upload-pagetext`, default:
 
 ```wikitext
-{{Spine file|game=<map game>|character=<character>|source=datamine}}
-{{<licence>}}
+{{Spine file|game=$1|character=$2|source=datamine}}
+$3
 ```
 
-Edit summary: `Upload from datamine` (new) or `Update from datamine` (overwrite). The bot uses the same text and summaries.
+  ($1 map `game`, $2 character, $3 the licence template call from the dropdown, or empty).
+- Edit summaries: messages `spineviewer-upload-summary-new` (`Upload from datamine`) and `spineviewer-upload-summary-update` (`Update from datamine`). The bot uses the same texts (read with `action=query&meta=allmessages`).
 
 ## Bot (`bot/upload_spine.py`, replaces `upload_crk.py`)
 
 `upload_spine.py <folder> --game Crk --set default --character "Pure Vanilla Cookie" --licence "<template>" [--apply]`
 
-`--name` overrides the derived name. Dry run by default; skips equal SHA-1s; one set per run; same names and page text as above.
+The bot reads `dropSuffix` from the map page through the API; `--name` overrides the derived name. Dry run by default; skips equal SHA-1s; one set per run; same names and page text as above.

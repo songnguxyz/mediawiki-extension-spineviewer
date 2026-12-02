@@ -7,7 +7,7 @@ No new database tables. Data lives in wiki files, file metadata, one JSON page a
 | Field | Source | Rule |
 | --- | --- | --- |
 | game | `{{Spine|…|game=}}`, default `Crk` | Short prefix; one of the map's prefixes without `_` |
-| name | `{{Spine|<name>}}` | Character name without a trailing ` Cookie`, e.g. `Pure Vanilla`, `GingerBrave` |
+| name | `{{Spine|<name>}}` | Character name minus the game's `dropSuffix` (` Cookie` for Cookie Run games), e.g. `Pure Vanilla`, `GingerBrave` |
 | set | `{{Spine|<name>|<set>}}`, default `default` | `default`, `portrait`, `acquire 05`, … |
 | skeleton | `<game> <name> <set> spine.skel` (or `skeleton=`, e.g. `.json`) | Must exist; must have a stored or readable Spine version |
 | atlas | `<game> <name> <set> spine.atlas` (or `atlas=`) | Must exist and parse; stored unchanged |
@@ -35,6 +35,7 @@ Stored per file revision by the media handler; shown on the file page as "Spine 
 | `spine` | `"3.8"` \| `"4.1"` \| `"4.2"` \| `null` | Must be a configured branch; `null` = header decides |
 | `hide` | string[] (optional) | Regexes on clip names; hidden in pickers and exports |
 | `premultipliedAlpha` | bool (optional, default `false`) | Texture alpha mode for that game |
+| `dropSuffix` | string (optional) | Removed from the end of the character name for file names |
 
 Full contract: `contracts/prefix-map.md`.
 
@@ -42,9 +43,9 @@ Full contract: `contracts/prefix-map.md`.
 
 | Field | Rule |
 | --- | --- |
-| branch | `3.8`, `4.1`, `4.2` (`$wgSpineRuntimeBranches`) |
+| branch | `3.8`, `4.1`, `4.2` (`$wgSpineViewerRuntimeBranches`) |
 | runtime page | `MediaWiki:Spine-runtime-<branch>.js`, created only by the licence holder |
-| module | `ext.spine.runtime.<38|41|42>` |
+| module | `ext.spineViewer.runtime.<38|41|42>` |
 | pin | `3.8-8b4844b`, `4.1.55`, `4.2.120` (research E3), written in the page's registry entry |
 | notice page | `MediaWiki:Spine-runtimes-license-<pin>` |
 
@@ -93,11 +94,11 @@ A user pause is never undone by coming back into view (as in 001).
 | --- | --- |
 | files | stashed files, or one stashed zip unpacked to stash entries; exactly one skeleton and one atlas |
 | game | from the map (form select) |
-| name | derived from character (trailing ` Cookie` dropped), editable |
+| name | derived from character minus the map's `dropSuffix`, editable |
 | set | default `default` |
 | character | free text, required; listed before name |
 | licence | `MediaWiki:Licenses` dropdown |
-| planned names | `<game> <name> <set> spine.skel|.json|.atlas`; textures `… spine.png`, `… spine <k>.png` by atlas page order |
+| planned names | base from message `spineviewer-upload-basename` (`<game> <name> <set> spine`): `<base>.skel|.json|.atlas`; textures `<base>.png`, `<base> <k>.png` by atlas page order |
 | per file | `new` / `same` (skipped) / `overwrite` (needs `reupload`) |
 
 ### States

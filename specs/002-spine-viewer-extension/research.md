@@ -7,17 +7,19 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
 - **Decision**: Target MediaWiki 1.45 (live wiki today), with `requires: >= 1.45` in `extension.json`; re-run the quickstart on 1.47 LTS after the upgrade (001 R1).
 - **Rationale**: Every API used below (tag hook, `UploadVerifyUpload`, `MimeMagicInit`, media handlers, upload stash and chunked API upload, `EditFilterMergedContent`, tracking categories, `RL\WikiModule`) exists in 1.45 and is stable in 1.47.
 - **Language**: PHP 8.1+ (1.45 minimum); JavaScript ES2017 in modules, no build step.
+- **Conventions** (constitution VI): PSR-4 classes in `src/` under `MediaWiki\Extension\SpineViewer`, services wired in `src/ServiceWiring.php`, hook handlers as `HookHandlers` with injected services, a `SpineViewer` log channel, messages prefixed `spineviewer-`, config keys prefixed `SpineViewer`, module names `ext.spineViewer.*` (E15).
 
 ## E2. Runtime pages as ResourceLoader modules — Resolved
 
 - **Decision**: One `RL\WikiModule` per branch, declared in `extension.json`:
-  `ext.spine.runtime.38` → `MediaWiki:Spine-runtime-3.8.js`, `ext.spine.runtime.41` → `MediaWiki:Spine-runtime-4.1.js`, `ext.spine.runtime.42` → `MediaWiki:Spine-runtime-4.2.js`. The licence holder creates those pages (clarification Q1, FR-009, FR-033).
+  `ext.spineViewer.runtime.38` → `MediaWiki:Spine-runtime-3.8.js`, `ext.spineViewer.runtime.41` → `MediaWiki:Spine-runtime-4.1.js`, `ext.spineViewer.runtime.42` → `MediaWiki:Spine-runtime-4.2.js`. The licence holder creates those pages (clarification Q1, FR-009, FR-033).
 - **Rationale**: Same model as the 001 runtime gadget, which already proved on 1.45 that ResourceLoader wraps a wiki script page in a function, so the build's top-level `var spine` stays local to the module (001 `runtime/README.md`). Upgrading a branch is a page edit; no extension release and no host ticket.
 - **Isolation**: All three builds start with `var spine = …` (3.8: namespace IIFE; 4.1.55 and 4.2.120: `var spine = (() => {…})()`, checked in the npm `dist/iife/spine-player.js`). Inside the module wrapper each `spine` is a separate local, so three branches never overwrite one another. The source spec's build-time wrapping is therefore not needed. The iframe fallback stays documented but unbuilt.
 - **Registry**: Each runtime page ends with
   `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<pin>' };`
   (contract: `contracts/runtime-page.md`). The wrapper reaches runtimes only through this registry (constitution I).
 - **Who may save**: `.js` pages in the MediaWiki namespace need `editsitejs` (interface-admin), and constitution I lets only the licence holder save runtime pages. → The licence holder needs interface-admin on the dev and the live wiki; nobody pastes on their behalf.
+- **Syntax** (**Verify**): the 4.x builds use ES2020 (`?.`, `??`). Saving them as site JS and serving them through ResourceLoader on 1.45 must be checked on the dev wiki (JS validation and minifier). If refused, record the message; any change to the build is the licence holder's (constitution I).
 - **CSS**: No runtime CSS is loaded. The wrapper draws its own controls (`showControls: false`, 001 R8), so `spine-player.css` of each branch (same class names, different rules) is never mixed on one page.
 
 ## E3. Pinned releases for 4.1 and 4.2 — Proposed, Verify
@@ -54,7 +56,7 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
   - 3.8: `string hash`, then `string version`.
   - 4.x: `int32 lowHash`, `int32 highHash` (8 bytes), then `string version` (checked in 4.1.55 and 4.2.120 `SkeletonBinary`).
   - `string` = varint byte count (0 → null, 1 → empty, else n−1 UTF-8 bytes), the same in every branch.
-- **Decision**: `SpineFile::version( $bytes )` tries the 4.x layout first, then 3.8, and accepts only a result matching `/^\d+\.\d+\.\d+$/`. This uses only the first ~64 bytes. One pure PHP function, covered by `php tests/spine.check.php`.
+- **Decision**: `SpineFile::version( $bytes )` tries the 4.x layout first, then 3.8, and accepts only a result matching `/^\d+\.\d+\.\d+$/`. This uses only the first ~64 bytes. One pure PHP function, covered by PHPUnit unit tests (E14).
 - **Atlas parse** (FR-006): page names are the first non-blank line and each non-blank line after a blank line (001 `atlasPages`); valid when at least one page exists and every page has a `size:` line. 4.x atlases use the same page/region layout (`pma:` and `scale:` keys are added; ignored).
 
 ## E6. Upload checks and version metadata — Resolved
@@ -71,13 +73,13 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 - **Rationale**: The server already needs the atlas pages, the stored version and the map to set the tracking category (FR-020) and the preview warning (FR-012). Sending the result saves the client one or two round trips per player (SC-009) and keeps the map out of the client.
 - **Freshness**: The tag registers every skeleton, atlas and texture with `ParserOutput::addImage()`, so uploads and deletions re-render the page through normal links updates. Map edits do not; they apply as pages re-render (parser cache expiry or purge). Accepted: the map changes rarely; a note on the map page tells admins to purge pages they care about.
 - **Preview-only warning**: `ParserOptions::getIsPreview()` gates the map/header mismatch warning (FR-012).
-- **Tracking**: `ParserOutput::addTrackingCategory( 'spine-broken-category' )` with the message holding `Pages with broken Spine players`, the name 001's template already uses.
+- **Tracking**: `ParserOutput::addTrackingCategory( 'spineviewer-broken-category' )` with the message holding `Pages with broken Spine players`, the name 001's template already uses.
 - **Cost**: One atlas read (≤ a few KB) and one description-page read per set; both from local file storage and the revision store, cached by the parser cache.
 
 ## E8. Choosing the branch — Resolved
 
 - Order (FR-011): `version=` → header version when the map entry is `null`, no prefix matches, or the header disagrees → map. Prefix match on the DB key (`Crk_Pure_Vanilla_default_spine.skel` matches `Crk_`), longest wins.
-- Branch from version: `major.minor` (`3.8.99` → `3.8`). Supported branches are those listed in `$wgSpineRuntimeBranches` (default `[ '3.8', '4.1', '4.2' ]`) whose runtime page exists. Anything else is the "no runtime" error (FR-013, FR-033).
+- Branch from version: `major.minor` (`3.8.99` → `3.8`). Supported branches are those listed in `$wgSpineViewerRuntimeBranches` (default `[ '3.8', '4.1', '4.2' ]`) whose runtime page exists. Anything else is the "no runtime" error (FR-013, FR-033).
 
 ## E9. Prefix map page — Resolved
 
@@ -90,16 +92,17 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
   1. Files (or one zip) go to the upload stash with `mw.Api().chunkedUploadToStash()` (core, chunked, bounded by `$wgMaxUploadSize`; clarification on stash).
   2. `action=spineupload&step=check` (extension API module) reads the stashed files, unpacks a zip server-side with PHP `ZipArchive` into new stash entries (the zip itself is discarded), checks the set (FR-024), and returns the planned names, overwrite list and preview URLs.
   3. The page plays the preview from the stash URLs with the normal player.
-  4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text `{{Spine file|…}}` + the licence tag, and reports per-file results (FR-025).
+  4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text from the message `spineviewer-upload-pagetext` (default `{{Spine file|game=$1|character=$2|source=datamine}}` then the licence tag; E15), and reports per-file results (FR-025).
 - **Licence dropdown**: Core `Licenses` form field (the one `Special:Upload` uses, built from `MediaWiki:Licenses`), rendered by the special page's `HTMLForm`.
-- **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`). Overwrites also need core `reupload` (FR-025).
+- **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`), all in `extension.json` so a host can override them. Overwrites also need core `reupload` (FR-025). The new right and group are put to Cookie Run Wiki's community before rollout (constitution VI).
+- **Shared backend**: the special page and the API module both call one `SpineUploader` service (check, save); neither duplicates logic (best practice: same functionality in API and UI).
 - **Zip limits**: entries ≤ 50, no folders deeper than one level, total unpacked ≤ `$wgMaxUploadSize`; reject anything else (edge case: zip bomb).
 - **Host dependency**: PHP `zip` extension. **Verify** on the host; if missing, the form accepts loose files only and says so.
 - **Bot**: unchanged path (API `action=upload`), allowed by `spine-upload` on the bot account; `bot/upload_crk.py` is renamed and updated to the new names and `--licence` (contract `upload.md`).
 
 ## E11. Player cap, loop, picker, sets, full screen, background — Resolved
 
-- **Cap** (FR-018): A page-level list of running players; starting one beyond `$wgSpineMaxPlaying` (default 4, exported through `mw.config`) pauses the least recently started one. Waiting players show their first frame (reduced motion path of 001).
+- **Cap** (FR-018): A page-level list of running players; starting one beyond `$wgSpineViewerMaxPlaying` (default 4, exported through `mw.config`) pauses the least recently started one. Waiting players show their first frame (reduced motion path of 001).
 - **Loop toggle**: `setAnimation( name, loop )`; with loop off, pause on the track's `complete` listener and keep the last frame.
 - **Grouped picker** (FR-004b): native `<select>` with `<optgroup>` per prefix before the first `/`; keyboard support is native.
 - **Sets** (FR-001a): the set picker swaps the stage: dispose the current player (E4), build a new one from that set's resolved data, loading its runtime branch on demand.
@@ -118,7 +121,7 @@ Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/
 - **Animated WebP**: `toBlob('image/webp')` per frame where supported (checked once with a 1×1 canvas); `VP8X` with the animation flag and alpha flag set when any frame has `ALPH` or alpha `VP8L`; one `ANMF` per frame with "no blend".
 - **WebM**: `MediaRecorder` on `canvas.captureStream(fps)`, first supported of `video/webm;codecs=vp8`, `vp9`, `video/webm`; 5 Mbps; real-time playback with frames sampled at `fps`; start timeout 8 s; if the recorder starts only after a short clip ended, record again with the warm encoder; stop and cancel when the tab is hidden. **Verify** whether transparent WebM keeps alpha in each browser; if not, WebM uses the picked background (transparent → shown as unsupported for WebM).
 - **Limits**: clip ≤ 30 s; total encoded bytes ≤ 96 MB, checked while capturing; two `toBlob` calls in flight when two frames fit in 16 MB of pixels, else one.
-- **Code**: the muxers (≈220 lines TS) are ported to ES2017 in `resources/ext.spine.export/` keeping SKeyDB's MIT notice in the file header and in README; logic is pure and covered by QUnit tests (byte layout of a two-frame APNG/WebP).
+- **Code**: the muxers (≈220 lines TS) are ported to ES2017 in `resources/ext.spineViewer.export/` keeping SKeyDB's MIT notice in the file header and in README; logic is pure and covered by QUnit tests (byte layout of a two-frame APNG/WebP).
 - **Unsupported formats** show a short reason (FR-028); progress via `<progress>` and an `AbortController` (FR-029).
 - **Licence (b)**: export writes images/video only, never skeleton or atlas data.
 
@@ -127,9 +130,43 @@ Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/
 - A Litmus job replaces `[[File:<gif>]]` uses with `{{Spine|…}}` from a reviewed mapping table (GIF name → name, set, clip), dry run first, then human approval (FR-030, constitution). **Verify** with `litmus_commands` that a "replace text from a list" job exists; otherwise a pywikibot `replace.py` run with the same table.
 - Replaced GIFs are listed on `Project:Spine/GIFs to delete` (generated from the same table).
 
-## E14. Checks — Resolved
+## E14. Tests — Resolved (replaces the plain check scripts)
 
-- `node tests/spine.check.js`: helpers in `resources/ext.spine/helpers.js` (clip grouping, set picker data, cap queue, APNG/WebP muxing of tiny fixtures).
-- `php tests/spine.check.php`: `SpineFile` version and atlas parsing on byte fixtures built inside the test (no game assets in the repo), prefix matching and branch choice, file-name building.
-- `python3 bot/upload_spine.py --self-check`.
-- No PHPUnit or browser test framework (constitution V); end-to-end checks are the quickstart on the dev wiki.
+- **Decision**: MediaWiki's standard test layout (constitution V, VI):
+  - `tests/phpunit/unit/` (`MediaWikiUnitTestCase`): `SpineFile` version reading and atlas parsing on byte fixtures built in the test (no game assets in the repo), `PrefixMap` validation, longest match and branch choice, name building and suffix dropping, zip limits.
+  - `tests/phpunit/integration/` (`MediaWikiIntegrationTestCase`): upload verification hooks (fake `.skel`, wrong path refused), media handler metadata, `<spine>` resolution with uploaded test files, `action=spineupload` check/save from stash, prefix-map edit filter.
+  - `tests/parser/spineViewer.txt`: `<spine>` and attribute handling, error boxes, tracking category (missing files, unknown branch).
+  - `tests/qunit/`: player helpers (clip grouping, set picker data, cap queue), APNG/WebP muxers on two tiny frames, registered with `QUnitTestModule` in `extension.json`.
+- **Bot**: `python3 bot/upload_spine.py --self-check` stays (outside the extension).
+- **Browser tests**: not added (OPTIONAL in the best practices); the quickstart on the dev wiki covers end-to-end, including one right-to-left check (`?uselang=he`).
+- **Alternatives**: the plain `node`/`php` scripts of the first plan; replaced because PHPUnit, QUnit and parser tests are SHOULD items (mandatory under VI).
+
+## E15. Best practices for extensions — conformance (constitution VI) — Resolved
+
+Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/Best_practices_for_extensions) oldid=8551441. Exceptions: GitHub hosting, issues and pull-request review; no translatewiki.net. WMF-only items do not apply.
+
+| Area | Decision |
+| --- | --- |
+| Suitable for any wiki | No Cookie Run value in code. File-name base from message `spineviewer-upload-basename` (default `$1 $2 $3 spine`: game, name, set); textures follow the atlas base name (`<base>.png`, `<base> <k>.png`), so the tag needs no pattern. The suffix dropped from character names is the prefix-map field `dropSuffix` (`" Cookie"` for `Crk_`/`Crob_`/`Crwc_`). File page text from message `spineviewer-upload-pagetext`. Tracking category from message. |
+| API and UI | Upload: special page and `action=spineupload` share `SpineUploader`. Player data: the tag; also reachable through `action=parse`. |
+| Services, DI, no global state | `ServiceWiring.php`: `SpineViewer.PrefixMap`, `SpineViewer.SetResolver`, `SpineViewer.Uploader`; hooks as `HookHandlers` with services; pure helpers stateless. |
+| Logging (MUST) | `LoggerFactory::getInstance( 'SpineViewer' )`: refused uploads (info), broken map (warning), zip errors (warning). |
+| New wikitext syntax | `<spine>` is new public syntax; needed by the spec (FR-001), frozen by constitution II. |
+| Layout (MUST) | `src/`, `resources/`, `i18n/` (+ `SpineViewer.alias.php` at the root), `tests/{phpunit,parser,qunit}`, `COPYING`, `README.md`. No `sql/`, no `maintenance/` (metadata refresh uses core `refreshImageMetadata.php`). |
+| Foreign resources | None shipped. Spine runtimes live on wiki pages (constitution I). The SKeyDB muxers are adapted code (MIT notice kept), not a vendored library. |
+| Database | No tables; metadata through core file metadata. |
+| Conventions | `mediawiki/mediawiki-codesniffer`, `mediawiki/mediawiki-phan-config`, `mediawiki/minus-x` (composer dev); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm dev). Dev-only; nothing ships to readers. |
+| Language (MUST) | All strings in `i18n/en.json` with `qqq.json`; prefix `spineviewer-` (plus core-mandated keys `right-spine-upload`, `action-spine-upload`, `group-dataminer`, `group-dataminer-member`, `grouppage-dataminer`, `spineupload` special page). Parameters escaped at output. No translatewiki (exception). |
+| Security (MUST) | No shelling out (`ZipArchive`). Writes only through API with `csrf` token (`needsToken`) or HTMLForm. `Html`/`Sanitizer` for output, no regex on sanitized HTML. Deleted/suppressed files are never resolved (`RepoGroup::findFile` default). Read-only mode respected (`ApiBase::isWriteMode`, special page check). |
+| Don't reinvent (MUST) | `WebRequest`, hooks, parser cache kept on, no Composer libraries needed. Stable libraries preferred: the muxers are a recorded SHOULD deviation (plan Complexity Tracking). |
+| Paths | Never assume `extensions/`: `extension.json` `localBasePath`/`remoteExtPath` only. |
+| Docs (MUST) | `Extension:SpineViewer` (categories, what it does, no hooks provided, dependencies: none beyond core; all config settings; compatibility policy "master"; licence split and Spine licence needed) and `Help:Extension:SpineViewer` (readers, editors, dataminers) on mediawiki.org. Drafts kept in `docs/mediawiki.org/`. |
+| Workflow | GitHub issues and PRs (exception). Co-maintainers: two minimum (SHOULD) — **open: second maintainer to be named by Pisces**. |
+
+## E16. Continuous integration — Resolved, Verify
+
+- **Decision**: GitHub Actions on pull requests and `main`:
+  1. `composer test` (parallel-lint, minus-x, phpcs) and `npm test` (eslint, stylelint, banana) in the repo alone.
+  2. A job that checks out MediaWiki `REL1_45` core, installs it on SQLite (`maintenance/install.php`), loads the extension, then runs `composer phan`, PHPUnit (`composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit`), parser tests (`php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt`) and QUnit (core `npm run qunit` against the built-in server, filtered to SpineViewer). A second matrix entry runs `REL1_47` once released.
+- **Rationale**: Same tools as Wikimedia CI, which the best practices name; runs where the repo lives.
+- **Verify**: the exact QUnit invocation for an extension on REL1_45 (Karma + headless Chrome); fall back to `Special:JavaScriptTest` in the quickstart if the CI run is unreliable, recorded as a deviation.

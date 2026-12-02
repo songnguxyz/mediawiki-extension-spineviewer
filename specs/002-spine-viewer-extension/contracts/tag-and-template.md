@@ -62,5 +62,5 @@ Examples:
 
 ## Tracking and warnings
 
-- `Category:Pages with broken Spine players` (message `spine-broken-category`): missing skeleton or atlas, missing texture, no supported runtime — for any listed set.
+- `Category:Pages with broken Spine players` (message `spineviewer-broken-category`): missing skeleton or atlas, missing texture, no supported runtime — for any listed set.
 - Preview only: map/header mismatch warning naming both versions; prefix map missing or invalid.
