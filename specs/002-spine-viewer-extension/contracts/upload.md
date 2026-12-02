@@ -26,7 +26,7 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 | `filekeys` | stash keys of the picked files, or one zip |
 | `game`, `character`, `set` | form fields |
 | `name` | file-name part; optional, default `character` minus the game's `dropSuffix` (prefix map) |
-| `licence` | licence template name from the dropdown, or empty |
+| `license` | license template name from the dropdown, or empty |
 
 `step=check` returns:
 
@@ -53,11 +53,11 @@ Refusal reasons: not exactly one skeleton/atlas; skeleton/atlas does not parse; 
 $3
 ```
 
-  ($1 map `game`, $2 character, $3 the licence template call from the dropdown, or empty).
+  ($1 map `game`, $2 character, $3 the license template call from the dropdown, or empty).
 - Edit summaries: messages `spineviewer-upload-summary-new` (`Upload from datamine`) and `spineviewer-upload-summary-update` (`Update from datamine`). The bot uses the same texts (read with `action=query&meta=allmessages`).
 
 ## Bot (`bot/upload_spine.py`, replaces `upload_crk.py`)
 
-`upload_spine.py <folder> --game Crk --set default --character "Pure Vanilla Cookie" --licence "<template>" [--apply]`
+`upload_spine.py <folder> --game Crk --set default --character "Pure Vanilla Cookie" --license "<template>" [--apply]`
 
 The bot reads `dropSuffix` from the map page through the API; `--name` overrides the derived name. Dry run by default; skips equal SHA-1s; one set per run; same names and page text as above.

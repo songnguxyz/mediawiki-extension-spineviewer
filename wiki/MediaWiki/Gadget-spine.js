@@ -1,4 +1,4 @@
-/* Spine gadget wrapper (wiki content licence). Reaches the Spine runtime only through window.spine. */
+/* Spine gadget wrapper (wiki content license). Reaches the Spine runtime only through window.spine. */
 var spineHelpers = {
 	// Names come from the template's data- attributes; both must start with Crk_ (FR-002).
 	filesFor: function ( d ) {
@@ -50,7 +50,7 @@ if ( typeof mw !== 'undefined' ) {
 			blobs = new Map(), // placeholder -> object URLs of its local files
 			runtime, runtimeReady, dialog, observer;
 
-		// FR-023: licence link on every control bar once the runtime is loaded; one shared <dialog>, made on first click.
+		// FR-023: license link on every control bar once the runtime is loaded; one shared <dialog>, made on first click.
 		function licenseLink( bar ) {
 			if ( !runtimeReady || bar.querySelector( '.spine-license-link' ) ) { return; }
 			var a = document.createElement( 'a' ), text = window.spine && window.spine.LICENSE_NOTICE;

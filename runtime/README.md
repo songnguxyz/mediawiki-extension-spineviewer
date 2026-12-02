@@ -1,6 +1,6 @@
-# Spine runtime page (licence holder only)
+# Spine runtime page (license holder only)
 
-The runtime is **never committed to this repository**. Only the Spine licence holder creates or edits
+The runtime is **never committed to this repository**. Only the Spine license holder creates or edits
 `MediaWiki:Gadget-spine-runtime-38.js` and `.css`, on every wiki (constitution Principle I).
 
 Pinned build: `EsotericSoftware/spine-runtimes`, branch `3.8`, commit
@@ -11,13 +11,13 @@ Pinned build: `EsotericSoftware/spine-runtimes`, branch `3.8`, commit
 1. Download `spine-ts/build/spine-player.js` (already built and committed at that commit; no build step)
    and `spine-ts/player/css/spine-player.css` at the commit above.
 2. Create the page with, in this order:
-   1. a comment saying the wiki's content licence does not apply to this page;
+   1. a comment saying the wiki's content license does not apply to this page;
    2. the Spine Runtimes License header (the leading comment block of `spine-ts/player/src/Player.ts`) at that commit;
    3. `var SPINE_LICENSE_NOTICE = "…";` (the same notice as a JS string);
    4. the downloaded `spine-player.js`, unchanged.
 3. Make sure the page ends with `window.spine = spine; spine.LICENSE_NOTICE = SPINE_LICENSE_NOTICE;`
    (ResourceLoader wraps the page in a function, so only what is put on `window` is visible to the gadget;
-   the gadget shows `spine.LICENSE_NOTICE` in the console and the licence dialog, FR-023).
+   the gadget shows `spine.LICENSE_NOTICE` in the console and the license dialog, FR-023).
 4. Create `MediaWiki:Gadget-spine-runtime-38.css` from `spine-player.css`.
 5. Create `MediaWiki:Spine-runtimes-license-3.8-8b4844b` from `wiki/MediaWiki/Spine-runtimes-license-3.8.wikitext`.
 

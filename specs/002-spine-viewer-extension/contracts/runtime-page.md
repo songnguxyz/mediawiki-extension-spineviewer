@@ -1,6 +1,6 @@
 # Contract: runtime pages and the registry
 
-Only the licence holder creates or edits these pages (constitution I). Runtime source is never in this repository.
+Only the license holder creates or edits these pages (constitution I). Runtime source is never in this repository.
 
 ## Pages per branch
 
@@ -12,7 +12,7 @@ Only the licence holder creates or edits these pages (constitution I). Runtime s
 
 ## Page layout (in order)
 
-1. A comment: the wiki's content licence does not apply to this page; integrated under the Spine licence of <licence holder>.
+1. A comment: the wiki's content license does not apply to this page; integrated under the Spine license of <license holder>.
 2. The release's Spine Runtimes License text as a comment header.
 3. `var SPINE_LICENSE_NOTICE = "…";` — the same text as a JS string.
 4. The pinned `spine-player.js` build, unchanged (3.8: `spine-ts/build/spine-player.js`; 4.x: `dist/iife/spine-player.js`).
@@ -31,4 +31,4 @@ Nothing is put on `window`. The module depends on `ext.spineViewer.registry` (wh
 `new spine.SpinePlayer( el, { skelUrl | jsonUrl, atlasUrl, rawDataURIs, showControls: false, alpha: true, backgroundColor: '#00000000', premultipliedAlpha, animation, skin, success, error } )`;
 `player.setAnimation( name, loop )`, `play()`, `pause()`, `speed`, `skeleton`, `animationState`; `dispose()` if present, else `stopRendering()`.
 
-Upgrading a pin: the licence holder edits the page (steps 2–5) and the matching notice page, after the quickstart passes on the dev wiki (constitution III). The pin is recorded in `runtime/README.md` in the same change.
+Upgrading a pin: the license holder edits the page (steps 2–5) and the matching notice page, after the quickstart passes on the dev wiki (constitution III). The pin is recorded in `runtime/README.md` in the same change.

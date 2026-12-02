@@ -1,4 +1,4 @@
-/* Spine gadget wrapper (wiki content licence). */
+/* Spine gadget wrapper (wiki content license). */
 .spine-player-placeholder { position: relative; display: flex; flex-direction: column; }
 .spine-stage { flex: 1; min-height: 0; }
 .spine-player-placeholder.spine-started .spine-notice { display: none; }

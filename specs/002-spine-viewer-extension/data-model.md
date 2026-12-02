@@ -44,7 +44,7 @@ Full contract: `contracts/prefix-map.md`.
 | Field | Rule |
 | --- | --- |
 | branch | `3.8`, `4.1`, `4.2` (`$wgSpineViewerRuntimeBranches`) |
-| runtime page | `MediaWiki:Spine-runtime-<branch>.js`, created only by the licence holder |
+| runtime page | `MediaWiki:Spine-runtime-<branch>.js`, created only by the license holder |
 | module | `ext.spineViewer.runtime.<38|41|42>` |
 | pin | `3.8-8b4844b`, `4.1.55`, `4.2.120` (research E3), written in the page's registry entry |
 | notice page | `MediaWiki:Spine-runtimes-license-<pin>` |
@@ -97,7 +97,7 @@ A user pause is never undone by coming back into view (as in 001).
 | name | derived from character minus the map's `dropSuffix`, editable |
 | set | default `default` |
 | character | free text, required; listed before name |
-| licence | `MediaWiki:Licenses` dropdown |
+| license | `MediaWiki:Licenses` dropdown |
 | planned names | base from message `spineviewer-upload-basename` (`<game> <name> <set> spine`): `<base>.skel|.json|.atlas`; textures `<base>.png`, `<base> <k>.png` by atlas page order |
 | per file | `new` / `same` (skipped) / `overwrite` (needs `reupload`) |
 

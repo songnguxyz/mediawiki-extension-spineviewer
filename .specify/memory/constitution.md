@@ -2,27 +2,27 @@
 
 ## Core Principles
 
-### I. Spine Licence Boundary (NON-NEGOTIABLE)
+### I. Spine License Boundary (NON-NEGOTIABLE)
 
-- Spine runtimes MUST be integrated only under the Spine Editor licence of the named team licence
+- Spine runtimes MUST be integrated only under the Spine Editor license of the named team license
   holder; only that person creates or edits runtime pages or modules, on every wiki (dev or live).
 - Wrapper code (gadget, extension, adapters, template) MUST NOT contain or copy runtime source. It
   reaches a runtime only through one global or registry entry (`window.spine` in the MVP,
   `mw.spine.runtimes['<branch>']` in the extension).
 - Runtime files MUST keep the Spine Runtimes License header and a copy of the notice as a JS string,
   and each pinned runtime MUST have an on-wiki notice page linked from the player or gadget.
-- Runtime code MUST NOT be relicensed under GPL, LGPL, BSD, MIT or the wiki's content licence, and
+- Runtime code MUST NOT be relicensed under GPL, LGPL, BSD, MIT or the wiki's content license, and
   MUST NOT be committed to this repository.
-- The licence holder's Spine Editor licence covers integrating the runtimes on the public wiki
+- The license holder's Spine Editor license covers integrating the runtimes on the public wiki
   under clause (a) of the Spine Runtimes License, so the player MAY be open to all readers.
-- Anyone (developers, interface admins) MAY change wrapper code without a Spine licence. Changing
-  runtime code needs a Spine licence, so runtime pages and modules stay with the licence holder
+- Anyone (developers, interface admins) MAY change wrapper code without a Spine license. Changing
+  runtime code needs a Spine license, so runtime pages and modules stay with the license holder
   (see the first rule).
-- Forks do not inherit the licence: whoever forks this project and integrates the runtimes MUST
-  hold their own Spine Editor licence.
+- Forks do not inherit the license: whoever forks this project and integrates the runtimes MUST
+  hold their own Spine Editor license.
 
 Rationale: The Spine Runtimes License allows a public website only through the integrator's
-licence; mixing code would void the separation Esoteric asks for.
+license; mixing code would void the separation Esoteric asks for.
 
 ### II. Frozen Wikitext Interface
 
@@ -142,7 +142,7 @@ developer and usable on wikis other than Cookie Run Wiki.
   with the maintainer (Pisces), not guessed.
 - Everything is proven on a private dev wiki running the live wiki's MediaWiki version before it
   touches Cookie Run Wiki.
-- Changes to `MediaWiki:` pages need an interface admin. Runtime pages need the licence holder
+- Changes to `MediaWiki:` pages need an interface admin. Runtime pages need the license holder
   (Principle I).
 - A milestone is done only when its quickstart passes on the live wiki and its results are
   recorded under the feature's `checklists/`.
@@ -158,4 +158,4 @@ developer and usable on wikis other than Cookie Run Wiki.
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 2.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 2.1.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

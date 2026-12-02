@@ -6,7 +6,7 @@
 
 ## Summary
 
-Replace the 001 gadget with a MediaWiki extension, `SpineViewer`. A `<spine>` tag (wrapped by `{{Spine|<name>|<set>}}`) resolves everything on the server at parse time: file URLs for the skeleton, atlas and the textures named in the atlas, the runtime branch from `MediaWiki:Spine-libraries.json` and the version stored with the skeleton, hidden clips, the character name, and errors. Errors also put the page in `Category:Pages with broken Spine players`. The client gets one JSON blob per player and makes no API calls. It loads only the runtime branches its players need, as ResourceLoader wiki modules built from on-wiki runtime pages that only the licence holder creates. ResourceLoader's per-module closure keeps the three `spine` globals apart, and one config builder fits all three players, because 3.8, 4.1.55 and 4.2.120 share the fields we use.
+Replace the 001 gadget with a MediaWiki extension, `SpineViewer`. A `<spine>` tag (wrapped by `{{Spine|<name>|<set>}}`) resolves everything on the server at parse time: file URLs for the skeleton, atlas and the textures named in the atlas, the runtime branch from `MediaWiki:Spine-libraries.json` and the version stored with the skeleton, hidden clips, the character name, and errors. Errors also put the page in `Category:Pages with broken Spine players`. The client gets one JSON blob per player and makes no API calls. It loads only the runtime branches its players need, as ResourceLoader wiki modules built from on-wiki runtime pages that only the license holder creates. ResourceLoader's per-module closure keeps the three `spine` globals apart, and one config builder fits all three players, because 3.8, 4.1.55 and 4.2.120 share the fields we use.
 
 Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, a zip is unpacked on the server, the set is checked and previewed, and then saved under `<game> <name> <set> spine.<ext>` (textures numbered by atlas page order). Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export modelled on SKeyDB (off-screen framebuffer readback, native size, 12/24/30 fps; muxers adapted under MIT), and a reviewed Litmus job that replaces GIFs.
 
@@ -14,7 +14,7 @@ Uploads go only through `Special:UploadSpine` (and the bot through the API). Fil
 
 **Language/Version**: PHP 8.1+ and JavaScript ES2017 (MediaWiki 1.45 now, 1.47 LTS later; research E1); wikitext for templates; Python 3 for the bot.
 
-**Primary Dependencies**: MediaWiki core only at runtime (parser tag, upload hooks, media handler, upload stash, `RL\WikiModule`, `HTMLForm` licence field, `codex-styles`). Dev-only: `mediawiki-codesniffer`, `mediawiki-phan-config`, `minus-x` (composer); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm) (research E15). Runtime builds are on-wiki pages, not dependencies of the code: 3.8 @ `8b4844b`, npm `@esotericsoftware/spine-player` 4.1.55 and 4.2.120 (research E3). PHP `zip` for zip uploads (E10).
+**Primary Dependencies**: MediaWiki core only at runtime (parser tag, upload hooks, media handler, upload stash, `RL\WikiModule`, `HTMLForm` license field, `codex-styles`). Dev-only: `mediawiki-codesniffer`, `mediawiki-phan-config`, `minus-x` (composer); `eslint-config-wikimedia`, `stylelint-config-wikimedia`, `grunt-banana-checker` (npm) (research E15). Runtime builds are on-wiki pages, not dependencies of the code: 3.8 @ `8b4844b`, npm `@esotericsoftware/spine-player` 4.1.55 and 4.2.120 (research E3). PHP `zip` for zip uploads (E10).
 
 **Storage**: Wiki files and per-revision file metadata (`spineVersion`), one JSON page (prefix map). No new tables.
 
@@ -32,7 +32,7 @@ Uploads go only through `Special:UploadSpine` (and the bot through the API). Fil
 
 **Open verifications** (do not block the plan): 4.1/4.2 headers of real `Crwc_`/`Crob_` files and their alpha mode (E3, E4); the host has PHP `zip` (E10); export hooks into all three players and WebM alpha (E12); Litmus can run a list-based replacement (E13); QUnit invocation in CI (E16).
 
-**Maintainers** (SHOULD, constitution VI): Pisces and `EchoManiac267` (Spine licence holder), research E15.
+**Maintainers** (SHOULD, constitution VI): Pisces and `EchoManiac267` (Spine license holder), research E15.
 
 ## Constitution Check
 
@@ -42,7 +42,7 @@ Checked against constitution v2.1.0.
 
 | Principle | Status |
 | --- | --- |
-| I. Spine Licence Boundary | Pass. Runtime pages `MediaWiki:Spine-runtime-<branch>.js` are created only by the licence holder (given interface-admin), with the header, the notice string and a notice page per pin. The wrapper reaches them only through `mw.spine.runtimes['<branch>']`. No runtime code in the repo or the extension. All readers allowed (v1.2.0). The README states the code split, the licence need and that forks are not covered (FR-032). |
+| I. Spine License Boundary | Pass. Runtime pages `MediaWiki:Spine-runtime-<branch>.js` are created only by the license holder (given interface-admin), with the header, the notice string and a notice page per pin. The wrapper reaches them only through `mw.spine.runtimes['<branch>']`. No runtime code in the repo or the extension. All readers allowed (v1.2.0). The README states the code split, the license need and that forks are not covered (FR-032). |
 | II. Frozen Wikitext Interface | Pass with the recorded one-time exception (v1.3.0/1.4.0/1.6.0): `{{Spine|<name>|<set>}}` builds the new names; no live page exists yet. `contracts/tag-and-template.md` freezes the interface from the first live release; `sets=` is an added parameter. Editors never state a version (`version=` stays an edge-case override). |
 | III. Pinned Runtimes, No Cross-Branch Fallback | Pass. Pins: `8b4844b`, 4.1.55, 4.2.120. Every field and method the wrapper uses was checked against those builds (E4). Unknown or unavailable branch → error, no fallback (E8). Pin changes go through the dev-wiki quickstart. |
 | IV. Readers First | Pass. Modules are added only on pages with a tag; runtimes load per branch on start. IntersectionObserver/visibility pause; cap of 4; reduced motion starts paused; mobile tap-to-load; keyboard controls with native `<select>`/`<optgroup>`; accessible name; error boxes rendered by the server; transparent default and per-game alpha mode. |
@@ -78,7 +78,7 @@ specs/002-spine-viewer-extension/
 extension.json                 # SpineViewer: AutoloadNamespaces, HookHandlers, ServiceWiringFiles, tag,
                                # special page, API, rights/group defaults, modules, QUnitTestModule, config
 SpineViewer.alias.php          # special page aliases
-README.md                      # install, licence split, Spine licence needed, forks not covered (FR-032),
+README.md                      # install, license split, Spine license needed, forks not covered (FR-032),
                                # SKeyDB MIT notice for the export muxers
 COPYING                        # GPL-2.0-or-later (wrapper only)
 composer.json, package.json    # dev-only lint/test tooling (research E15)
@@ -111,11 +111,11 @@ wiki/                          # on-wiki pages (not part of the extension)
 ├── Template/Spine.wikitext, Template/Spine/doc.wikitext, Template/Spine_file.wikitext
 ├── MediaWiki/Spine-libraries.json
 └── MediaWiki/Spine-runtimes-license-3.8.wikitext
-runtime/README.md              # licence holder steps for the runtime pages (no runtime code)
-bot/upload_spine.py            # replaces upload_crk.py; --game/--character/--set/--licence, --self-check
+runtime/README.md              # license holder steps for the runtime pages (no runtime code)
+bot/upload_spine.py            # replaces upload_crk.py; --game/--character/--set/--license, --self-check
 ```
 
-The 001 gadget files (`wiki/MediaWiki/Gadget-spine*`, `Gadgets-definition.txt`) and `tests/spine.check.js` stay until the live switch and are deleted in the rollout task. Their reusable logic (IntersectionObserver, controls, licence dialog, atlas page parsing) moves into `resources/ext.spineViewer.player/`.
+The 001 gadget files (`wiki/MediaWiki/Gadget-spine*`, `Gadgets-definition.txt`) and `tests/spine.check.js` stay until the live switch and are deleted in the rollout task. Their reusable logic (IntersectionObserver, controls, license dialog, atlas page parsing) moves into `resources/ext.spineViewer.player/`.
 
 **Structure Decision**: A standard single-repository MediaWiki extension at the root, so the repo can be cloned straight into `extensions/SpineViewer`. On-wiki pages stay under `wiki/` as in 001. The layout is the one the best practices require (constitution VI); pure logic lives in `SpineFile.php`, `SpineNames.php`, `PrefixMap.php`, `helpers.js` and the muxers, so unit tests and QUnit cover it without a wiki.
 

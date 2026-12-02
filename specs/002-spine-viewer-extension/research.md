@@ -12,26 +12,26 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
 ## E2. Runtime pages as ResourceLoader modules — Resolved
 
 - **Decision**: One `RL\WikiModule` per branch, declared in `extension.json`:
-  `ext.spineViewer.runtime.38` → `MediaWiki:Spine-runtime-3.8.js`, `ext.spineViewer.runtime.41` → `MediaWiki:Spine-runtime-4.1.js`, `ext.spineViewer.runtime.42` → `MediaWiki:Spine-runtime-4.2.js`. The licence holder creates those pages (clarification Q1, FR-009, FR-033).
+  `ext.spineViewer.runtime.38` → `MediaWiki:Spine-runtime-3.8.js`, `ext.spineViewer.runtime.41` → `MediaWiki:Spine-runtime-4.1.js`, `ext.spineViewer.runtime.42` → `MediaWiki:Spine-runtime-4.2.js`. The license holder creates those pages (clarification Q1, FR-009, FR-033).
 - **Rationale**: Same model as the 001 runtime gadget, which already proved on 1.45 that ResourceLoader wraps a wiki script page in a function, so the build's top-level `var spine` stays local to the module (001 `runtime/README.md`). Upgrading a branch is a page edit; no extension release and no host ticket.
 - **Isolation**: All three builds start with `var spine = …` (3.8: namespace IIFE; 4.1.55 and 4.2.120: `var spine = (() => {…})()`, checked in the npm `dist/iife/spine-player.js`). Inside the module wrapper each `spine` is a separate local, so three branches never overwrite one another. The source spec's build-time wrapping is therefore not needed. The iframe fallback stays documented but unbuilt.
 - **Registry**: Each runtime page ends with
   `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<pin>' };`
   (contract: `contracts/runtime-page.md`). The wrapper reaches runtimes only through this registry (constitution I).
-- **Who may save**: `.js` pages in the MediaWiki namespace need `editsitejs` (interface-admin), and constitution I lets only the licence holder save runtime pages. → The licence holder needs interface-admin on the dev and the live wiki; nobody pastes on their behalf.
-- **Syntax** (expected to work, Pisces 2026-12-02; confirmed by the quickstart): the 4.x builds use ES2020 (`?.`, `??`). Saving them as site JS and serving them through ResourceLoader on 1.45 must be checked on the dev wiki (JS validation and minifier). If refused, record the message; any change to the build is the licence holder's (constitution I).
+- **Who may save**: `.js` pages in the MediaWiki namespace need `editsitejs` (interface-admin), and constitution I lets only the license holder save runtime pages. → The license holder needs interface-admin on the dev and the live wiki; nobody pastes on their behalf.
+- **Syntax** (expected to work, Pisces 2026-12-02; confirmed by the quickstart): the 4.x builds use ES2020 (`?.`, `??`). Saving them as site JS and serving them through ResourceLoader on 1.45 must be checked on the dev wiki (JS validation and minifier). If refused, record the message; any change to the build is the license holder's (constitution I).
 - **CSS**: No runtime CSS is loaded. The wrapper draws its own controls (`showControls: false`, 001 R8), so `spine-player.css` of each branch (same class names, different rules) is never mixed on one page.
 
 ## E3. Pinned releases for 4.1 and 4.2 — Proposed, Verify
 
-| Branch | Pin | Source | Licence text in that release |
+| Branch | Pin | Source | License text in that release |
 | --- | --- | --- | --- |
 | 3.8 | git `3.8` @ `8b4844b` (001 R2) | `spine-ts/build/spine-player.js` | "Last updated January 1, 2020" |
 | 4.1 | npm `@esotericsoftware/spine-player@4.1.55` (`v4.1-latest`) | `dist/iife/spine-player.js` | "Last updated May 1, 2019" (package `LICENSE`) |
 | 4.2 | npm `@esotericsoftware/spine-player@4.2.120` (`v4.2-latest`) | `dist/iife/spine-player.js` | "Last updated April 5, 2025" (package `LICENSE`) |
 
 - **Rationale**: The npm IIFE build is a single file with no build step; the latest patch of a branch reads every export of that branch (`4.1.24` and `4.2.43` data).
-- **Licence texts differ per release** (FR-032): notice pages are `MediaWiki:Spine-runtimes-license-3.8-8b4844b`, `…-4.1.55`, `…-4.2.120`, each holding its own `LICENSE`. The npm builds carry no header comment, so the licence holder pastes the package `LICENSE` text as the header and as `SPINE_LICENSE_NOTICE` (same as 001 R2).
+- **License texts differ per release** (FR-032): notice pages are `MediaWiki:Spine-runtimes-license-3.8-8b4844b`, `…-4.1.55`, `…-4.2.120`, each holding its own `LICENSE`. The npm builds carry no header comment, so the license holder pastes the package `LICENSE` text as the header and as `SPINE_LICENSE_NOTICE` (same as 001 R2).
 - **Verify before pinning** (spec assumption): read the version string from one real `Crwc_` and one `Crob_` skeleton (E5 parser) and play them in the pinned build on the dev wiki.
 
 ## E4. One adapter for all three players — Resolved
@@ -92,13 +92,13 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
   1. Files (or one zip) go to the upload stash with `mw.Api().chunkedUploadToStash()` (core, chunked, bounded by `$wgMaxUploadSize`; clarification on stash).
   2. `action=spineupload&step=check` (extension API module) reads the stashed files, unpacks a zip server-side with PHP `ZipArchive` into new stash entries (the zip itself is discarded), checks the set (FR-024), and returns the planned names, overwrite list and preview URLs.
   3. The page plays the preview from the stash URLs with the normal player.
-  4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text from the message `spineviewer-upload-pagetext` (default `{{Spine file|game=$1|character=$2|source=datamine}}` then the licence tag; E15), and reports per-file results (FR-025).
-- **Licence dropdown**: Core `Licenses` form field (the one `Special:Upload` uses, built from `MediaWiki:Licenses`), rendered by the special page's `HTMLForm`.
+  4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text from the message `spineviewer-upload-pagetext` (default `{{Spine file|game=$1|character=$2|source=datamine}}` then the license tag; E15), and reports per-file results (FR-025).
+- **License dropdown**: Core `Licenses` form field (the one `Special:Upload` uses, built from `MediaWiki:Licenses`), rendered by the special page's `HTMLForm`.
 - **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`), all in `extension.json` so a host can override them. Overwrites also need core `reupload` (FR-025). No community discussion is held first: approved SHOULD deviation (plan Complexity Tracking).
 - **Shared backend**: the special page and the API module both call one `SpineUploader` service (check, save); neither duplicates logic (best practice: same functionality in API and UI).
 - **Zip limits**: entries ≤ 50, no folders deeper than one level, total unpacked ≤ `$wgMaxUploadSize`; reject anything else (edge case: zip bomb).
 - **Host dependency**: PHP `zip` extension. **Verify** on the host; if missing, the form accepts loose files only and says so.
-- **Bot**: unchanged path (API `action=upload`), allowed by `spine-upload` on the bot account; `bot/upload_crk.py` is renamed and updated to the new names and `--licence` (contract `upload.md`).
+- **Bot**: unchanged path (API `action=upload`), allowed by `spine-upload` on the bot account; `bot/upload_crk.py` is renamed and updated to the new names and `--license` (contract `upload.md`).
 
 ## E11. Player cap, loop, picker, sets, full screen, background — Resolved
 
@@ -123,7 +123,7 @@ Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/
 - **Limits**: clip ≤ 30 s; total encoded bytes ≤ 96 MB, checked while capturing; two `toBlob` calls in flight when two frames fit in 16 MB of pixels, else one.
 - **Code**: the muxers (≈220 lines TS) are ported to ES2017 in `resources/ext.spineViewer.export/` keeping SKeyDB's MIT notice in the file header and in README; logic is pure and covered by QUnit tests (byte layout of a two-frame APNG/WebP).
 - **Unsupported formats** show a short reason (FR-028); progress via `<progress>` and an `AbortController` (FR-029).
-- **Licence (b)**: export writes images/video only, never skeleton or atlas data.
+- **License (b)**: export writes images/video only, never skeleton or atlas data.
 
 ## E13. GIF phase-out (Milestone 6) — Resolved in outline
 
@@ -160,9 +160,9 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 | Security (MUST) | No shelling out (`ZipArchive`). Writes only through API with `csrf` token (`needsToken`) or HTMLForm. `Html`/`Sanitizer` for output, no regex on sanitized HTML. Deleted/suppressed files are never resolved (`RepoGroup::findFile` default). Read-only mode respected (`ApiBase::isWriteMode`, special page check). |
 | Don't reinvent (MUST) | `WebRequest`, hooks, parser cache kept on, no Composer libraries needed. Stable libraries preferred: the muxers are a recorded SHOULD deviation (plan Complexity Tracking). |
 | Paths | Never assume `extensions/`: `extension.json` `localBasePath`/`remoteExtPath` only. |
-| Docs (MUST) | `Extension:SpineViewer` (categories, what it does, no hooks provided, dependencies: none beyond core; all config settings; compatibility policy "master"; licence split and Spine licence needed) and `Help:Extension:SpineViewer` (readers, editors, dataminers) on mediawiki.org. Drafts kept in `docs/mediawiki.org/`. |
+| Docs (MUST) | `Extension:SpineViewer` (categories, what it does, no hooks provided, dependencies: none beyond core; all config settings; compatibility policy "master"; license split and Spine license needed) and `Help:Extension:SpineViewer` (readers, editors, dataminers) on mediawiki.org. Drafts kept in `docs/mediawiki.org/`. |
 | Rights and groups | `spine-upload` and `dataminer` added without a prior community discussion: approved SHOULD deviation (plan Complexity Tracking). |
-| Workflow | GitHub issues and PRs (exception). Co-maintainers (SHOULD, two minimum): Pisces and `EchoManiac267` (the Spine licence holder), listed in `README.md` and on `Extension:SpineViewer`. |
+| Workflow | GitHub issues and PRs (exception). Co-maintainers (SHOULD, two minimum): Pisces and `EchoManiac267` (the Spine license holder), listed in `README.md` and on `Extension:SpineViewer`. |
 
 ## E16. Continuous integration — Resolved, Verify
 

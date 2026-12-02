@@ -23,21 +23,21 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
    ```
    QUnit: open `Special:JavaScriptTest?filter=SpineViewer` (or CI's `npm run qunit`).
 2. Clone the repo into `extensions/SpineViewer` and add `contracts/config.md` to `LocalSettings.php`. Remove the 001 gadget lines from `MediaWiki:Gadgets-definition`.
-3. Licence holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
+3. License holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
 4. Interface admin: create `MediaWiki:Spine-libraries.json` from `contracts/prefix-map.md`; copy `wiki/Template/*` to the template pages.
 5. Bureaucrat: add a test user to `dataminer`.
-6. Licence holder (Echo): if saving a 4.x runtime page is refused for its ES2020 syntax, record the message (research E2).
+6. License holder (Echo): if saving a 4.x runtime page is refused for its ES2020 syntax, record the message (research E2).
 
 ## 1. Uploads (US2, US5)
 
-1. As the test user, upload the Pure Vanilla `default` set in `Special:UploadSpine` as loose files, game `Crk`, character `Pure Vanilla Cookie` (name field shows `Pure Vanilla`), set `default`, a licence from the dropdown. Expected: preview plays; names `Crk Pure Vanilla default spine.skel`, `.atlas`, `Crk Pure Vanilla default spine.png` (and `… spine 2.png` for a second atlas page); page text per `contracts/upload.md`.
+1. As the test user, upload the Pure Vanilla `default` set in `Special:UploadSpine` as loose files, game `Crk`, character `Pure Vanilla Cookie` (name field shows `Pure Vanilla`), set `default`, a license from the dropdown. Expected: preview plays; names `Crk Pure Vanilla default spine.skel`, `.atlas`, `Crk Pure Vanilla default spine.png` (and `… spine 2.png` for a second atlas page); page text per `contracts/upload.md`.
 2. Repeat with the same set zipped. Expected: every file `same` → skipped (SC-007).
 3. Try `Special:Upload` with the `.skel`. Expected: refused, message links `Special:UploadSpine`.
 4. Fakes: a PNG renamed `.skel`, a text file renamed `.atlas`. Expected: refused with a reason (SC-004).
 5. Remove one texture from the set. Expected: refused naming the texture.
 6. A test user without `reupload` uploads a changed texture. Expected: refused naming the existing file.
 7. Open `File:Crk Pure Vanilla default spine.skel`. Expected: "Spine 3.8.99" and a playing player.
-8. Bot: `python3 bot/upload_spine.py <folder> --game Crk --set portrait --character "Pure Vanilla Cookie" --licence "…"` → dry run listing; `--apply` uploads; `--apply` again → all skipped.
+8. Bot: `python3 bot/upload_spine.py <folder> --game Crk --set portrait --character "Pure Vanilla Cookie" --license "…"` → dry run listing; `--apply` uploads; `--apply` again → all skipped.
 
 ## 2. Player (US1)
 
@@ -56,7 +56,7 @@ Expected:
 - Set picker on the second player; picking `default` loads it then (network panel shows the request only then).
 - Background picker changes the backdrop; full-screen button works (hidden on iPhone).
 - `controls="no"` shows no bar; `{{Spine}}` alone shows "no Spine file given".
-- Licence link opens the 3.8 notice text; console shows it once.
+- License link opens the 3.8 notice text; console shows it once.
 - Network: no `api.php` request from the player; only `ext.spineViewer.runtime.38` loaded.
 - Mobile view (`?useformat=mobile`): nothing downloads until "Load animation".
 - JS off: fallback image or notice.
@@ -72,7 +72,7 @@ Upload one `Crob_` (4.2) and one `Crwc_` (4.1) set (Verify their headers first, 
 {{Spine|<name>|game=Crob}}
 ```
 
-Expected in Chrome, Firefox, Safari: all three play at once, no console errors (SC-002); three licence texts, one per player. Then:
+Expected in Chrome, Firefox, Safari: all three play at once, no console errors (SC-002); three license texts, one per player. Then:
 - Map `Crob_` → `"4.1"` and preview: player uses 4.2 (header) and shows the mismatch warning; saved page shows none.
 - Add `"Cro_": {"game":"X","spine":"4.2"}`: `Crob_` files still use the `Crob_` entry.
 - `version="4.0"` → error naming 4.0, no fallback.
