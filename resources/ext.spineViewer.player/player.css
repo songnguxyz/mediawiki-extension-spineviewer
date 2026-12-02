@@ -132,6 +132,11 @@
 	display: none;
 }
 
+.spine-menu__summary .spine-icon {
+	width: 16px;
+	height: 16px;
+}
+
 .spine-menu__value {
 	display: inline-flex;
 	align-items: center;
@@ -183,10 +188,12 @@
 	font-weight: bold;
 }
 
-.spine-menu__item {
+.spine-menu .spine-menu__item {
 	justify-content: flex-start;
 	gap: 8px;
+	width: 100%;
 	max-width: none;
+	font-weight: normal;
 	text-align: start;
 }
 
