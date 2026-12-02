@@ -168,6 +168,6 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 
 - **Decision**: GitHub Actions on pull requests and `main`:
   1. `composer test` (parallel-lint, minus-x, phpcs) and `npm test` (eslint, stylelint, banana) in the repo alone.
-  2. A job that checks out MediaWiki `REL1_45` core, installs it on SQLite (`maintenance/install.php`), loads the extension, then runs `composer phan`, PHPUnit (`composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit`), parser tests (`php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt`) and QUnit (core `npm run qunit` against the built-in server, filtered to SpineViewer). A matrix runs both `REL1_45` and `REL1_47` (stable); both must pass.
+  2. A job that checks out MediaWiki core, installs it on SQLite (`maintenance/install.php`), loads the extension, then runs `composer phan`, PHPUnit (`composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit`), parser tests (`php tests/parser/parserTests.php --file=extensions/SpineViewer/tests/parser/spineViewer.txt`) and QUnit (core `npx grunt qunit --qunit-component=SpineViewer` against the built-in server). A matrix runs both `REL1_45` and `REL1_47` (stable); both must pass.
 - **Rationale**: Same tools as Wikimedia CI, which the best practices name; runs where the repo lives.
 - **Verify**: the exact QUnit invocation for an extension on REL1_45 (Karma + headless Chrome); fall back to `Special:JavaScriptTest` in the quickstart if the CI run is unreliable, recorded as a deviation.
