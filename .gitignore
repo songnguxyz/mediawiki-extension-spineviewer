@@ -1,0 +1,10 @@
+# Game assets and runtime must never be committed
+*.skel
+*.atlas
+*.png
+sets/
+spine-player.js
+spine-player.css
+__pycache__/
+*.pyc
+node_modules/
