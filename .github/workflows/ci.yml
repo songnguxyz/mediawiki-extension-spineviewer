@@ -9,7 +9,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout cannot fetch this SHA-256 repository; plain git can.
+      - name: Check out
+        run: |
+          git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git fetch -q origin "${{ github.ref }}" && git checkout -q FETCH_HEAD
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -37,9 +41,11 @@ jobs:
           node-version: '22'
       - name: Check out MediaWiki
         run: git clone --depth 1 -b ${{ matrix.branch }} https://github.com/wikimedia/mediawiki.git mw
-      - uses: actions/checkout@v4
-        with:
-          path: mw/extensions/SpineViewer
+      - name: Check out SpineViewer
+        run: |
+          git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mw/extensions/SpineViewer
+          cd mw/extensions/SpineViewer
+          git fetch -q origin "${{ github.ref }}" && git checkout -q FETCH_HEAD
       - name: Install MediaWiki
         working-directory: mw
         run: |
