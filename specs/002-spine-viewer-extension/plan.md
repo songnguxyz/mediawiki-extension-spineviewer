@@ -6,9 +6,9 @@
 
 ## Summary
 
-Replace the 001 gadget with a MediaWiki extension, `SpineViewer`. A `<spine>` tag (wrapped by `{{Spine|<iID>|<set>}}`) resolves everything on the server at parse time: file URLs for the skeleton, atlas and the textures named in the atlas, the runtime branch from `MediaWiki:Spine-libraries.json` and the version stored with the skeleton, hidden clips, the character name, and errors. Errors also put the page in `Category:Pages with broken Spine players`. The client gets one JSON blob per player and makes no API calls. It loads only the runtime branches its players need, as ResourceLoader wiki modules built from on-wiki runtime pages that only the licence holder creates. ResourceLoader's per-module closure keeps the three `spine` globals apart, and one config builder fits all three players, because 3.8, 4.1.55 and 4.2.120 share the fields we use.
+Replace the 001 gadget with a MediaWiki extension, `SpineViewer`. A `<spine>` tag (wrapped by `{{Spine|<name>|<set>}}`) resolves everything on the server at parse time: file URLs for the skeleton, atlas and the textures named in the atlas, the runtime branch from `MediaWiki:Spine-libraries.json` and the version stored with the skeleton, hidden clips, the character name, and errors. Errors also put the page in `Category:Pages with broken Spine players`. The client gets one JSON blob per player and makes no API calls. It loads only the runtime branches its players need, as ResourceLoader wiki modules built from on-wiki runtime pages that only the licence holder creates. ResourceLoader's per-module closure keeps the three `spine` globals apart, and one config builder fits all three players, because 3.8, 4.1.55 and 4.2.120 share the fields we use.
 
-Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, a zip is unpacked on the server, the set is checked and previewed, and then saved under `<game> <iID> <set> spine.<ext>`. Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export with small in-house muxers, and a reviewed Litmus job that replaces GIFs.
+Uploads go only through `Special:UploadSpine` (and the bot through the API). Files are stashed in chunks, a zip is unpacked on the server, the set is checked and previewed, and then saved under `<game> <name> <set> spine.<ext>` (textures numbered by atlas page order). Each upload is content-checked, and the Spine version is stored as file metadata. Milestone 6 adds client-side PNG, APNG, WebP and WebM export with small in-house muxers, and a reviewed Litmus job that replaces GIFs.
 
 ## Technical Context
 
@@ -36,16 +36,16 @@ Uploads go only through `Special:UploadSpine` (and the bot through the API). Fil
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Checked against constitution v1.5.0.
+Checked against constitution v1.6.0.
 
 | Principle | Status |
 | --- | --- |
 | I. Spine Licence Boundary | Pass. Runtime pages `MediaWiki:Spine-runtime-<branch>.js` are created only by the licence holder (given interface-admin), with the header, the notice string and a notice page per pin. The wrapper reaches them only through `mw.spine.runtimes['<branch>']`. No runtime code in the repo or the extension. All readers allowed (v1.2.0). The README states the code split, the licence need and that forks are not covered (FR-032). |
-| II. Frozen Wikitext Interface | Pass with the recorded one-time exception (v1.3.0/1.4.0): `{{Spine|<iID>|<set>}}` builds the new names; no live page exists yet. `contracts/tag-and-template.md` freezes the interface from the first live release; `sets=` is an added parameter. Editors never state a version (`version=` stays an edge-case override). |
+| II. Frozen Wikitext Interface | Pass with the recorded one-time exception (v1.3.0/1.4.0/1.6.0): `{{Spine|<name>|<set>}}` builds the new names; no live page exists yet. `contracts/tag-and-template.md` freezes the interface from the first live release; `sets=` is an added parameter. Editors never state a version (`version=` stays an edge-case override). |
 | III. Pinned Runtimes, No Cross-Branch Fallback | Pass. Pins: `8b4844b`, 4.1.55, 4.2.120. Every field and method the wrapper uses was checked against those builds (E4). Unknown or unavailable branch → error, no fallback (E8). Pin changes go through the dev-wiki quickstart. |
 | IV. Readers First | Pass. Modules are added only on pages with a tag; runtimes load per branch on start. IntersectionObserver/visibility pause; cap of 4; reduced motion starts paused; mobile tap-to-load; keyboard controls with native `<select>`/`<optgroup>`; accessible name; error boxes rendered by the server; transparent default and per-game alpha mode. |
 | V. Simplest Thing On-Wiki | Pass. Spine files remain ordinary wiki files; runtimes come from wiki pages; no build step and no npm or composer dependencies; one adapter instead of three; APNG/WebP muxers are small in-house files instead of libraries; checks are plain `node`/`php` scripts. The deviations are listed in Complexity Tracking. |
-| Content & Asset Rules | Pass. `<game> <iID> <set> spine.<ext>` naming (v1.5.0); no approved list; the bot dry-runs and skips equal SHA-1s; the Litmus GIF job is reviewed before writing; game assets stay out of the repo (test fixtures are built in code). |
+| Content & Asset Rules | Pass. `<game> <name> <set> spine.<ext>` naming (v1.6.0); no approved list; the bot dry-runs and skips equal SHA-1s; the Litmus GIF job is reviewed before writing; game assets stay out of the repo (test fixtures are built in code). |
 | Development Workflow | Pass. Dev wiki first, one live switch after M1–M5 (M6 later), results recorded under `checklists/`. |
 
 Post-design re-check (after research, data model, contracts and quickstart): passes, and no new deviations.
@@ -97,7 +97,7 @@ wiki/
 ├── MediaWiki/Spine-libraries.json
 └── MediaWiki/Spine-runtimes-license-3.8.wikitext   # kept; 4.1/4.2 notice texts come from the packages
 runtime/README.md              # licence holder steps for the three runtime pages (no runtime code)
-bot/upload_spine.py            # replaces upload_crk.py: new names, --game/--iid/--set/--licence
+bot/upload_spine.py            # replaces upload_crk.py: new names, --game/--character/--set/--licence
 tests/
 ├── spine.check.js             # node, prints ok
 └── spine.check.php            # php, prints ok

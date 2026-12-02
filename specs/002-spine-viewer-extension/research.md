@@ -76,7 +76,7 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 
 ## E8. Choosing the branch — Resolved
 
-- Order (FR-011): `version=` → header version when the map entry is `null`, no prefix matches, or the header disagrees → map. Prefix match on the DB key (`Crk_cookie0679_default spine.skel` matches `Crk_`), longest wins.
+- Order (FR-011): `version=` → header version when the map entry is `null`, no prefix matches, or the header disagrees → map. Prefix match on the DB key (`Crk_Pure_Vanilla_default_spine.skel` matches `Crk_`), longest wins.
 - Branch from version: `major.minor` (`3.8.99` → `3.8`). Supported branches are those listed in `$wgSpineRuntimeBranches` (default `[ '3.8', '4.1', '4.2' ]`) whose runtime page exists. Anything else is the "no runtime" error (FR-013, FR-033).
 
 ## E9. Prefix map page — Resolved
@@ -118,7 +118,7 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 
 ## E13. GIF phase-out (Milestone 6) — Resolved in outline
 
-- A Litmus job replaces `[[File:<gif>]]` uses with `{{Spine|…}}` from a reviewed mapping table (GIF name → iID, set, clip), dry run first, then human approval (FR-030, constitution). **Verify** with `litmus_commands` that a "replace text from a list" job exists; otherwise a pywikibot `replace.py` run with the same table.
+- A Litmus job replaces `[[File:<gif>]]` uses with `{{Spine|…}}` from a reviewed mapping table (GIF name → name, set, clip), dry run first, then human approval (FR-030, constitution). **Verify** with `litmus_commands` that a "replace text from a list" job exists; otherwise a pywikibot `replace.py` run with the same table.
 - Replaced GIFs are listed on `Project:Spine/GIFs to delete` (generated from the same table).
 
 ## E14. Checks — Resolved

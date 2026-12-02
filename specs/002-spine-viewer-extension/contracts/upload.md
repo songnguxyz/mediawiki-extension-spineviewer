@@ -24,7 +24,8 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 | --- | --- |
 | `step` | `check` or `save` |
 | `filekeys` | stash keys of the picked files, or one zip |
-| `game`, `iid`, `set`, `character` | form fields |
+| `game`, `character`, `set` | form fields |
+| `name` | file-name part; optional, default `character` with a trailing ` Cookie` dropped |
 | `licence` | licence template name from the dropdown, or empty |
 
 `step=check` returns:
@@ -33,7 +34,7 @@ $wgRemoveGroups['bureaucrat'][] = 'dataminer';
 { "spineupload": {
   "result": "ok" | "refused",
   "reasons": [ "Texture not in the set or on the wiki: cookie06792.png", … ],
-  "files": [ { "filekey": "…", "name": "Crk cookie0679 default spine.skel", "action": "new|same|overwrite", "previewUrl": "…" } ],
+  "files": [ { "filekey": "…", "name": "Crk Pure Vanilla default spine.skel", "action": "new|same|overwrite", "previewUrl": "…" } ],
   "version": "3.8.99", "branch": "3.8"
 } }
 ```
@@ -53,6 +54,6 @@ Edit summary: `Upload from datamine` (new) or `Update from datamine` (overwrite)
 
 ## Bot (`bot/upload_spine.py`, replaces `upload_crk.py`)
 
-`upload_spine.py <folder> --game Crk --iid cookie0679 --set default --character "Pure Vanilla Cookie" --licence "<template>" [--apply]`
+`upload_spine.py <folder> --game Crk --set default --character "Pure Vanilla Cookie" --licence "<template>" [--apply]`
 
-Dry run by default; skips equal SHA-1s; one set per run; same names and page text as above.
+`--name` overrides the derived name. Dry run by default; skips equal SHA-1s; one set per run; same names and page text as above.

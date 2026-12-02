@@ -7,16 +7,16 @@ No new database tables. Data lives in wiki files, file metadata, one JSON page a
 | Field | Source | Rule |
 | --- | --- | --- |
 | game | `{{Spine|…|game=}}`, default `Crk` | Short prefix; one of the map's prefixes without `_` |
-| iID | `{{Spine|<iID>}}` | In-game ID, e.g. `cookie0679` |
-| set | `{{Spine|<iID>|<set>}}`, default `default` | `default`, `portrait`, `acquire 05`, … |
-| skeleton | `<game> <iID> <set> spine.skel` (or `skeleton=`, e.g. `.json`) | Must exist; must have a stored or readable Spine version |
-| atlas | `<game> <iID> <set> spine.atlas` (or `atlas=`) | Must exist and parse; stored unchanged |
-| textures | one per atlas page | `<game> <page name without extension> <set> spine.png`; PNG only |
-| character | `character=` in `{{Spine file}}` on the skeleton's file page | Falls back to the iID |
+| name | `{{Spine|<name>}}` | Character name without a trailing ` Cookie`, e.g. `Pure Vanilla`, `GingerBrave` |
+| set | `{{Spine|<name>|<set>}}`, default `default` | `default`, `portrait`, `acquire 05`, … |
+| skeleton | `<game> <name> <set> spine.skel` (or `skeleton=`, e.g. `.json`) | Must exist; must have a stored or readable Spine version |
+| atlas | `<game> <name> <set> spine.atlas` (or `atlas=`) | Must exist and parse; stored unchanged |
+| textures | one per atlas page | page 1 `<game> <name> <set> spine.png`, page *k* ≥ 2 `<game> <name> <set> spine <k>.png`, in atlas page order; PNG only |
+| character | `character=` in `{{Spine file}}` on the skeleton's file page | Falls back to the name |
 
-Example: atlas `Crk cookie0679 default spine.atlas` names `cookie0679.png` and `cookie06792.png` → textures `Crk cookie0679 default spine.png`, `Crk cookie06792 default spine.png`.
+Example: atlas `Crk Pure Vanilla default spine.atlas` names `cookie0679.png` and `cookie06792.png` (pages 1 and 2) → textures `Crk Pure Vanilla default spine.png`, `Crk Pure Vanilla default spine 2.png`. The atlas keeps the game's page names; only the server's page → file mapping uses the order.
 
-DB keys use underscores (`Crk_cookie0679_default spine.skel`), which is what the prefix map matches.
+DB keys use underscores (`Crk_Pure_Vanilla_default_spine.skel`), which is what the prefix map matches.
 
 ## Skeleton file revision metadata
 
@@ -63,7 +63,7 @@ Resolved on the server (research E7) into the placeholder's `data-spine`:
 | `sets[i].branch` | E8 | — |
 | `sets[i].hide` | map `hide` | `[]` |
 | `sets[i].pma` | map `premultipliedAlpha` | `false` |
-| `sets[i].character` | `{{Spine file}}` | iID |
+| `sets[i].character` | `{{Spine file}}` | name |
 | `sets[i].error` | server-detected error (missing file, texture, no runtime) | none |
 | `animation`, `animations`, `skin` | tag, first set only | `idle` if present, else first clip; all clips; `default` |
 | `controls` | tag | `yes` |
@@ -93,11 +93,11 @@ A user pause is never undone by coming back into view (as in 001).
 | --- | --- |
 | files | stashed files, or one stashed zip unpacked to stash entries; exactly one skeleton and one atlas |
 | game | from the map (form select) |
-| iID | prefilled from the skeleton file name (part before the first `_` or `.`), editable |
+| name | derived from character (trailing ` Cookie` dropped), editable |
 | set | default `default` |
-| character | free text, required |
+| character | free text, required; listed before name |
 | licence | `MediaWiki:Licenses` dropdown |
-| planned names | `<game> <iID> <set> spine.skel|.json|.atlas`; textures `<game> <page> <set> spine.png` |
+| planned names | `<game> <name> <set> spine.skel|.json|.atlas`; textures `… spine.png`, `… spine <k>.png` by atlas page order |
 | per file | `new` / `same` (skipped) / `overwrite` (needs `reupload`) |
 
 ### States

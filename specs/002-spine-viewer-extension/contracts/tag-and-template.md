@@ -5,33 +5,33 @@ Frozen from the extension's first live release (constitution II). Parameters may
 ## `{{Spine}}` (Template:Spine)
 
 ```wikitext
-{{Spine|<iID>|<set>|game=|sets=|animation=|animations=|skin=|controls=|width=|height=|background=|fallback=|skeleton=|atlas=}}
+{{Spine|<name>|<set>|game=|sets=|animation=|animations=|skin=|controls=|width=|height=|background=|fallback=|skeleton=|atlas=}}
 ```
 
 | Param | Default | Meaning |
 | --- | --- | --- |
-| `1` | — (required unless `skeleton=` and `atlas=`) | In-game ID (`cookie0679`) |
+| `1` | — (required unless `skeleton=` and `atlas=`) | Character name without a trailing ` Cookie` (`Pure Vanilla`, `GingerBrave`) |
 | `2` | `default` | Set name |
 | `game` | `Crk` | Short game prefix |
-| `sets` | — | Extra set names for the same iID and game, comma-separated |
+| `sets` | — | Extra set names for the same name and game, comma-separated |
 | `skeleton`, `atlas` | built | Override the built names one by one |
 | others | as `<spine>` | Passed through |
 
-Output: `{{#tag:spine||skeleton=<game> <iID> <set> spine.skel|atlas=<game> <iID> <set> spine.atlas|sets=<game> <iID> <s> spine.skel,…|…}}`.
+Output: `{{#tag:spine||skeleton=<game> <name> <set> spine.skel|atlas=<game> <name> <set> spine.atlas|sets=<game> <name> <s> spine.skel,…|…}}`.
 With no `1`, `skeleton` or `atlas`: the error box "no Spine file given" (edge case) and the tracking category.
 
 Examples:
 
 ```wikitext
-{{Spine|cookie0679}}
-{{Spine|cookie0679|portrait|sets=acquire 05}}
-{{Spine|cookie0012|game=Crob|animation=run}}
+{{Spine|Pure Vanilla}}
+{{Spine|Pure Vanilla|portrait|sets=acquire 05}}
+{{Spine|Brave|game=Crob|animation=run}}
 ```
 
 ## `<spine>` tag
 
 ```wikitext
-<spine skeleton="Crk cookie0679 default spine.skel" atlas="Crk cookie0679 default spine.atlas" animation="idle" />
+<spine skeleton="Crk Pure Vanilla default spine.skel" atlas="Crk Pure Vanilla default spine.atlas" animation="idle" />
 ```
 
 | Attribute | Required | Default | Meaning |
