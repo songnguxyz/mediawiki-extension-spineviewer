@@ -4,7 +4,7 @@ Plays a Cookie Run: Kingdom Spine animation. The player is only visible to admin
 {| class="wikitable"
 ! Parameter !! Required !! Meaning
 |-
-| <code>1</code> || Yes, unless both <code>skeleton</code> and <code>atlas</code> are given || The game's file ID, e.g. <code>cookie0679</code>, <code>cookie0679_portrait</code>, <code>cookie0679_acquire_05</code>. Files <code>Crk_&lt;ID&gt;.skel</code> and <code>Crk_&lt;ID&gt;.atlas</code> are used.
+| <code>1</code> || Yes, unless both <code>skeleton</code> and <code>atlas</code> are given (or nothing at all is given, see below) || The game's file ID, e.g. <code>cookie0679</code>, <code>cookie0679_portrait</code>, <code>cookie0679_acquire_05</code>. Files <code>Crk_&lt;ID&gt;.skel</code> and <code>Crk_&lt;ID&gt;.atlas</code> are used.
 |-
 | <code>skeleton</code> || No || File name without <code>File:</code>; overrides <code>Crk_&lt;ID&gt;.skel</code> (must start with <code>Crk_</code>)
 |-
@@ -26,4 +26,8 @@ The background is transparent. An unknown clip or skin shows an error box instea
 {{Spine|cookie0679|animations=idle,walk,skill1}}
 {{Spine|cookie0679_portrait}}
 {{Spine|skeleton=Crk_cookie0679.json|atlas=Crk_cookie0679.atlas}}
+{{Spine}}
 </pre>
+
+== Empty player, for files from your computer ==
+<code><nowiki>{{Spine}}</nowiki></code> with no file ID, <code>skeleton</code> or <code>atlas</code> shows an empty player with only an "Open files from computer" button (administrators with the gadget on). Pick the <code>.skel</code> or <code>.json</code>, the <code>.atlas</code> and every texture the atlas names; the set plays in that player only. Nothing is uploaded, nobody else sees it, and a reload empties the player again. Use it to test exports; articles still need uploaded files. Giving only one of <code>skeleton</code> or <code>atlas</code> without a file ID is an error.

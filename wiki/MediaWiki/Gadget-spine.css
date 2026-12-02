@@ -2,8 +2,6 @@
 .spine-player-placeholder { position: relative; display: flex; flex-direction: column; }
 .spine-stage { flex: 1; min-height: 0; }
 .spine-player-placeholder.spine-started .spine-notice { display: none; }
-.spine-player-error { border: 1px solid #d33; background: #fee7e6; color: #333; padding: 0.5em; margin: 0; overflow: auto; max-height: 100%; }
+.spine-player-error { overflow: auto; max-height: 100%; }
 .spine-controls { display: flex; flex-wrap: wrap; gap: 0.25em; margin-top: 0.25em; }
-.spine-controls button:focus-visible,
-.spine-controls select:focus-visible { outline: 2px solid #36c; outline-offset: 2px; }
 .spine-player-placeholder .spine-player { width: 100%; height: 100%; }
