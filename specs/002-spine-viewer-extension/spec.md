@@ -278,7 +278,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 ## Assumptions
 
 - The wiki host will install a custom extension and allow its site settings (file types, MIME mapping, upload hook, rights); until then all work and acceptance runs on a private wiki on the live wiki's MediaWiki version.
-- Cookie Run–specific values are configuration, not code (constitution VI): the dropped ` Cookie` suffix is the prefix map's `dropSuffix`, the file-name base and file page text are wiki messages, and the `dataminer` group is an `extension.json` default a host may override. The new right and group are discussed with Cookie Run Wiki's community before rollout.
+- Cookie Run–specific values are configuration, not code (constitution VI): the dropped ` Cookie` suffix is the prefix map's `dropSuffix`, the file-name base and file page text are wiki messages, and the `dataminer` group is an `extension.json` default a host may override. No separate community discussion of the new right and group is held (maintainer decision, recorded as a SHOULD deviation in the plan).
 - If the game renames a character, its files are moved to the new name; MediaWiki follows file redirects, so existing `{{Spine}}` uses keep working until updated.
 - The 001 bot, template and dev-wiki test pages use the old `Crk_<game file ID>` names; they are moved to the new names as part of this feature, which is possible without live-page edits only because the host never opened the Spine file types on Cookie Run Wiki.
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not supported.

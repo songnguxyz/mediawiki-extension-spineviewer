@@ -10,7 +10,7 @@
 
 Every accepted skeleton/atlas passes the content check (FR-006); every texture must be PNG.
 
-## Rights and groups (extension.json defaults; host may override; discussed with the community before rollout)
+## Rights and groups (extension.json defaults; host may override)
 
 ```php
 $wgGroupPermissions['dataminer']['spine-upload'] = true;

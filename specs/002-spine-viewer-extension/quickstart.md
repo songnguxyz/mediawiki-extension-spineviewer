@@ -25,7 +25,7 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
 2. Clone the repo into `extensions/SpineViewer` and add `contracts/config.md` to `LocalSettings.php`. Remove the 001 gadget lines from `MediaWiki:Gadgets-definition`.
 3. Licence holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
 4. Interface admin: create `MediaWiki:Spine-libraries.json` from `contracts/prefix-map.md`; copy `wiki/Template/*` to the template pages.
-5. Bureaucrat: add a test user to `dataminer`. (On Cookie Run Wiki: only after the community discussion of the new right and group.)
+5. Bureaucrat: add a test user to `dataminer`.
 6. Licence holder (Echo): if saving a 4.x runtime page is refused for its ES2020 syntax, record the message (research E2).
 
 ## 1. Uploads (US2, US5)

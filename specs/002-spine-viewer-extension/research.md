@@ -19,7 +19,7 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
   `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<pin>' };`
   (contract: `contracts/runtime-page.md`). The wrapper reaches runtimes only through this registry (constitution I).
 - **Who may save**: `.js` pages in the MediaWiki namespace need `editsitejs` (interface-admin), and constitution I lets only the licence holder save runtime pages. → The licence holder needs interface-admin on the dev and the live wiki; nobody pastes on their behalf.
-- **Syntax** (**Verify**): the 4.x builds use ES2020 (`?.`, `??`). Saving them as site JS and serving them through ResourceLoader on 1.45 must be checked on the dev wiki (JS validation and minifier). If refused, record the message; any change to the build is the licence holder's (constitution I).
+- **Syntax** (expected to work, Pisces 2026-12-02; confirmed by the quickstart): the 4.x builds use ES2020 (`?.`, `??`). Saving them as site JS and serving them through ResourceLoader on 1.45 must be checked on the dev wiki (JS validation and minifier). If refused, record the message; any change to the build is the licence holder's (constitution I).
 - **CSS**: No runtime CSS is loaded. The wrapper draws its own controls (`showControls: false`, 001 R8), so `spine-player.css` of each branch (same class names, different rules) is never mixed on one page.
 
 ## E3. Pinned releases for 4.1 and 4.2 — Proposed, Verify
@@ -94,7 +94,7 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
   3. The page plays the preview from the stash URLs with the normal player.
   4. `step=save` publishes each stashed file under its planned name with `UploadFromStash`, page text from the message `spineviewer-upload-pagetext` (default `{{Spine file|game=$1|character=$2|source=datamine}}` then the licence tag; E15), and reports per-file results (FR-025).
 - **Licence dropdown**: Core `Licenses` form field (the one `Special:Upload` uses, built from `MediaWiki:Licenses`), rendered by the special page's `HTMLForm`.
-- **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`), all in `extension.json` so a host can override them. Overwrites also need core `reupload` (FR-025). The new right and group are put to Cookie Run Wiki's community before rollout (constitution VI).
+- **Rights**: `spine-upload` to group `dataminer` (`$wgGroupPermissions`), group added/removed by bureaucrats (`$wgAddGroups`/`$wgRemoveGroups`), all in `extension.json` so a host can override them. Overwrites also need core `reupload` (FR-025). No community discussion is held first: approved SHOULD deviation (plan Complexity Tracking).
 - **Shared backend**: the special page and the API module both call one `SpineUploader` service (check, save); neither duplicates logic (best practice: same functionality in API and UI).
 - **Zip limits**: entries ≤ 50, no folders deeper than one level, total unpacked ≤ `$wgMaxUploadSize`; reject anything else (edge case: zip bomb).
 - **Host dependency**: PHP `zip` extension. **Verify** on the host; if missing, the form accepts loose files only and says so.
@@ -161,6 +161,7 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 | Don't reinvent (MUST) | `WebRequest`, hooks, parser cache kept on, no Composer libraries needed. Stable libraries preferred: the muxers are a recorded SHOULD deviation (plan Complexity Tracking). |
 | Paths | Never assume `extensions/`: `extension.json` `localBasePath`/`remoteExtPath` only. |
 | Docs (MUST) | `Extension:SpineViewer` (categories, what it does, no hooks provided, dependencies: none beyond core; all config settings; compatibility policy "master"; licence split and Spine licence needed) and `Help:Extension:SpineViewer` (readers, editors, dataminers) on mediawiki.org. Drafts kept in `docs/mediawiki.org/`. |
+| Rights and groups | `spine-upload` and `dataminer` added without a prior community discussion: approved SHOULD deviation (plan Complexity Tracking). |
 | Workflow | GitHub issues and PRs (exception). Co-maintainers (SHOULD, two minimum): Pisces and `EchoManiac267` (the Spine licence holder), listed in `README.md` and on `Extension:SpineViewer`. |
 
 ## E16. Continuous integration — Resolved, Verify
