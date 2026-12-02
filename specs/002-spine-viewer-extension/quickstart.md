@@ -57,6 +57,7 @@ Expected:
 - Background picker changes the backdrop; full-screen button works (hidden on iPhone).
 - `controls="no"` shows no bar; `{{Spine}}` alone shows "no Spine file given".
 - License link opens the 3.8 notice text; console shows it once.
+- Two players of the same set on one page: network panel shows each file fetched once.
 - Network: no `api.php` request from the player; only `ext.spineViewer.runtime.38` loaded.
 - Mobile view (`?useformat=mobile`): nothing downloads until "Load animation".
 - JS off: fallback image or notice.
