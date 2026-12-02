@@ -211,7 +211,7 @@
 - [X] T076 [P] Write `docs/mediawiki.org/Help-Extension-SpineViewer.wikitext` for readers, editors and dataminers
 - [ ] T077 Publish both pages on mediawiki.org (Pisces)
 - [ ] T078 [P] Check `i18n/qqq.json` covers every key (banana) and run the right-to-left check of quickstart.md §2 (`?uselang=he`)
-- [ ] T079 Run quickstart.md §0 checks and confirm CI is green on both `REL1_45` and `REL1_47`
+- [X] T079 Run quickstart.md §0 checks and confirm CI is green on both `REL1_45` and `REL1_47`
 - [ ] T080 Update `specs/002-spine-viewer-extension/spec.md` Status, and `research.md` items marked Verify with their results
 
 ---

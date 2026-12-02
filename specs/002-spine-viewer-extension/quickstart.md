@@ -9,19 +9,19 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
    composer install && composer test
    ```
    ```bash
-   npm ci && npm test
+   npm install && npm test
    ```
    ```bash
    python3 bot/upload_spine.py --self-check
    ```
-   In a MediaWiki 1.45 checkout with the extension loaded:
+   In a MediaWiki 1.45 or 1.47 checkout with the extension loaded:
    ```bash
    composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit
    ```
    ```bash
-   php maintenance/run.php parserTests --file=extensions/SpineViewer/tests/parser/spineViewer.txt
+   php tests/parser/parserTests.php --file=extensions/SpineViewer/tests/parser/spineViewer.txt
    ```
-   QUnit: open `Special:JavaScriptTest?filter=SpineViewer` (or CI's `npm run qunit`).
+   QUnit: open `Special:JavaScriptTest?filter=SpineViewer` (or CI's `npx grunt qunit --qunit-component=SpineViewer`).
 2. Clone the repo into `extensions/SpineViewer` and add `contracts/config.md` to `LocalSettings.php`. Remove the 001 gadget lines from `MediaWiki:Gadgets-definition`.
 3. License holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
 4. Interface admin: create `MediaWiki:Spine-libraries.json` from `contracts/prefix-map.md`; copy `wiki/Template/*` to the template pages.
