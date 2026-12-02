@@ -13,6 +13,10 @@
 ### Session 2026-12-02
 
 - Q: How does runtime code for 3.8, 4.1 and 4.2 reach the wiki, given it is not committed here and only the licence holder may create or edit it? → A: As on-wiki `MediaWiki:` pages created by the licence holder (as in 001); the extension loads each one as its own ResourceLoader module. Upgrades need no host ticket.
+- Q: Where do the operating settings (who sees the player; how many players run at once) live, and who changes them? → A: In the host's site configuration (LocalSettings); each change is a ticket to the host.
+- Q: Who replaces animated GIFs of Spine characters with `{{Spine}}` in the GIF phase-out? → A: A Litmus bot job: dry run, a person reviews the diff and approves; replaced GIFs go on a list for administrators to review for deletion.
+- Q: May `Special:UploadSpine` overwrite existing files (new revisions when a game updates a character)? → A: Yes, but only for users who also hold the wiki's `reupload` right, and the preview warns which files will be overwritten; files with identical content are skipped.
+- Q: When does the extension go onto Cookie Run Wiki? → A: Once, when Milestones 1–4 are done; the gadget stays until then. Milestones 5 and 6 follow later as updates.
 
 ## Context
 
@@ -117,7 +121,8 @@ A dataminer opens `Special:UploadSpine`, drops in a skeleton, atlas and textures
 3. **Given** a set whose atlas names a texture that is neither in the set nor already on the wiki, **When** it is checked, **Then** it is refused with a message naming the texture.
 4. **Given** a skeleton whose version disagrees with the prefix map, **When** it is checked, **Then** it is refused with a message naming both versions.
 5. **Given** a confirmed preview, **When** the dataminer saves, **Then** each file is saved separately with the bot's naming and `{{Spine file|game=|character=|source=datamine}}` description; files whose content matches the current revision are skipped.
-6. **Given** one file fails to save, **When** the save finishes, **Then** the dataminer sees which files saved and which did not.
+6. **Given** a set where some files already exist with different content, **When** a dataminer with the `reupload` right checks it, **Then** the preview lists those files as "will be overwritten"; a dataminer without that right is refused with a message naming them.
+7. **Given** one file fails to save, **When** the save finishes, **Then** the dataminer sees which files saved and which did not.
 
 ---
 
@@ -135,7 +140,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 2. **Given** a reader picks a loop format, **When** the export finishes, **Then** one full loop of the current clip at 1× speed downloads, and nothing is uploaded to or stored on the wiki.
 3. **Given** a browser that cannot encode a format, **When** the reader opens the export menu, **Then** that format is shown as unsupported with a short reason.
 4. **Given** a clip hidden by the prefix map, **When** the reader opens the export menu, **Then** it cannot be exported.
-5. **Given** pages that use animated GIFs of Spine characters, **When** the phase-out runs, **Then** they use `{{Spine}}` instead and the replaced GIFs are listed on a maintenance page for deletion review.
+5. **Given** pages that use animated GIFs of Spine characters, **When** the Litmus phase-out job is reviewed and approved, **Then** they use `{{Spine}}` instead and the replaced GIFs are listed on a maintenance page for deletion review.
 
 ---
 
@@ -185,8 +190,8 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 
 #### Rollout (Milestone 4)
 
-- **FR-017**: Who sees the player MUST be a single site setting with two values: the 001 audience (administrators who opt in from preferences) and all readers. It MUST stay on the 001 audience until Esoteric confirms the licence scope (constitution I); readers outside the audience get the 001 text notice and no runtime.
-- **FR-018**: At most a set number of players (default 4, site setting) MAY animate at once on a page; others MUST wait on their first frame until clicked, and starting one beyond the cap MUST pause the least recently started one.
+- **FR-017**: Who sees the player MUST be a single setting in the host's site configuration, changed through a ticket to the host, with two values: the 001 audience (administrators who opt in from preferences) and all readers. It MUST stay on the 001 audience until Esoteric confirms the licence scope (constitution I); readers outside the audience get the 001 text notice and no runtime.
+- **FR-018**: At most a set number of players (default 4, set in the host's site configuration) MAY animate at once on a page; others MUST wait on their first frame until clicked, and starting one beyond the cap MUST pause the least recently started one.
 - **FR-019**: Under a reduced-motion preference, every player MUST start paused on its first frame with a play button (as in 001).
 - **FR-020**: Errors MUST show as a visible box naming the cause (missing skeleton or atlas; missing texture and the names tried; version with no runtime; general load error with the version used), and on save the page MUST be added to `Category:Pages with broken Spine players` for every cause the server can detect without running a runtime: missing skeleton or atlas, missing texture named in the atlas, and a version with no supported runtime.
 - **FR-021**: At rollout the 001 gadget MUST be removed or disabled (its 3.8 runtime page is replaced by, or moved by the licence holder to, the extension's 3.8 runtime page), `Template:Spine/doc` MUST document every parameter, and the editor help page MUST link it.
@@ -196,7 +201,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **FR-022**: `Special:UploadSpine` MUST require a new `spine-upload` right, granted by default to a new `dataminer` group that bureaucrats manage.
 - **FR-023**: It MUST accept several files or one `.zip` holding one set; a zip MUST be unpacked on the server and never stored as a zip, and the unpacked total MUST respect the wiki's upload size limit.
 - **FR-024**: Before saving, it MUST check that the skeleton and atlas parse, that the skeleton's version matches the prefix map for its prefix (when the map gives one), and that every texture named in the atlas is in the set or already on the wiki, and MUST show a playing preview.
-- **FR-025**: It MUST save each file separately, named by the wiki's file naming convention (see Open Questions) and described with `{{Spine file|game=|character=|source=datamine}}` exactly as the bot does, skipping files whose content matches the current revision, and MUST report which files saved if any fail.
+- **FR-025**: It MUST save each file separately, named by the wiki's file naming convention (see Open Questions) and described with `{{Spine file|game=|character=|source=datamine}}` exactly as the bot does, skipping files whose content matches the current revision. Overwriting an existing file (a new revision under the same name) MUST be allowed only when the user also holds the `reupload` right, and the preview MUST list which files would be overwritten; without that right such a set is refused with a message naming the existing files. It MUST report which files saved if any fail.
 - **FR-026**: The form MUST ask for the character name (for `character=`) and the game (from the prefix map); it MUST NOT require an approved-character list or a confirmation step for unreleased characters (constitution, Content & Asset Rules).
 
 #### Export and GIF phase-out (Milestone 6)
@@ -204,7 +209,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - **FR-027**: The player MUST offer "Save as PNG" of the current pose, and loop export as APNG, animated WebP and WebM, with a transparent or chosen background, encoded in the reader's browser and downloaded directly; nothing is uploaded or stored on the wiki.
 - **FR-028**: Loops MUST export one full cycle of the current clip at 1× speed with the current skin; formats the browser cannot encode MUST be shown as unsupported; hidden clips MUST NOT be exportable.
 - **FR-029**: Long exports MUST show progress and be cancellable.
-- **FR-030**: A maintenance list MUST collect animated GIFs of Spine characters that pages have stopped using after switching to `{{Spine}}`, for deletion review by administrators; nothing is deleted automatically.
+- **FR-030**: GIFs MUST be replaced by a Litmus bot job that runs as a dry run first and writes only after a person reviews the diff and approves (constitution, Content & Asset Rules). The replaced GIFs MUST be listed on a maintenance page for deletion review by administrators; nothing is deleted automatically.
 
 #### Licensing and code split
 
@@ -244,6 +249,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - The wiki host will install a custom extension and allow its site settings (file types, MIME mapping, upload hook, rights); until then all work and acceptance runs on a private wiki on the live wiki's MediaWiki version.
 - Until the open question on file naming is settled, the 001 convention applies: `<Prefix><game file name>` unchanged (e.g. `Crk_cookie0679.skel`), with the character only in `{{Spine file|character=}}`.
 - The 4.1 and 4.2 versions for Witch's Castle and OvenBreak are confirmed from real file headers before those branches are pinned; branch 4.0 is not supported.
+- The extension goes onto Cookie Run Wiki once, when Milestones 1–4 pass on the private wiki; the 001 gadget keeps running until that switch. Milestones 5 and 6 ship later as extension updates.
 - Opening the player to all readers waits on Esoteric's answer; until then the audience setting stays at the 001 opt-in group, and Milestones 1–3, 5 and 6 can still be built and tested in that group.
 - The bot (`bot/upload_crk.py`) stays usable after `Special:UploadSpine` arrives; generalising it to other prefixes is a small follow-up, not part of this spec.
 - APNG export needs an encoder bundled with the extension; WebM and animated WebP use what the browser offers.
