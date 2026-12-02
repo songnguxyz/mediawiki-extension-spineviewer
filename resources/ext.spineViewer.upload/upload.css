@@ -1,0 +1,32 @@
+.spineviewer-upload-files {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-block: 12px;
+}
+
+.spineviewer-upload-actions {
+	display: flex;
+	gap: 8px;
+	margin-block: 12px;
+}
+
+.spineviewer-upload-table {
+	border-collapse: collapse;
+	margin-block: 8px;
+}
+
+.spineviewer-upload-table th,
+.spineviewer-upload-table td {
+	padding: 4px 12px;
+	text-align: start;
+}
+
+.spineviewer-upload-preview {
+	margin-block: 12px;
+}
+
+.spineviewer-upload-failed {
+	color: var( --color-error, #bf3c2c );
+}

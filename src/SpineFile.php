@@ -1,0 +1,97 @@
+<?php
+
+namespace MediaWiki\Extension\SpineViewer;
+
+/**
+ * Reads the Spine version out of a skeleton and the page names out of an atlas.
+ * Pure and stateless (research E5).
+ */
+class SpineFile {
+
+	private const VERSION_REGEX = '/^\d+\.\d+\.\d+$/';
+
+	/**
+	 * @param string $bytes The start of a .skel (the first 64 bytes are enough) or a whole Spine .json
+	 * @return string|null The version such as "3.8.99", or null if this is not a Spine skeleton
+	 */
+	public static function version( string $bytes ): ?string {
+		if ( ltrim( $bytes ) !== '' && ltrim( $bytes )[0] === '{' ) {
+			return self::jsonVersion( $bytes );
+		}
+		// 4.x: two 4-byte hashes, then the version. 3.8: a hash string, then the version.
+		$candidates = [ 8 ];
+		$hashEnd = self::readString( $bytes, 0 );
+		if ( $hashEnd ) {
+			$candidates[] = $hashEnd[1];
+		}
+		foreach ( $candidates as $offset ) {
+			$read = self::readString( $bytes, $offset );
+			if ( $read && preg_match( self::VERSION_REGEX, $read[0] ) ) {
+				return $read[0];
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @param string $json
+	 * @return bool Whether the text is a JSON object with a "skeleton" member (a Spine skeleton, valid or not)
+	 */
+	public static function isSpineJson( string $json ): bool {
+		$data = json_decode( $json, true );
+		return is_array( $data ) && isset( $data['skeleton'] ) && is_array( $data['skeleton'] );
+	}
+
+	private static function jsonVersion( string $json ): ?string {
+		$data = json_decode( $json, true );
+		$version = is_array( $data ) ? ( $data['skeleton']['spine'] ?? null ) : null;
+		return is_string( $version ) && preg_match( self::VERSION_REGEX, $version ) ? $version : null;
+	}
+
+	/**
+	 * Spine binary string: varint byte count (0 = null, 1 = empty, else n - 1 bytes of UTF-8).
+	 * @return array|null [ string, offset after the string ]
+	 */
+	private static function readString( string $bytes, int $offset ): ?array {
+		$count = 0;
+		for ( $shift = 0; $shift < 35; $shift += 7 ) {
+			if ( !isset( $bytes[$offset] ) ) {
+				return null;
+			}
+			$b = ord( $bytes[$offset++] );
+			$count |= ( $b & 0x7F ) << $shift;
+			if ( !( $b & 0x80 ) ) {
+				break;
+			}
+		}
+		if ( $count < 2 || $count > 64 || $offset + $count - 1 > strlen( $bytes ) ) {
+			return null;
+		}
+		return [ substr( $bytes, $offset, $count - 1 ), $offset + $count - 1 ];
+	}
+
+	/**
+	 * Page names are the first non-blank line and each non-blank line after a blank line.
+	 * Valid when there is at least one page and each page header has a "size:" line.
+	 *
+	 * @param string $text
+	 * @return string[]|null Page names in order, or null if the atlas is not valid
+	 */
+	public static function atlasPages( string $text ): ?array {
+		$pages = [];
+		$hasSize = [];
+		$first = true;
+		foreach ( preg_split( '/\r?\n/', preg_replace( '/^\xEF\xBB\xBF/', '', $text ) ) as $line ) {
+			if ( trim( $line ) === '' ) {
+				$first = true;
+			} elseif ( $first ) {
+				$pages[] = trim( $line );
+				$hasSize[] = false;
+				$first = false;
+			} elseif ( preg_match( '/^size:\s*\d+\s*,\s*\d+\s*$/', $line ) ) {
+				$hasSize[count( $hasSize ) - 1] = true;
+			}
+		}
+		return $pages && !in_array( false, $hasSize, true ) ? $pages : null;
+	}
+}
