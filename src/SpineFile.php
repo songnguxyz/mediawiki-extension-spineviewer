@@ -117,8 +117,7 @@ class SpineFile {
 			}
 		}
 		foreach ( $pages as $page ) {
-			// @phan-suppress-next-line PhanTypePossiblyInvalidDimOffset
-			if ( $page[1] === null ) {
+			if ( ( $page[1] ?? null ) === null ) {
 				return null;
 			}
 		}
