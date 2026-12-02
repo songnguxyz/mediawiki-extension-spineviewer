@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\SpineViewer\Special;
 
+use MediaWiki\Extension\SpineViewer\PlayerHtml;
 use MediaWiki\Extension\SpineViewer\PrefixMap;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -50,13 +51,14 @@ class SpecialUploadSpine extends SpecialPage {
 				'type' => 'select', 'class' => $licenses, 'label-message' => 'spineviewer-uploadspine-license',
 			],
 		], $this->getContext() );
-		$form->setSubmitTextMsg( 'spineviewer-upload-check' )
+		// The Check and Save buttons are added by upload.js
+		$form->suppressDefaultSubmit()
 			->setSubmitCallback( static fn () => false )
 			->prepareForm();
 
 		$out->addWikiMsg( 'spineviewer-uploadspine-intro' );
 		$out->addJsConfigVars( 'wgSpineViewerDropSuffix', $suffixes );
-		$out->addModuleStyles( 'ext.spineViewer.player.styles' );
+		$out->addModuleStyles( PlayerHtml::STYLES );
 		$out->addModules( 'ext.spineViewer.upload' );
 		$out->addHTML( Html::openElement( 'div', [ 'id' => 'spineviewer-upload' ] ) );
 		$form->displayForm( false );

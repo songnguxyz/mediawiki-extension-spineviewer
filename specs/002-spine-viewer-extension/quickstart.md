@@ -26,7 +26,7 @@ Run on the private dev wiki first (MediaWiki 1.45, Vector + Timeless, MobileFron
 3. License holder (interface admin): create the three runtime pages and three notice pages per `contracts/runtime-page.md`.
 4. Interface admin: create `MediaWiki:Spine-libraries.json` from `contracts/prefix-map.md`; copy `wiki/Template/*` to the template pages.
 5. Bureaucrat: add a test user to `dataminer`.
-6. License holder (Echo): if saving a 4.x runtime page is refused for its ES2020 syntax, record the message (research E2).
+6. License holder (Echo): after saving each runtime page, run `mw.loader.using( 'ext.spineViewer.runtime.42' ).then( () => console.log( Object.keys( mw.spine.runtimes ) ) )` in the browser console; it must list the branch with no parse error (research E2).
 
 ## 1. Uploads (US2, US5)
 

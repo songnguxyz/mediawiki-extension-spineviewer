@@ -20,7 +20,7 @@ Documentation for users and wiki admins: <https://www.mediawiki.org/wiki/Extensi
    $wgSpineViewerRuntimeBranches = [ '3.8', '4.1', '4.2' ]; // add a branch only with its runtime page
    ```
 
-3. Uploads must be enabled.
+3. Uploads must be enabled. The `{{Spine}}` template uses `{{#if:}}`, so the ParserFunctions extension (bundled with MediaWiki) must be loaded.
 4. Give the wiki's Spine license holder the `interface-admin` right so they can create the runtime pages (see below).
 
 ## License

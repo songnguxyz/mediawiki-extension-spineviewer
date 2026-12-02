@@ -36,7 +36,7 @@ The extension is GPL-2.0-or-later. The Spine runtime is '''not''' part of it and
 $wgEnableUploads = true;
 $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );
 </syntaxhighlight>
-No other extension is needed. Zip files are not accepted.
+The <code>&#123;&#123;Spine&#125;&#125;</code> template uses <code>&#123;&#123;#if:&#125;&#125;</code>, so [[Extension:ParserFunctions]] must be loaded too; no other extension is needed. Zip files are not accepted.
 
 Then create, as the license holder, the runtime pages and their notice pages (<code>MediaWiki:Spine-runtimes-license-&lt;pin&gt;</code>) and <code>MediaWiki:Spine-libraries.json</code>. See <code>runtime/README.md</code> and <code>wiki/</code> in the repository.
 

@@ -19,7 +19,7 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
   `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<pin>' };`
   (contract: `contracts/runtime-page.md`). The wrapper reaches runtimes only through this registry (constitution I).
 - **Who may save**: `.js` pages in the MediaWiki namespace need `editsitejs` (interface-admin), and constitution I lets only the license holder save runtime pages. → The license holder needs interface-admin on the dev and the live wiki; nobody pastes on their behalf.
-- **Syntax** (expected to work, Pisces 2026-12-02; confirmed by the quickstart): the 4.x builds use ES2020 (`?.`, `??`). Saving them as site JS and serving them through ResourceLoader on 1.45 must be checked on the dev wiki (JS validation and minifier). If refused, record the message; any change to the build is the license holder's (constitution I).
+- **Syntax** (verified 2026-12-02 on a local 1.45 wiki): the 4.x builds use ES2022 class fields. Saving them as JS pages works, but ResourceLoader validates wiki JS (`$wgResourceLoaderValidateJS`, Peast ES2017 on 1.45, ES2019 on 1.47) and served `Parse error` instead. `RuntimeModule` therefore skips that validation for the runtime pages only, and each runtime module has its own load group so a broken page cannot break modules batched with it. The pages are interface-admin only, like site JS. No host setting needed.
 - **CSS**: No runtime CSS is loaded. The wrapper draws its own controls (`showControls: false`, 001 R8), so `spine-player.css` of each branch (same class names, different rules) is never mixed on one page.
 
 ## E3. Pinned releases for 4.1 and 4.2 — Proposed, Verify

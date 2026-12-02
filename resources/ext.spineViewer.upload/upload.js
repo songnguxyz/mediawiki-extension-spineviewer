@@ -31,9 +31,15 @@ function field( name ) {
 }
 
 // jQuery promise of mw.Api to a native one that rejects with an Error carrying the API's text.
+// A stash upload that succeeded with warnings (a duplicate of a file already on the wiki) is
+// rejected by mw.Api, but the file is stashed: that is what re-uploading the same set looks like.
 function native( promise ) {
 	return new Promise( ( resolve, reject ) => {
 		promise.then( resolve, ( code, result ) => {
+			if ( result && result.upload && result.upload.result === 'Success' && result.upload.filekey ) {
+				resolve( result );
+				return;
+			}
 			reject( new Error( ( result && result.error && result.error.info ) || String( code ) ) );
 		} );
 	} );
@@ -135,7 +141,7 @@ function main() {
 	}
 
 	function preview( result ) {
-		// Play the picked files from the browser: Special:UploadStash refuses to serve files over 1 MiB.
+		// Play the picked files from the browser: Special:UploadStash serves at most 1 MiB.
 		const local = result.files.map( ( f ) => {
 			const file = input.files[ keys.indexOf( f.filekey ) ];
 			return Object.assign( {}, f, { previewUrl: file ? URL.createObjectURL( file ) : f.previewUrl } );

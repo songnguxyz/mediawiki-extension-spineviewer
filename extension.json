@@ -140,18 +140,21 @@
 		},
 		"ext.spineViewer.runtime.38": {
 			"class": "MediaWiki\\Extension\\SpineViewer\\RuntimeModule",
+			"group": "spineviewer-runtime-38",
 			"scripts": [
 				"MediaWiki:Spine-runtime-3.8.js"
 			]
 		},
 		"ext.spineViewer.runtime.41": {
 			"class": "MediaWiki\\Extension\\SpineViewer\\RuntimeModule",
+			"group": "spineviewer-runtime-41",
 			"scripts": [
 				"MediaWiki:Spine-runtime-4.1.js"
 			]
 		},
 		"ext.spineViewer.runtime.42": {
 			"class": "MediaWiki\\Extension\\SpineViewer\\RuntimeModule",
+			"group": "spineviewer-runtime-42",
 			"scripts": [
 				"MediaWiki:Spine-runtime-4.2.js"
 			]
@@ -159,9 +162,6 @@
 		"ext.spineViewer.player.styles": {
 			"styles": [
 				"ext.spineViewer.player/player.css"
-			],
-			"dependencies": [
-				"codex-styles"
 			]
 		},
 		"ext.spineViewer.player": {
@@ -218,7 +218,8 @@
 				"mediawiki.api",
 				"mediawiki.util",
 				"ext.spineViewer.player",
-				"ext.spineViewer.player.styles"
+				"ext.spineViewer.player.styles",
+				"codex-styles"
 			],
 			"messages": [
 				"spineviewer-upload-files",

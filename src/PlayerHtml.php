@@ -12,7 +12,8 @@ use MediaWiki\Message\Message;
 class PlayerHtml {
 
 	public const MODULES = [ 'ext.spineViewer.player' ];
-	public const STYLES = [ 'ext.spineViewer.player.styles' ];
+	/** Styles-only modules: OutputPage drops a module with dependencies from the styles queue */
+	public const STYLES = [ 'codex-styles', 'ext.spineViewer.player.styles' ];
 
 	/**
 	 * @param array $sets Results of SetResolver::resolve()
