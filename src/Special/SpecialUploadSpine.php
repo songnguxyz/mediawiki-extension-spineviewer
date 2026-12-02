@@ -60,7 +60,9 @@ class SpecialUploadSpine extends SpecialPage {
 		$out->addJsConfigVars( 'wgSpineViewerDropSuffix', $suffixes );
 		$out->addModuleStyles( PlayerHtml::STYLES );
 		$out->addModules( 'ext.spineViewer.upload' );
-		$out->addHTML( Html::openElement( 'div', [ 'id' => 'spineviewer-upload' ] ) );
+		$out->addHTML( Html::openElement( 'div', [
+			'id' => 'spineviewer-upload', 'class' => 'spineviewer-upload',
+		] ) );
 		$form->displayForm( false );
 		$out->addHTML( Html::closeElement( 'div' ) );
 	}

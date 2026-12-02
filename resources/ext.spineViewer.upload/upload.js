@@ -51,7 +51,7 @@ function main() {
 	const suffixes = mw.config.get( 'wgSpineViewerDropSuffix' ) || {};
 	const input = make( 'input' );
 	const cls = 'cdx-button cdx-button--action-progressive';
-	const checkBtn = make( 'button', cls, msg( 'spineviewer-upload-check' ) );
+	const checkBtn = make( 'button', cls + ' cdx-button--weight-primary', msg( 'spineviewer-upload-check' ) );
 	const saveBtn = make( 'button', cls, msg( 'spineviewer-upload-save' ) );
 	const out = make( 'div', 'spineviewer-upload-out' );
 	let keys = null; // stash keys of the set; null until the picked files are stashed
@@ -168,16 +168,22 @@ function main() {
 		if ( result.result !== 'ok' ) {
 			const list = make( 'ul', 'spineviewer-upload-refused' );
 			result.reasons.forEach( ( r ) => list.appendChild( make( 'li', '', r ) ) );
-			out.append( make( 'p', '', msg( 'spineviewer-upload-refused' ) ), list );
+			const box = make( 'div', 'cdx-message cdx-message--block cdx-message--error' );
+			const content = make( 'div', 'cdx-message__content' );
+			content.append( make( 'p', '', msg( 'spineviewer-upload-refused' ) ), list );
+			box.append( make( 'span', 'cdx-message__icon' ), content );
+			out.append( box );
 			return Promise.resolve();
 		}
-		const table = make( 'table', 'wikitable spineviewer-upload-table' );
+		const wrapper = make( 'div', 'cdx-table__table-wrapper' );
+		const table = make( 'table', 'cdx-table__table spineviewer-upload-table' );
 		result.files.forEach( ( f ) => {
 			const row = table.insertRow();
 			row.insertCell().textContent = f.name;
 			row.insertCell().textContent = msg( 'spineviewer-upload-action-' + f.action );
 		} );
-		out.append( make( 'p', '', msg( 'spineviewer-upload-planned' ) ), table );
+		wrapper.appendChild( table );
+		out.append( make( 'p', '', msg( 'spineviewer-upload-planned' ) ), wrapper );
 		saveBtn.disabled = false;
 		return preview( result );
 	}

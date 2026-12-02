@@ -42,9 +42,15 @@ QUnit.test( 'setOptions: picker only for several sets, failed sets disabled', ( 
 	assert.deepEqual(
 		h.setOptions( [ { name: 'one' }, { name: 'two', error: 'missing' } ] ),
 		[
-			{ value: '0', label: 'one', disabled: false },
-			{ value: '1', label: 'two', disabled: true }
+			{ value: '0', label: 'one', title: 'one', disabled: false },
+			{ value: '1', label: 'two', title: 'two', disabled: true }
 		]
+	);
+	assert.deepEqual(
+		h.setOptions( [ { name: 'Crk Bou default spine' }, { name: 'Crk Bou portrait spine' } ] )
+			.map( ( o ) => o.label ),
+		[ 'default', 'portrait' ],
+		'shows only the set name'
 	);
 } );
 

@@ -76,14 +76,27 @@
 	 * Entries of the set picker; empty when there is nothing to pick.
 	 *
 	 * @param {Object[]} sets data-spine sets
-	 * @return {Array<{value: string, label: string, disabled: boolean}>}
+	 * @return {Array<{value: string, label: string, title: string, disabled: boolean}>}
 	 */
 	function setOptions( sets ) {
 		if ( !sets || sets.length < 2 ) {
 			return [];
 		}
+		const words = sets.map( ( s ) => s.name.split( ' ' ) );
+		// How many words all names share at the start, then at the end (without overlapping).
+		const shared = ( lists ) => {
+			const first = lists[ 0 ];
+			const i = first.findIndex( ( word, n ) => lists.some( ( w ) => w[ n ] !== word ) );
+			return i < 0 ? first.length : i;
+		};
+		const head = shared( words );
+		const tail = shared( words.map( ( w ) => w.slice( head ).reverse() ) );
+		// Only what differs between the sets ("default", "portrait"); the full name is the tooltip.
 		return sets.map( ( s, i ) => ( {
-			value: String( i ), label: s.name, disabled: !!s.error
+			value: String( i ),
+			label: words[ i ].slice( head, words[ i ].length - tail ).join( ' ' ) || s.name,
+			title: s.name,
+			disabled: !!s.error
 		} ) );
 	}
 

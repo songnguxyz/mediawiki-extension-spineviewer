@@ -440,10 +440,26 @@ function make( tag, className, text ) {
 	return node;
 }
 
-function field( labelText, control ) {
-	const label = make( 'label', 'spine-export-field' );
-	label.append( make( 'span', '', labelText ), control );
-	return label;
+// Codex CSS-only field: label above the control. "target" is the element the label names.
+function field( labelText, target, ...more ) {
+	const id = 'spine-export-' + labelText.replace( /\W+/g, '-' ).toLowerCase();
+	const label = make( 'label', 'cdx-label__label' );
+	const wrap = make( 'div', 'cdx-field' );
+	const control = make( 'div', 'cdx-field__control spine-export-control' );
+	label.htmlFor = id;
+	target.id = id;
+	label.append( make( 'span', 'cdx-label__label__text', labelText ) );
+	control.append( target, ...more );
+	wrap.append( make( 'div', 'cdx-label' ), control );
+	wrap.firstChild.append( label );
+	return wrap;
+}
+
+function message( type, text ) {
+	const box = make( 'div', 'cdx-message cdx-message--block cdx-message--' + type );
+	box.setAttribute( 'role', type === 'error' ? 'alert' : 'status' );
+	box.append( make( 'span', 'cdx-message__icon' ), make( 'div', 'cdx-message__content', text ) );
+	return box;
 }
 
 function select( options, value ) {
@@ -487,14 +503,19 @@ function open( ctx ) {
 		return;
 	}
 	const time = scene.currentTime();
-	const dialog = make( 'dialog', 'cdx-dialog spine-export-dialog' );
-	const head = make( 'header', 'cdx-dialog__header' );
-	const close = make( 'button', 'cdx-button cdx-button--weight-quiet cdx-button--icon-only', '×' );
+	// Codex dialog markup (CSS only): the backdrop is the native <dialog>, so Esc and focus work.
+	const dialog = make( 'dialog', 'cdx-dialog-backdrop spine-dialog' );
+	const box = make( 'div', 'cdx-dialog cdx-dialog--dividers cdx-dialog--horizontal-actions' );
+	const head = make( 'header', 'cdx-dialog__header cdx-dialog__header--default' );
+	const close = make( 'button', 'cdx-button cdx-button--weight-quiet cdx-button--icon-only cdx-dialog__header__close-button', '×' );
 	const body = make( 'div', 'cdx-dialog__body' );
+	const footer = make( 'footer', 'cdx-dialog__footer cdx-dialog__footer--default' );
+	const actions = make( 'div', 'cdx-dialog__footer__actions' );
+	const notes = make( 'div', 'spine-export-notes' );
 	const status = make( 'p', 'spine-export-status' );
-	const progress = make( 'progress' );
-	const start = make( 'button', 'cdx-button cdx-button--action-progressive', msg( 'spineviewer-export-start' ) );
-	const cancel = make( 'button', 'cdx-button', msg( 'spineviewer-export-cancel' ) );
+	const progress = make( 'div', 'cdx-progress-bar cdx-progress-bar--block' );
+	const start = make( 'button', 'cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-dialog__footer__primary-action', msg( 'spineviewer-export-start' ) );
+	const cancel = make( 'button', 'cdx-button cdx-dialog__footer__default-action', msg( 'spineviewer-export-cancel' ) );
 	let controller;
 
 	const webmOk = !!getWebmMime();
@@ -521,8 +542,9 @@ function open( ctx ) {
 	} ) );
 	const matching = Object.keys( ctx.backgrounds ).find( ( k ) => ctx.backgrounds[ k ] === ctx.background );
 	const bg = select( bgOptions, matching || 'custom' );
-	const color = make( 'input' );
+	const color = make( 'input', 'spine-color' );
 	color.type = 'color';
+	color.setAttribute( 'aria-label', msg( 'spineviewer-background-custom' ) );
 	color.value = /^#[0-9a-f]{6}$/i.test( ctx.background || '' ) ? ctx.background : '#ffffff';
 
 	function backgroundValue() {
@@ -535,9 +557,16 @@ function open( ctx ) {
 		if ( format.options[ format.selectedIndex ].disabled ) {
 			format.value = 'apng';
 		}
-		const unsupported = [ 'WebP', 'WebM' ].filter( ( _, i ) => format.options[ i + 1 ].disabled );
-		status.textContent = unsupported.length ?
-			msg( 'spineviewer-export-unsupported', unsupported.join( ', ' ) ) : '';
+		const reasons = [];
+		if ( format.options[ 1 ].disabled ) {
+			reasons.push( 'spineviewer-export-webp-browser' );
+		}
+		if ( !webmOk ) {
+			reasons.push( 'spineviewer-export-webm-browser' );
+		} else if ( format.options[ 2 ].disabled ) {
+			reasons.push( 'spineviewer-export-webm-background' );
+		}
+		notes.replaceChildren( ...( ctx.kind === 'png' ? [] : reasons ).map( ( k ) => message( 'warning', msg( k ) ) ) );
 	}
 
 	function end() {
@@ -554,13 +583,16 @@ function open( ctx ) {
 		end();
 	} );
 	const title = make( 'h2', 'cdx-dialog__header__title', msg( 'spineviewer-export-title' ) );
-	dialog.setAttribute( 'aria-labelledby', 'spine-export-title' );
+	box.setAttribute( 'role', 'dialog' );
+	box.setAttribute( 'aria-modal', 'true' );
+	box.setAttribute( 'aria-labelledby', 'spine-export-title' );
 	title.id = 'spine-export-title';
-	head.append( title, close );
+	head.append( make( 'div', 'cdx-dialog__header__title-group' ), close );
+	head.firstChild.append( title );
 	if ( ctx.kind !== 'png' ) {
 		body.append( field( msg( 'spineviewer-export-format' ), format ), field( msg( 'spineviewer-export-fps' ), fps ) );
 	}
-	body.append( field( msg( 'spineviewer-export-size' ), size ), field( msg( 'spineviewer-export-background' ), bg ), color );
+	body.append( field( msg( 'spineviewer-export-size' ), size ), field( msg( 'spineviewer-export-background' ), bg, color ) );
 	bg.addEventListener( 'change', note );
 	color.addEventListener( 'input', () => {
 		bg.value = 'custom';
@@ -569,7 +601,6 @@ function open( ctx ) {
 
 	start.type = 'button';
 	cancel.type = 'button';
-	cancel.hidden = true;
 	progress.hidden = true;
 	start.addEventListener( 'click', () => {
 		const f = ctx.kind === 'png' ? 'png' : format.value;
@@ -585,12 +616,10 @@ function open( ctx ) {
 		};
 		controller = new AbortController();
 		start.disabled = true;
-		cancel.hidden = false;
 		progress.hidden = false;
-		progress.value = 0;
 		status.textContent = '';
+		status.removeAttribute( 'role' );
 		run( ctx, scene, view, opts, controller.signal, ( p ) => {
-			progress.value = p;
 			status.textContent = msg( 'spineviewer-export-progress', Math.round( p * 100 ) );
 		} ).then( ( blob ) => {
 			download( blob, ctx.name + '.' + extensions[ f ] );
@@ -600,13 +629,30 @@ function open( ctx ) {
 				msg( e.key || 'spineviewer-export-failed', e.message );
 			status.setAttribute( 'role', 'alert' );
 			start.disabled = false;
-			cancel.hidden = true;
 			progress.hidden = true;
 		} );
 	} );
-	cancel.addEventListener( 'click', () => controller.abort() );
-	body.append( progress, status, start, cancel );
-	dialog.append( head, body );
+	// Cancel stops a save in progress; otherwise it closes the dialog.
+	cancel.addEventListener( 'click', () => {
+		if ( start.disabled ) {
+			controller.abort();
+		} else {
+			end();
+		}
+	} );
+	progress.append( make( 'div', 'cdx-progress-bar__bar' ) );
+	progress.setAttribute( 'role', 'progressbar' );
+	progress.setAttribute( 'aria-label', msg( 'spineviewer-export-title' ) );
+	actions.append( start, cancel );
+	footer.append( actions );
+	body.append( notes, progress, status );
+	box.append( head, body, footer );
+	dialog.append( box );
+	dialog.addEventListener( 'click', ( e ) => {
+		if ( e.target === dialog && !start.disabled ) {
+			end();
+		}
+	} );
 	dialog.addEventListener( 'close', () => {
 		if ( controller ) {
 			controller.abort();

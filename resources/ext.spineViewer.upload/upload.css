@@ -1,8 +1,8 @@
 .spineviewer-upload-files {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
 	margin-block: 12px;
 }
 
@@ -12,15 +12,27 @@
 	margin-block: 12px;
 }
 
-.spineviewer-upload-table {
-	border-collapse: collapse;
-	margin-block: 8px;
+/* Form and results side by side on wide screens, one column on phones */
+@media ( min-width: 960px ) {
+	.spineviewer-upload {
+		display: grid;
+		grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1fr );
+		gap: 24px;
+		align-items: start;
+	}
+
+	.spineviewer-upload-out {
+		grid-column: 2;
+		grid-row: 1;
+	}
 }
 
-.spineviewer-upload-table th,
-.spineviewer-upload-table td {
-	padding: 4px 12px;
-	text-align: start;
+.spineviewer-upload-out > p:first-child {
+	margin-block-start: 0;
+}
+
+.spineviewer-upload-table {
+	margin-block: 8px;
 }
 
 .spineviewer-upload-preview {

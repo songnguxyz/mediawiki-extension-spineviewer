@@ -49,6 +49,9 @@ function select( label, options, value, onchange ) {
 		const opt = make( 'option', '', o.label );
 		opt.value = o.value;
 		opt.disabled = !!o.disabled;
+		if ( o.title ) {
+			opt.title = o.title;
+		}
 		sel.appendChild( opt );
 	} );
 	sel.value = value;
@@ -87,21 +90,33 @@ function dispose( player ) {
 	}
 }
 
-// One shared <dialog> in Codex markup, filled on each open.
+// One shared <dialog> in Codex markup (CSS only), filled on each open. The <dialog> is the
+// backdrop, so Esc and focus handling stay native.
 function showLicense( opener, text ) {
 	if ( !dialog ) {
 		const id = 'spine-license-title';
-		const head = make( 'header', 'cdx-dialog__header' );
+		const box = make( 'div', 'cdx-dialog cdx-dialog--dividers' );
+		const head = make( 'header', 'cdx-dialog__header cdx-dialog__header--default' );
+		const group = make( 'div', 'cdx-dialog__header__title-group' );
 		const title = make( 'h2', 'cdx-dialog__header__title', msg( 'spineviewer-license-link' ) );
-		const close = make( 'button', 'cdx-button cdx-button--weight-quiet cdx-button--icon-only', '×' );
-		dialog = make( 'dialog', 'cdx-dialog spine-license-dialog' );
-		dialog.setAttribute( 'aria-labelledby', id );
+		const close = make( 'button', 'cdx-button cdx-button--weight-quiet cdx-button--icon-only cdx-dialog__header__close-button', '×' );
+		dialog = make( 'dialog', 'cdx-dialog-backdrop spine-dialog' );
+		box.setAttribute( 'role', 'dialog' );
+		box.setAttribute( 'aria-modal', 'true' );
+		box.setAttribute( 'aria-labelledby', id );
 		title.id = id;
 		close.type = 'button';
 		close.setAttribute( 'aria-label', msg( 'spineviewer-close' ) );
 		close.addEventListener( 'click', () => dialog.close() );
-		head.append( title, close );
-		dialog.append( head, make( 'div', 'cdx-dialog__body' ) );
+		group.append( title );
+		head.append( group, close );
+		box.append( head, make( 'div', 'cdx-dialog__body' ) );
+		dialog.append( box );
+		dialog.addEventListener( 'click', ( e ) => {
+			if ( e.target === dialog ) {
+				dialog.close();
+			}
+		} );
 		dialog.addEventListener( 'close', () => {
 			if ( dialog.opener ) {
 				dialog.opener.focus();
@@ -245,6 +260,7 @@ function buildBar( s ) {
 		}
 		refresh( s );
 	} );
+	s.playButton.classList.add( 'cdx-button--action-progressive', 'cdx-button--weight-primary' );
 	bar.appendChild( s.playButton );
 	if ( setOptions.length ) {
 		bar.appendChild( select( msg( 'spineviewer-set' ), setOptions, String( s.idx ), ( v ) => loadSet( s, +v ) ) );
@@ -269,8 +285,10 @@ function buildBar( s ) {
 		s.loop = !s.loop;
 		s.ended = false;
 		loop.setAttribute( 'aria-pressed', String( s.loop ) );
+		loop.classList.toggle( 'cdx-toggle-button--toggled-on', s.loop );
 		s.player.animationState.getCurrent( 0 ).loop = s.loop;
 	} );
+	loop.className = 'cdx-toggle-button cdx-toggle-button--framed cdx-toggle-button--toggled-on';
 	loop.setAttribute( 'aria-pressed', 'true' );
 	bar.appendChild( loop );
 	bar.appendChild( backgroundControls( s ) );
