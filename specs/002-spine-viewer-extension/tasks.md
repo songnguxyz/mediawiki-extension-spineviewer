@@ -123,7 +123,7 @@
 - [X] T043 [US3] Extend `src/SetResolver.php` and `src/Hooks/ParserHooks.php`: per-set branch for `sets=`, preview-only warning (`ParserOptions::getIsPreview()`), `hide` patterns, `animation=` naming a hidden clip → "unknown clip" error, broken-map warning in preview with header fallback — data-model.md `Player.warning`, `Player.sets[i].hide`, `Player.sets[i].branch`
 - [X] T044 [US3] Extend `resources/ext.spineViewer.player/player.js`: load only the branch modules the page's players start, apply `hide` and `pma` per set, license dialog follows the set's branch — data-model.md `Player.sets[i].hide`, `Player.sets[i].pma`
 - [X] T045 [P] [US3] Write `wiki/MediaWiki/Spine-libraries.json` per contracts/prefix-map.md (with `dropSuffix`) and `wiki/MediaWiki/Editnotice-8-Spine-libraries.json.wikitext` (changes apply as pages re-render; purge to see them) — data-model.md `Prefix map.key`, `Prefix map.game`, `Prefix map.spine`, `Prefix map.hide`, `Prefix map.premultipliedAlpha`, `Prefix map.dropSuffix`
-- [ ] T046 [US3] Verify research E3 (Pisces): read the version of one real `Crwc_` and one `Crob_` skeleton with `SpineFile`, and their alpha mode; record in `research.md` E3 and set `premultipliedAlpha` in the map
+- [X] T046 [US3] Verify research E3 (Pisces): read the version of one real `Crwc_` and one `Crob_` skeleton with `SpineFile`, and their alpha mode; record in `research.md` E3 and set `premultipliedAlpha` in the map
 - [ ] T047 [US3] On the dev wiki (EchoManiac267): create the 4.1 and 4.2 runtime and notice pages from the bundle; then run quickstart.md §3 in Chrome, Firefox and Safari and record in `checklists/acceptance-dev.md` (SC-002, SC-003)
 
 **Checkpoint**: Multi-game pages work; adding a prefix needs no code change.

@@ -5,7 +5,7 @@ Edited by interface admins (`editsitejson`). Validated on save (FR-015).
 ```json
 {
   "Crk_":  { "game": "Cookie Run: Kingdom",        "spine": "3.8", "dropSuffix": " Cookie", "hide": [ "^backup/", "^test" ] },
-  "Crob_": { "game": "Cookie Run: OvenBreak",      "spine": "4.2", "dropSuffix": " Cookie", "premultipliedAlpha": true },
+  "Crob_": { "game": "Cookie Run: OvenBreak",      "spine": "4.2", "dropSuffix": " Cookie" },
   "Crwc_": { "game": "Cookie Run: Witch's Castle", "spine": "4.1", "dropSuffix": " Cookie" }
 }
 ```

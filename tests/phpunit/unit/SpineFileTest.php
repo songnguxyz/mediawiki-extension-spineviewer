@@ -71,6 +71,13 @@ class SpineFileTest extends MediaWikiUnitTestCase {
 		$this->assertSame( [ 'a.png', 'b.png', 'c.png' ], SpineFile::atlasPages( $atlas ) );
 	}
 
+	public function testAtlasIndentedPageHeader() {
+		// Layout seen in a real 4.2 export: page header lines indented with a tab.
+		$atlas = "boss.png\n\tsize: 2046, 2041\n\tfilter: Linear, Linear\n\tscale: 0.98\n03\n\tbounds: 935, 385, 233, 212\n";
+		$this->assertSame( [ 'boss.png' ], SpineFile::atlasPages( $atlas ) );
+		$this->assertSame( [ [ 2046, 2041 ] ], SpineFile::atlasSizes( $atlas ) );
+	}
+
 	public function testAtlasInvalid() {
 		// Second page has no page-level size: (the indented region size does not count)
 		$this->assertNull( SpineFile::atlasPages( "a.png\nsize: 8,8\n\nb.png\nformat: RGBA8888\nr\n  size: 1, 1\n" ) );

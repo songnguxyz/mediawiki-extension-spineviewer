@@ -99,13 +99,19 @@ class SpineFile {
 	private static function parseAtlas( string $text ): ?array {
 		$pages = [];
 		$first = true;
+		// Page header: the "key: value" lines right after the page name, up to the first region name.
+		// Some exporters indent them, and 3.8 regions have their own indented "size:", so position decides.
+		$header = false;
 		foreach ( preg_split( '/\r?\n/', preg_replace( '/^\xEF\xBB\xBF/', '', $text ) ) as $line ) {
 			if ( trim( $line ) === '' ) {
 				$first = true;
 			} elseif ( $first ) {
 				$pages[] = [ trim( $line ), null, null ];
 				$first = false;
-			} elseif ( preg_match( '/^size:\s*(\d+)\s*,\s*(\d+)\s*$/', $line, $m ) ) {
+				$header = true;
+			} elseif ( $header && !str_contains( $line, ':' ) ) {
+				$header = false;
+			} elseif ( $header && preg_match( '/^\s*size:\s*(\d+)\s*,\s*(\d+)\s*$/', $line, $m ) ) {
 				$pages[count( $pages ) - 1][1] = (int)$m[1];
 				$pages[count( $pages ) - 1][2] = (int)$m[2];
 			}
