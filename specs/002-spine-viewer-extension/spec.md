@@ -289,5 +289,5 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP or We
 - APNG and animated WebP are assembled by small muxers shipped with the extension, adapted from SKeyDB (`src/features/database/sprite/runtime/animated-image-export.ts`, MIT, commit `b632b05`) with its copyright notice kept; per-frame PNG/WebP and WebM encoding uses what the browser offers. MIT is compatible with the extension's GPL-2.0-or-later.
 - If running several runtime branches on one page fails in practice, each player may run isolated in its own frame as a fallback, at a higher cost on pages with many players.
 - The extension targets the MediaWiki version of the live wiki (1.45 now, 1.47 LTS after the planned upgrade).
-- Publishing the extension for other wikis is out of scope; each such wiki would need its own Spine license holder to add the runtimes.
+- The extension is published for any wiki (GitHub, `Extension:SpineViewer` on mediawiki.org; constitution VI), but it ships no runtime: each wiki that uses it needs its own Spine license holder to create the runtime pages.
 
