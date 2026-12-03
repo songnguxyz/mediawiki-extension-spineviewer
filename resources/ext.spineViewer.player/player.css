@@ -116,15 +116,21 @@
 }
 
 .spine-zoom-reset {
-	min-width: 4.5em;
+	min-width: 3.5em;
 }
 
 .spine-license-link {
 	text-decoration: none;
 }
 
+.spine-menu__actions {
+	display: flex;
+	flex-direction: column;
+}
+
 .spine-menu {
 	position: relative;
+	min-width: 0;
 }
 
 .spine-menu__summary {
@@ -132,6 +138,7 @@
 	align-items: center;
 	gap: 4px;
 	max-width: 10em;
+	min-width: 0;
 	list-style: none;
 	cursor: pointer;
 }
@@ -197,6 +204,10 @@
 .spine-tools__row:last-child .spine-menu__list {
 	inset-block-end: 100%;
 	inset-inline-end: 0;
+}
+
+.spine-tools__row:last-child .spine-tools__group:first-child .spine-menu__list {
+	inset-inline: 0 auto;
 }
 
 .spine-menu__title,

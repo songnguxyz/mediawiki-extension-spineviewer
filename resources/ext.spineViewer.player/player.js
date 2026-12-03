@@ -93,16 +93,14 @@ function showLicense( opener, text ) {
 }
 
 function licenseLink( runtime ) {
-	const a = make( 'a', 'cdx-button cdx-button--icon-only spine-license-link' );
-	const label = msg( 'spineviewer-license-link' );
-	a.setAttribute( 'aria-label', label );
-	a.title = label;
-	a.append( controls.icon( 'cdxIconInfo' ) );
+	const a = make( 'a', 'cdx-button cdx-button--weight-quiet spine-menu__item spine-license-link' );
+	a.append( controls.icon( 'cdxIconInfo' ), make( 'span', '', msg( 'spineviewer-license-link' ) ) );
 	if ( runtime.notice ) {
 		a.href = '#';
 		a.addEventListener( 'click', ( e ) => {
 			e.preventDefault();
-			showLicense( a, runtime.notice );
+			// The link sits in a menu that closes, so focus returns to the menu's button
+			showLicense( a.closest( 'details' ).querySelector( 'summary' ), runtime.notice );
 		} );
 	} else {
 		a.href = mw.util.getUrl( 'MediaWiki:Spine-runtimes-license-' + runtime.release );

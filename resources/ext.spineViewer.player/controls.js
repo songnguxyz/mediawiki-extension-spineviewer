@@ -77,13 +77,21 @@ function menu( o ) {
 	const buttons = [];
 
 	summary.title = o.title;
-	if ( o.caption ) {
+	if ( o.icon ) {
+		// A menu of actions: just an icon
+		summary.className = 'cdx-button cdx-button--icon-only spine-menu__summary';
+		summary.setAttribute( 'aria-label', o.title );
+		summary.append( icon( o.icon ) );
+	} else if ( o.caption ) {
 		// A small caption over the value tells the menus apart without hovering
 		const text = make( 'span', 'spine-menu__text' );
 		text.append( make( 'span', 'spine-menu__caption', o.title ), value );
 		summary.append( text, icon( 'cdxIconExpand' ) );
 	} else {
-		summary.append( value, icon( 'cdxIconExpand' ) );
+		summary.append( value );
+		if ( !o.noChevron ) {
+			summary.append( icon( 'cdxIconExpand' ) );
+		}
 	}
 	list.setAttribute( 'role', 'group' );
 	list.setAttribute( 'aria-label', o.title );
@@ -118,6 +126,9 @@ function menu( o ) {
 	}
 
 	function update( selected, current ) {
+		if ( o.icon ) {
+			return;
+		}
 		buttons.forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.value === selected ) ) );
 		summary.setAttribute( 'aria-label', msg( 'spineviewer-control-current', o.title, current ) );
 		if ( o.swatch ) {
@@ -177,7 +188,7 @@ function backgroundMenu( s ) {
 	let pick = s.data.background ? 'custom' : 'transparent';
 	const colorOf = ( k ) => ( k === 'custom' ? color.value : h.BACKGROUNDS[ k ] );
 	const m = menu( {
-		title: msg( 'spineviewer-background' ),
+		title: msg( 'spineviewer-background' ), noChevron: true,
 		items: [ 'transparent', 'light', 'dark', 'custom' ].map( ( k ) => ( {
 			value: k, label: msg( 'spineviewer-background-' + k ), keepOpen: k === 'custom'
 		} ) ),
@@ -222,11 +233,46 @@ function clipMenu( s, onPick ) {
 	return m.node;
 }
 
+function actionItem( iconName, label, tag ) {
+	const el = make( tag || 'button', 'cdx-button cdx-button--weight-quiet spine-menu__item' );
+	if ( !tag ) {
+		el.type = 'button';
+	}
+	el.append( icon( iconName ), make( 'span', '', label ) );
+	return el;
+}
+
+// Loop, the two exports and the license: the actions that are not needed while watching.
+function moreMenu( s, api ) {
+	const box = make( 'div', 'spine-menu__actions' );
+	const loop = actionItem( 'cdxIconReload', msg( 'spineviewer-loop' ) );
+	const m = menu( { title: msg( 'spineviewer-more' ), icon: 'cdxIconEllipsis', extra: box } );
+	const run = ( fn ) => () => {
+		closeMenu( m.node );
+		fn();
+	};
+	loop.setAttribute( 'aria-pressed', 'true' );
+	loop.addEventListener( 'click', () => {
+		s.loop = !s.loop;
+		s.ended = false;
+		loop.setAttribute( 'aria-pressed', String( s.loop ) );
+		s.player.animationState.getCurrent( 0 ).loop = s.loop;
+	} );
+	const png = actionItem( 'cdxIconImage', msg( 'spineviewer-save-png' ) );
+	png.addEventListener( 'click', run( () => api.openExport( s, 'png' ) ) );
+	const gif = actionItem( 'cdxIconDownload', msg( 'spineviewer-save-loop' ) );
+	gif.addEventListener( 'click', run( () => api.openExport( s, 'loop' ) ) );
+	const info = api.licenseLink( s.runtime );
+	info.addEventListener( 'click', () => closeMenu( m.node ) );
+	box.append( loop, png, gif, info );
+	return m.node;
+}
+
 /**
  * Build the controls of a ready player.
  *
  * @param {Object} s Player state
- * @param {Object} api refresh, loadSet, openExport, licenseLink, onViewChange
+ * @param {Object} api refresh, loadSet, openExport, licenseLink( runtime ), onViewChange
  * @return {HTMLElement}
  */
 function build( s, api ) {
@@ -287,15 +333,8 @@ function build( s, api ) {
 		s.view = viewport.FITTED;
 		api.onViewChange();
 	} );
-	left.append(
-		s.playButton,
-		iconButton( 'cdxIconZoomOut', msg( 'spineviewer-zoom-out' ), () => zoomBy( 0.8 ) ),
-		s.zoomReset,
-		iconButton( 'cdxIconZoomIn', msg( 'spineviewer-zoom-in' ), () => zoomBy( 1.25 ) )
-	);
-
 	const speed = menu( {
-		title: msg( 'spineviewer-speed' ),
+		title: msg( 'spineviewer-speed' ), noChevron: true,
 		items: [ '0.25', '0.5', '1', '2' ].map( ( v ) => ( { value: v, label: v + '×' } ) ),
 		selected: '1', current: '1×',
 		onPick: ( v ) => {
@@ -304,17 +343,13 @@ function build( s, api ) {
 			speed.update( v, v + '×' );
 		}
 	} );
-	const loop = iconButton( 'cdxIconReload', msg( 'spineviewer-loop' ), () => {
-		s.loop = !s.loop;
-		s.ended = false;
-		loop.setAttribute( 'aria-pressed', String( s.loop ) );
-		loop.classList.toggle( 'cdx-toggle-button--toggled-on', s.loop );
-		s.player.animationState.getCurrent( 0 ).loop = s.loop;
-	} );
-	loop.className = 'cdx-toggle-button cdx-toggle-button--framed cdx-toggle-button--icon-only ' +
-		'cdx-toggle-button--toggled-on';
-	loop.setAttribute( 'aria-pressed', 'true' );
-	right.append( speed.node, loop, backgroundMenu( s ) );
+	left.append( s.playButton, speed.node );
+	right.append(
+		iconButton( 'cdxIconZoomOut', msg( 'spineviewer-zoom-out' ), () => zoomBy( 0.8 ) ),
+		s.zoomReset,
+		iconButton( 'cdxIconZoomIn', msg( 'spineviewer-zoom-in' ), () => zoomBy( 1.25 ) ),
+		backgroundMenu( s )
+	);
 	if ( document.fullscreenEnabled ) {
 		const full = iconButton( 'cdxIconFullscreen', msg( 'spineviewer-fullscreen' ), () => {
 			if ( document.fullscreenElement === s.el ) {
@@ -328,11 +363,7 @@ function build( s, api ) {
 		} );
 		right.append( full );
 	}
-	right.append(
-		iconButton( 'cdxIconImage', msg( 'spineviewer-save-png' ), () => api.openExport( s, 'png' ) ),
-		iconButton( 'cdxIconDownload', msg( 'spineviewer-save-loop' ), () => api.openExport( s, 'loop' ) ),
-		api.licenseLink( s.runtime )
-	);
+	right.append( moreMenu( s, api ) );
 
 	bottom.append( left, right );
 	tools.append( top, bottom );

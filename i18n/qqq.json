@@ -14,6 +14,7 @@
 	"spineviewer-skin": "Label of the skin picker of the Spine player.",
 	"spineviewer-speed": "Label of the playback speed picker of the Spine player.",
 	"spineviewer-set": "Label of the picker that switches between the sets of one Spine player. A set is one skeleton with its atlas and textures.",
+	"spineviewer-more": "Label of the player button that opens a menu with loop, the two save actions and the license link.",
 	"spineviewer-loop": "Label of the toggle that makes the animation repeat.",
 	"spineviewer-background": "Label of the background picker of the Spine player.",
 	"spineviewer-background-transparent": "Option of the background picker: no background color.",

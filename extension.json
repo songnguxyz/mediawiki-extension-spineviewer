@@ -186,6 +186,7 @@
 						"cdxIconImage",
 						"cdxIconDownload",
 						"cdxIconInfo",
+						"cdxIconEllipsis",
 						"cdxIconExpand"
 					]
 				},
@@ -208,6 +209,7 @@
 				"spineviewer-speed",
 				"spineviewer-set",
 				"spineviewer-loop",
+				"spineviewer-more",
 				"spineviewer-background",
 				"spineviewer-background-transparent",
 				"spineviewer-background-light",
