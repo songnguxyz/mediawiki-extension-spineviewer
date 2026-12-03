@@ -282,3 +282,12 @@ Task: "T026 [US1] player messages in i18n/"
 - Runtime source never enters the repository; runtime pages are created only by EchoManiac267 (constitution I).
 - Game assets never enter the repository; test fixtures are built in code.
 - Commit after each task or logical group; open pull requests on GitHub.
+
+## Phase 10: Convergence
+
+- [ ] T082 Document grouped-skin combining (skins named `group/name` give one picker per group, at most one skin per group, merged over `default`; an empty result shows a hint instead of an error) and what `skin=` means on such rigs, in spec.md FR-004a and Clarifications, data-model.md Player, contracts/tag-and-template.md `skin` row, `wiki/Template/Spine/doc.wikitext`, the mediawiki.org Help page and a quickstart.md step per FR-004a (missing)
+- [ ] T083 Refuse a set in `src/SpineUploader.php` `plan()` (and an atlas in `src/SpineFile.php` / `src/Hooks/UploadHooks.php`) when an atlas page name does not end in `.png`, with a message naming that page, and add a PHPUnit case per FR-005a and its edge case (partial)
+- [ ] T084 Pass the warnings of every set (not only `$sets[0]`) to the preview in `src/Hooks/ParserHooks.php` and show each in its set context per FR-012 with FR-001a (partial)
+- [ ] T085 [P] List the export formats (PNG, APNG, WebP, GIF with 1-bit transparency at 50 % alpha, WebM), size and fps options and the 30 s / 96 MB limits in `docs/mediawiki.org/Help-Extension-SpineViewer.wikitext` and `docs/mediawiki.org/Extension-SpineViewer.wikitext` per FR-027 and Constitution VI (partial)
+- [ ] T086 [P] Correct the task record: mark T048's zip test as removed (or point it at T083's test), set spec.md Status to its real state, and resolve the research.md E3 header and stale "Verify before pinning" bullet, E16 and the Litmus "Verify" item with their results per T080 (contradicts)
+- [ ] T087 [P] Record ParserFunctions (`{{#if:}}` in `wiki/Template/Spine.wikitext`) as a host prerequisite in plan.md and contracts/config.md, or rewrite the template without it, per plan: MediaWiki core only (unrequested)
