@@ -97,14 +97,14 @@ function main() {
 	caption.append( make( 'span', 'cdx-label__label__text', msg( 'spineviewer-upload-files' ) ) );
 	pick.append( input, make( 'span', '', msg( 'spineviewer-upload-choose' ) ) );
 	count.setAttribute( 'aria-live', 'polite' );
-	const list = make( 'ul', 'spineviewer-upload-queue' );
+	const queueList = make( 'ul', 'spineviewer-upload-queue' );
 	const clearAll = iconButton( 'cdxIconTrash', msg( 'spineviewer-upload-clear' ), () => {
 		discard( keysOf() );
 		queue = [];
 		resetResult();
 	} );
 	control.append( pick, count, clearAll );
-	label.append( make( 'div', 'cdx-label' ), control, list );
+	label.append( make( 'div', 'cdx-label' ), control, queueList );
 	label.firstChild.append( caption );
 	// HTMLForm's License field has no Codex class of its own
 	if ( field( 'license' ) ) {
@@ -155,7 +155,7 @@ function main() {
 		count.textContent = queue.length ?
 			mw.msg( 'spineviewer-upload-chosen', queue.length ) : msg( 'spineviewer-upload-nofiles' );
 		clearAll.hidden = !queue.length;
-		list.replaceChildren( ...queue.map( ( entry ) => {
+		queueList.replaceChildren( ...queue.map( ( entry ) => {
 			const li = make( 'li' );
 			li.append( make( 'span', '', entry.file.name ), iconButton(
 				'cdxIconTrash', msg( 'spineviewer-upload-remove', entry.file.name ), () => {
@@ -340,9 +340,7 @@ function main() {
 			checkBtn.disabled = false;
 			return;
 		}
-		stash().then( () => {
-			return native( api.postWithToken( 'csrf', params( 'check' ) ) );
-		} ).then( ( data ) => {
+		stash().then( () => native( api.postWithToken( 'csrf', params( 'check' ) ) ) ).then( ( data ) => {
 			const result = data.spineupload;
 			checkBtn.disabled = false;
 			return showCheck( result );
