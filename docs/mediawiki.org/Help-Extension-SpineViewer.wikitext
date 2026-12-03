@@ -31,7 +31,8 @@ Errors show in a red box on the page and in preview, and the page joins the cate
 Members of the Dataminer group upload on [[Special:UploadSpine]]:
 # Pick the game, enter the character and the set (<code>default</code>, <code>portrait</code>, ...), and choose the files: one skeleton (<code>.skel</code> or <code>.json</code>), one <code>.atlas</code> and the PNG textures, all selected together in one file picker.
 # Press ''Check''. The page shows the names the files will get, whether each is new, unchanged or an overwrite, and a preview. Problems are listed with the file at fault.
-# Press ''Save''. Unchanged files are skipped.
+# Press ''Save''. Unchanged files are skipped. Saving is file by file: if some files fail, the saved ones stay and you upload the failed files again. Textures of an older version of the set that the new atlas no longer uses are listed for an administrator to review; they are not deleted.
+Picked files can be removed one by one or all at once with the trash buttons. The check warns when the runtime page for the Spine version is missing. A skeleton is refused when the same name exists in the other format (<code>.json</code> or <code>.skel</code>): an administrator must delete or move the old file first. If the new skeleton is of another Spine version (for example 3.8 over 4.2), the old textures are not reused and every atlas page needs its own PNG.
 Names follow the pattern <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code> (textures <code>… spine.png</code>, <code>… spine 2.png</code>, by atlas page order). Skeleton, atlas and Spine JSON files cannot be uploaded on Special:Upload. A bot with the same right can use <code>action=spineupload</code> or the script <code>bot/upload_spine.py</code> from the repository, which produces the same names.
 
 == Interface administrators ==
