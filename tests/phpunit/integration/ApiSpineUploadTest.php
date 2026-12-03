@@ -152,7 +152,7 @@ class ApiSpineUploadTest extends ApiTestCase {
 	/** A map that accepts any Spine version; the prefix map service keeps its first read */
 	private function mapWithoutBranch(): void {
 		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
-		$this->getServiceContainer()->resetServiceForTesting( 'SpineViewer.PrefixMap' );
+		$this->resetServices();
 	}
 
 	private function base(): string {
@@ -170,7 +170,7 @@ class ApiSpineUploadTest extends ApiTestCase {
 		$this->assertSame( [], $result['warnings'] );
 
 		$result = $this->call( 'check', $this->set( $user, self::skeleton4() ) );
-		$this->assertSame( 'ok', $result['result'] );
+		$this->assertSame( 'ok', $result['result'], json_encode( $result['reasons'] ) );
 		$this->assertCount( 1, $result['warnings'] );
 		$this->assertStringContainsString( 'Spine-runtime-4.2.js', $result['warnings'][0] );
 	}

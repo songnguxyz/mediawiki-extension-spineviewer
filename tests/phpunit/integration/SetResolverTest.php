@@ -63,7 +63,9 @@ class SetResolverTest extends MediaWikiIntegrationTestCase {
 		// Atlas page order: page 1 is "<base>.png", page 2 is "<base> 2.png"
 		$this->assertSame( [ 'cookie0001.png', 'cookie00012.png' ], array_keys( $set['textures'] ) );
 		$this->assertMatchesRegularExpression( '/' . preg_quote( $this->under() . '.png', '/' ) . '\?\d{14}$/', $set['textures']['cookie0001.png'] );
-		$this->assertMatchesRegularExpression( '/' . preg_quote( $this->under() . '_2.png', '/' ) . '\?\d{14}$/', $set['textures']['cookie00012.png'] );
+		$this->assertMatchesRegularExpression(
+			'/' . preg_quote( $this->under() . '_2.png', '/' ) . '\?\d{14}$/', $set['textures']['cookie00012.png']
+		);
 		$this->assertSame( [ '^backup/' ], $set['hide'] );
 		$this->assertTrue( $set['pma'] );
 		$names = array_column( $set['files'], 0 );
