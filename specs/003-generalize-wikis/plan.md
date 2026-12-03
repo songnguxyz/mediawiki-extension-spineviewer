@@ -1,113 +1,105 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Generalize SpineViewer for other wikis
 
-**Branch**: `[###-feature-name]` | **Date**: 2026-12-03 | **Spec**: [link]
+**Branch**: `003-generalize-wikis` | **Date**: 2026-12-03 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/003-generalize-wikis/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+This feature makes SpineViewer usable outside Cookie Run Wiki in three steps:
+
+1. **Run on MediaWiki 1.43 LTS.** It needs a class alias, a MIME fix for stashed files, a fallback for one Codex icon name and a docblock change. CI gains `REL1_43`.
+2. **Let single-game wikis drop the game prefix.** The prefix map gets a default entry `"*"`, and names are built with an empty game. Wikis with several games are blocked from leaving the game out of the name pattern.
+3. **Stop shipping the `dataminer` group.** The upload right goes to `sysop` by default, and Cookie Run Wiki keeps its group through three `LocalSettings.php` lines.
+
+Shipped examples become neutral. Cookie Run Wiki's pages, file names and templates keep working with no edits.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: PHP 8.1+ and JavaScript ES2017, unchanged. MediaWiki 1.43 to 1.47 (research G1); wikitext; Python 3 for the bot.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MediaWiki core only, as in 002. On 1.43 the extension uses Codex 1.14.0 styles and icons (research G4).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: Unchanged. The prefix map page gains one optional key, `"*"`.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: PHPUnit, parser tests, QUnit and lint as in 002, with the CI matrix `[REL1_43, REL1_45, REL1_47]`. New unit cases cover `"*"` matching and validation, space collapsing in names, single-game uploads, the pattern guard and the default right. The bot runs `--self-check`.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Any MediaWiki 1.43+ wiki with a Spine license holder; Cookie Run Wiki stays the reference deployment. Current browsers with WebGL; on 1.43, browsers need ES2017 (research G5).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: MediaWiki extension, plus example on-wiki pages and a bot script.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: Unchanged from 002.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**:
+- Constitution II: Cookie Run Wiki's wikitext interface and file names do not change.
+- Constitution I: runtime handling is unchanged.
+- No build step.
+- The compatibility code is marked with `ponytail:` comments so it can be removed when 1.43 is dropped.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: About 15 source files touched, no new modules, one alias, no new configuration variables.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Checked against constitution v2.1.1.
+
+| Principle | Status |
+| --- | --- |
+| I. Spine License Boundary | Pass. Runtime pages, the registry and the license notices are not touched. |
+| II. Frozen Wikitext Interface | Pass. `<spine>` and `{{Spine}}` keep every parameter and default. `game=` becomes optional only on single-game maps, which is an added behavior, not a changed one. Cookie Run Wiki's template keeps `game={{{game\|Crk}}}` (moved to `wiki/examples/cookierun/`). |
+| III. Pinned Runtimes | Pass. No runtime changes. |
+| IV. Readers First | Pass. Lazy loading, the cap, reduced motion and keyboard use are unchanged. On 1.43 a missing icon falls back to a text label instead of breaking the control bar (research G4). |
+| V. Simplest Thing On-Wiki | Pass. No build step, no dependency, no new configuration variable. `"*"` reuses the map page. |
+| VI. MediaWiki Best Practices | Pass, and improved: it removes wiki-specific values ("no hardcoded … wiki-specific values"). It removes a group rather than adding one. The 1.43 support uses core APIs (`MimeAnalyzer::improveTypeFromExtension`, `class_alias`). |
+| Content & Asset Rules | Pass for Cookie Run Wiki, whose naming is unchanged. See research G12: a PATCH amendment is recommended to scope the naming rule to Cookie Run Wiki. It is not blocking. |
+| Development Workflow | Pass. Dev wikis on 1.43, 1.45 and 1.47 before the live wiki. Cookie Run Wiki needs the three `LocalSettings.php` lines (contracts/rights.md) at deploy time, through a host ticket. |
+
+Post-design re-check (after research.md, data-model.md, contracts/ and quickstart.md): passes. There are no deviations, so Complexity Tracking is empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/003-generalize-wikis/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── compatibility.md   # supported releases and documented 1.43 differences
+│   ├── prefix-map.md      # "*" entry, validation, matching (delta to 002)
+│   ├── naming.md          # name building with an empty game, pattern guard
+│   └── rights.md          # default right, Cookie Run Wiki migration lines
+└── tasks.md               # /speckit-tasks
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+extension.json                     # requires >= 1.43.0; sysop right; no dataminer group; icons.json both spellings
+src/ServiceWiring.php              # RepoGroup alias (G2); MimeAnalyzer injected into SpineUploader
+src/SpineUploader.php              # improveTypeFromExtension (G3); "*" lookup; pattern guard (G8)
+src/PrefixMap.php                  # "*" validation and fallback; isSingleGame()
+src/SpineNames.php                 # empty $1, collapse spaces
+src/Hooks/ParserHooks.php          # game optional on single-game maps
+src/Hooks/FilePageHooks.php        # docblock (G6)
+src/Api/ApiSpineUpload.php         # game optional on single-game maps; neutral example
+src/Special/SpecialUploadSpine.php # hide game field; skip "*"; show the pattern guard
+resources/ext.spineViewer.player/controls.js   # icon fallback (G4)
+resources/ext.spineViewer.upload/{names,upload}.js
+bot/upload_spine.py                # --game optional; same collapsing; neutral help
+i18n/en.json, i18n/qqq.json        # new reason and bad-key text; drop group-dataminer*
+wiki/Template/Spine.wikitext, Spine_file.wikitext, Spine/doc.wikitext, wiki/MediaWiki/Spine-libraries.json  # neutral
+wiki/examples/cookierun/           # Cookie Run Wiki's map and templates, moved here
+.github/workflows/ci.yml           # REL1_43 added to the matrix
+README.md, docs/mediawiki.org/*, runtime/README.md   # supported range, single-game setup, rights, 1.43 differences
+tests/phpunit/**, tests/qunit/**   # new cases; test group instead of dataminer
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Same single-extension layout as 002. Nothing new at the top level except `wiki/examples/cookierun/`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
