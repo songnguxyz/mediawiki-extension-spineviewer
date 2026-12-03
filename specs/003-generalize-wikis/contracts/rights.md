@@ -5,16 +5,22 @@
 - Overwriting still needs `reupload`.
 - Other wikis grant the right to any group in `LocalSettings.php`.
 
-## Cookie Run Wiki migration
+## Optional Spine uploader group
 
-Add these lines to `LocalSettings.php` when deploying the version with this change. They go through a host ticket.
+The extension ships the messages `group-spineuploader` ("Spine uploaders"), `group-spineuploader-member` ("Spine uploader") and `grouppage-spineuploader` (`{{ns:project}}:Spine uploaders`). It grants the group nothing. To enable it:
 
 ```php
-$wgGroupPermissions['dataminer']['spine-upload'] = true;
-$wgAddGroups['bureaucrat'][] = 'dataminer';
-$wgRemoveGroups['bureaucrat'][] = 'dataminer';
+$wgGroupPermissions['spineuploader']['spine-upload'] = true;
+$wgAddGroups['bureaucrat'][] = 'spineuploader';
+$wgRemoveGroups['bureaucrat'][] = 'spineuploader';
 ```
 
-- Existing members stay in the group, because memberships are stored in the database.
-- The group's name and page come from on-wiki messages. Create `MediaWiki:Group-dataminer` ("Dataminers"), `MediaWiki:Group-dataminer-member` ("dataminer") and `MediaWiki:Grouppage-dataminer` (`{{ns:project}}:Dataminers`) if they are not there yet.
-- Optional: to stop sysops from uploading Spine sets, add `$wgGroupPermissions['sysop']['spine-upload'] = false;`.
+## Cookie Run Wiki migration
+
+Cookie Run Wiki drops `dataminer` and uses `spineuploader`. Deploy it through a host ticket:
+
+1. Add the three lines above to `LocalSettings.php`. Remove any lines that name `dataminer`.
+2. Run `php maintenance/run.php migrateUserGroup dataminer spineuploader`. It moves existing members and prints "Nothing to do" if there are none.
+3. Delete any leftover on-wiki `MediaWiki:Group-dataminer*` pages, and update links to the old group page.
+
+Optional: to stop sysops from uploading Spine sets, add `$wgGroupPermissions['sysop']['spine-upload'] = false;`.

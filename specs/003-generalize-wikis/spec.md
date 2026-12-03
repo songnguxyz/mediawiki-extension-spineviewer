@@ -17,7 +17,8 @@
 
 - Q: When the map has prefixed entries but the file-name pattern has no game part, what happens? → A: Refuse. The game part may be left out only when the map has nothing but the default entry. Otherwise uploads are refused with a message telling the administrator to fix the pattern or the map.
 - Q: If something the extension uses exists only from 1.45 on, must 1.43 behave identically? → A: No. Small documented differences are allowed on 1.43, such as a text button where 1.45 shows an icon, provided every core function still works.
-- Q: Which group should hold the Spine upload right on a fresh install? → A: Administrators (`sysop`). The extension creates no group of its own. Other wikis give the right to more groups in their configuration, and CookieRun Wiki keeps `dataminer` that way.
+- Q: Which group should hold the Spine upload right on a fresh install? → A: Administrators (`sysop`). The extension creates no group of its own. Other wikis give the right to more groups in their configuration.
+- Q: (follow-up) What happens to CookieRun Wiki's `dataminer` group? → A: It is dropped. CookieRun Wiki uses a Spine uploader group (`spineuploader`), which the extension names in its messages but does not enable by default. Any existing `dataminer` members are moved to it.
 - Q: Which key marks the default entry in the prefix map? → A: `"*"`, for example `{ "*": { "game": "My Game", "spine": "4.2" } }`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -69,7 +70,7 @@ The administrator of another wiki wants to decide who uploads Spine sets: only a
 
 1. **Given** a fresh install with no extra configuration, **When** an administrator looks at the group rights, **Then** the Spine upload right belongs to administrators only, and the extension has added no user group.
 2. **Given** a wiki that gives the right to another group in its configuration, **When** a member of that group opens the upload page, **Then** they can upload, and users without the right see the usual permission error.
-3. **Given** CookieRun Wiki with members in the `dataminer` group, **When** this feature is deployed with the documented configuration, **Then** those members keep their upload right and still appear in that group.
+3. **Given** CookieRun Wiki with members in the `dataminer` group, **When** this feature is deployed with the documented configuration and migration, **Then** those members are in the `spineuploader` group and keep their upload right, and the `dataminer` group no longer exists.
 
 ---
 
@@ -108,7 +109,7 @@ The administrator of another wiki wants to decide who uploads Spine sets: only a
 - **FR-012**: On a fresh install, the Spine upload right MUST belong to administrators (`sysop`) only. The extension MUST NOT define a user group of its own.
 - **FR-013**: The `dataminer` group, its name, its messages and the rule that lets bureaucrats add and remove its members MUST be removed from the extension's defaults.
 - **FR-014**: A wiki MUST be able to give the upload right to any other group, or take it from administrators, through ordinary wiki configuration, with no code change.
-- **FR-015**: The documentation MUST give CookieRun Wiki the exact configuration that keeps the `dataminer` group, its members and their upload right as they are now.
+- **FR-015**: The extension MUST ship the messages for an optional Spine uploader group (`spineuploader`, shown as "Spine uploaders") without enabling it. The documentation MUST give the configuration that enables it, with bureaucrats able to add and remove members. CookieRun Wiki MUST use this group instead of `dataminer`, and the documentation MUST give the steps that move any existing `dataminer` members to it.
 - **FR-016**: Messages, documentation and examples shipped with the extension MUST NOT use CookieRun names. Example sets, prefixes and characters MUST be neutral placeholders. CookieRun's own map and templates stay in the repository only as one example configuration and are labelled as such.
 
 ### Key Entities

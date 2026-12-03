@@ -34,6 +34,7 @@ Matching: the longest prefixed key that the DB key starts with wins. If none mat
 
 | Item | 002 | 003 |
 |---|---|---|
-| Right `spine-upload` | `dataminer` | `sysop` |
-| Group `dataminer` | defined by the extension, managed by bureaucrats | not defined; Cookie Run Wiki defines it in `LocalSettings.php` |
-| Messages `group-dataminer*` | in `i18n/` | removed; Cookie Run Wiki keeps them on-wiki if wanted |
+| Right `spine-upload` | `dataminer` | `sysop`, plus `spineuploader` where a wiki enables it |
+| Group `dataminer` | defined by the extension, managed by bureaucrats | removed everywhere; Cookie Run Wiki moves its members to `spineuploader` |
+| Group `spineuploader` | none | messages shipped (`group-spineuploader`, `-member`, `grouppage-`); enabled per wiki in `LocalSettings.php`, as Cookie Run Wiki does |
+| Messages `group-dataminer*` | in `i18n/` | removed |

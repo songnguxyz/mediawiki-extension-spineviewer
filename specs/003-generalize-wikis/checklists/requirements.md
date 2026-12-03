@@ -32,4 +32,4 @@
 ## Notes
 
 - The spec names product surfaces (upload page, API, bot script, prefix map) because they are what users and administrators touch. It does not prescribe how they are built.
-- The group name and the migration path for CookieRun Wiki's `dataminer` group are left to planning, bounded by FR-012 to FR-015.
+- CookieRun Wiki's `dataminer` group is replaced by the optional `spineuploader` group (FR-015). The migration steps are in contracts/rights.md.

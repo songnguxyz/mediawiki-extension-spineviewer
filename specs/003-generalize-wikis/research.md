@@ -75,10 +75,10 @@ These places must accept an empty game in single-game mode and keep today's beha
 
 ## G10. Upload right on a fresh install
 
-- **Decision**: In `extension.json`, set `GroupPermissions: { "sysop": { "spine-upload": true } }`. Remove the `dataminer` group, its `AddGroups` and `RemoveGroups` entries and its three messages (clarification Q3). Tests use a test group that is granted the right in `setUp`.
-- **CookieRun Wiki migration**: membership rows in `user_groups` survive. A group stays listed and assignable once any right or `AddGroups` entry names it. The documented `LocalSettings.php` lines are:
-  `$wgGroupPermissions['dataminer']['spine-upload'] = true; $wgAddGroups['bureaucrat'][] = 'dataminer'; $wgRemoveGroups['bureaucrat'][] = 'dataminer';`
-  The group's display name then comes from on-wiki `MediaWiki:Group-dataminer` pages, which the docs list.
+- **Decision**: In `extension.json`, set `GroupPermissions: { "sysop": { "spine-upload": true } }`. Remove the `dataminer` group, its `AddGroups` and `RemoveGroups` entries and its three messages (clarification Q3). Ship messages for an optional `spineuploader` group ("Spine uploaders") without granting it anything. Wikis that want a dedicated group turn it on with three lines. Tests use a test group that is granted the right in `setUp`.
+- **CookieRun Wiki migration (follow-up decision)**: CookieRun Wiki drops `dataminer` and enables `spineuploader` with:
+  `$wgGroupPermissions['spineuploader']['spine-upload'] = true; $wgAddGroups['bureaucrat'][] = 'spineuploader'; $wgRemoveGroups['bureaucrat'][] = 'spineuploader';`
+  If `dataminer` has members, core's `php maintenance/run.php migrateUserGroup dataminer spineuploader` moves them. The script exists on 1.43 through 1.47 and prints "Nothing to do" when the group is empty. Leftover on-wiki `MediaWiki:Group-dataminer*` pages can be deleted.
 - **Alternatives considered**: Keeping `dataminer` in the defaults contradicts FR-012 and FR-013.
 
 ## G11. Neutral examples (FR-016)

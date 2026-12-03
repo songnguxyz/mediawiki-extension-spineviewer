@@ -40,14 +40,15 @@ Expected: all pass on 1.43, 1.45 and 1.47, and CI is green on all three jobs.
 ## 4. Rights (US3)
 
 1. On a fresh install, open `Special:ListGroupRights`. Expected: `spine-upload` is listed under Administrators only, and there is no Dataminers group.
-2. Add the three lines from `contracts/rights.md` for a test group. Expected: its members can upload, and other users get the permission error.
+2. Add the three lines from `contracts/rights.md` that enable `spineuploader`. Expected: its members can upload, and other users get the permission error.
 
 ## 5. Cookie Run Wiki unchanged (FR-011, SC-004)
 
-On a dev wiki loaded with Cookie Run Wiki's map, the templates from `wiki/examples/cookierun/` and the `dataminer` lines:
+On a dev wiki loaded with Cookie Run Wiki's map, the templates from `wiki/examples/cookierun/` and a user in `dataminer`, apply the migration in `contracts/rights.md`:
 
 - every existing test page renders the same players as before;
-- a dataminer uploads a set with game `Crk` and gets `Crk <name> <set> spine.*`;
+- that user is now in Spine uploaders (`Special:ListUsers/spineuploader`), and `dataminer` no longer appears in `Special:ListGroupRights`;
+- that user uploads a set with game `Crk` and gets `Crk <name> <set> spine.*`;
 - `<spine>` and `{{Spine}}` calls need no edits.
 
 ## 6. Neutral texts (SC-005)
