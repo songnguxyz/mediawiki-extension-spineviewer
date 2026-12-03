@@ -182,7 +182,7 @@
 
 ## Phase 8: User Story 6 - Reader saves an animation, and GIFs are phased out (Priority: P3) · M6
 
-**Goal**: PNG/APNG/WebP/WebM export modelled on SKeyDB, and the reviewed GIF replacement (FR-027–FR-030).
+**Goal**: PNG/APNG/WebP/GIF/WebM export modelled on SKeyDB, and the reviewed GIF replacement (FR-027–FR-030).
 
 **Independent Test**: quickstart.md §5 in Chrome, Firefox and Safari.
 
@@ -198,6 +198,7 @@
 - [X] T070 [US6] Implement `resources/ext.spineViewer.export/export.js` per research E12: off-screen framebuffer on the player's GL context (verify `context.gl`, `sceneRenderer`, `skeleton`, `animationState` in all three pins), `readPixels`, row flip, un-premultiply, background matte, PNG, APNG, WebP (support probe), WebM via `MediaRecorder` (start timeout, warm restart, stop on hidden tab), 30 s and 96 MB limits, progress and `AbortController`, hidden clips excluded
 - [X] T071 [US6] Add "Save PNG" and "Save loop" to the control bar in `resources/ext.spineViewer.player/player.js`: dialog with format, size (Native or smaller long edge ≤ 2048; also for PNG), fps (12/24/30, loops only), background; load `ext.spineViewer.export` on first click; unsupported formats with a reason (FR-027–FR-029)
 - [X] T072 [US6] Register module `ext.spineViewer.export` in `extension.json`, add export messages to `i18n/en.json` and `i18n/qqq.json`, add the SKeyDB MIT notice to `README.md`
+- [X] T081 [P] [US6] Add animated GIF as a loop export format (FR-027): vendor the MIT `gifenc` 1.0.3 trimmed to ES2017 in `resources/ext.spineViewer.export/gifenc.js` (notice kept), `gif.js` (per-frame palette, 1-bit transparency at 50 % alpha), `timing.frameDelayCs`, "GIF" in the format select of `export.js`, QUnit tests (header, NETSCAPE loop, frame count, delays, transparent index, centisecond totals), module entries in `extension.json`
 - [ ] T073 [US6] GIF phase-out (Pisces): build the reviewed mapping table (GIF → name, set, clip) in `specs/002-spine-viewer-extension/checklists/gif-mapping.md`; run the Litmus job as a dry run, review, approve; publish `Project:Spine/GIFs to delete` (FR-030, SC-010; research E13)
 - [ ] T074 [US6] Run quickstart.md §5 in Chrome, Firefox and Safari on the dev wiki, then on Cookie Run Wiki after the update; record in the acceptance checklists (SC-008)
 

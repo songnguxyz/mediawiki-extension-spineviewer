@@ -100,7 +100,7 @@ resources/
 ├── ext.spineViewer.registry.js   # mw.spine.runtimes = {}
 ├── ext.spineViewer.player/       # helpers.js, player.js, player.css
 ├── ext.spineViewer.upload/       # Special:UploadSpine client: stash, check, preview, save
-└── ext.spineViewer.export/       # M6: export.js, density.js, apng.js, webp.js (SKeyDB MIT notice)
+└── ext.spineViewer.export/       # M6: export.js, density.js, apng.js, webp.js (SKeyDB MIT notice), gif.js, gifenc.js (vendored gifenc, MIT notice)
 tests/
 ├── phpunit/unit/              # SpineFile, SpineNames, PrefixMap
 ├── phpunit/integration/       # hooks, handler, SetResolver, ApiSpineUpload, map edit filter
@@ -124,6 +124,6 @@ The 001 gadget files (`wiki/MediaWiki/Gadget-spine*`, `Gadgets-definition.txt`) 
 | Deviation | Why needed | Simpler alternative rejected because |
 | --- | --- | --- |
 | Server-side PHP extension instead of a gadget | Spec: tag, upload checks, version metadata, special page, API, rights | A gadget cannot validate uploads, store metadata or add tracking categories on save |
-| APNG and animated WebP muxers (~220 lines, adapted from SKeyDB, MIT, notice kept) — SHOULD deviation from "prefer stable libraries" (constitution VI), **approved by Pisces 2026-12-02** | FR-027 formats browsers cannot encode natively | Available libraries (UPNG.js, etc.) re-encode pixels and would be a new pinned dependency; SKeyDB's code only muxes frames the browser already encoded and is proven on Spine exports |
+| APNG and animated WebP muxers (~220 lines, adapted from SKeyDB, MIT, notice kept) — SHOULD deviation from "prefer stable libraries" (constitution VI), **approved by Pisces 2026-12-02** | FR-027 formats browsers cannot encode natively; GIF uses a trimmed vendored `gifenc` 1.0.3 (MIT, ~800 lines incl. quantizer, no runtime dependency) | Available libraries (UPNG.js, etc.) re-encode pixels and would be a new pinned dependency; SKeyDB's code only muxes frames the browser already encoded and is proven on Spine exports |
 | `dataminer` group created by the extension | FR-022 | Granting `spine-upload` to an existing group (sysop) would mix datamining with administration; the group is an overridable `extension.json` default |
 | No community discussion before adding `spine-upload` and `dataminer` — SHOULD deviation (constitution VI), **approved by Pisces 2026-12-02** | Uploads are limited to a handful of trusted dataminers named by the admins; bureaucrats control membership | A community discussion was judged unnecessary by the maintainer for a right that only gates who may upload Spine files |
