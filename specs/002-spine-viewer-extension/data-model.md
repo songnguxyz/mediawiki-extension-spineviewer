@@ -74,7 +74,7 @@ Resolved on the server (research E7) into the placeholder's `data-spine`:
 
 Skins named `group/name` (group = text before the last `/`) form one picker per group; at most one per group or "None", merged over `default`; ungrouped skins of a mixed rig go in "Other"; `skin=` pre-selects its skin in its group, else the rig starts with `default` alone. Picks persist across animation changes, reset per set, and export renders the combined skin (FR-004a).
 
-Client-only state (not saved): current set, clip, skin (or one pick per skin group), speed (0.25/0.5/1/2, default 1), loop (default on), background pick, full screen.
+Client-only state (not saved): current set, clip, skin (or one pick per skin group), speed (0.25/0.5/1/2, default 1), loop (default on), background pick, full screen, view (zoom 0.5-8x and pan; reset with the set; exports ignore it). Controls: top row Set/Animation/Skin menus; bottom bar play and speed (left), zoom -/%/+, background, full screen and a "⋯" menu with Loop, Save PNG, Save loop and the license link (right). Skeleton, atlas and texture URLs carry the file timestamp as a query string.
 
 ### States
 

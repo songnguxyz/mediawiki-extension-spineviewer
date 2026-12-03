@@ -39,7 +39,7 @@ Examples:
 | `skeleton` | yes, unless `name` | — | File name of the `.skel` or `.json`, without `File:` |
 | `atlas` | yes, unless `name` | — | File name of the `.atlas` |
 | `sets` | no | — | Extra sets, comma-separated. An entry ending in `.skel` or `.json` is a skeleton file name; any other entry is a set name, turned into a file name with the upload naming rule (message `spineviewer-upload-basename`) from `game` and `name`. Each set uses the atlas with the same base name |
-| `name`, `set`, `game` | `name` replaces `skeleton`+`atlas`: with both empty, the tag builds `<game> <name> <set> spine.skel`/`.atlas` (`set` defaults to `default`; missing `game`: error box). Explicit `skeleton`/`atlas` win. Empty values count as absent. `game`/`name` also needed with set names in `sets` | — | Game prefix and character name of the main skeleton; `{{Spine}}` passes them. Missing: error box and tracking category |
+| `name`, `set`, `game` | `name` builds the names left out: each of `skeleton` and `atlas` that is empty is built as `<game> <name> <set> spine.skel`/`.atlas` (`set` defaults to `default`; missing `game`: error box). A given `skeleton` or `atlas` overrides just that one name. Empty values count as absent. `game`/`name` also needed with set names in `sets` | — | Game prefix and character name of the main skeleton; `{{Spine}}` passes them. Missing: error box and tracking category |
 | `animation` | no | `idle` if present, else first clip | Clip on load (first set only) |
 | `animations` | no | all clips not hidden | Clips offered, in order (first set only) |
 | `skin` | no | `default` | Skin on load (first set only); unknown name falls back to `default`. On a rig with `group/name` skins it pre-selects that skin in its group (others start empty) |

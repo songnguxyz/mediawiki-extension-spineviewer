@@ -53,6 +53,7 @@ function main() {
 	const cls = 'cdx-button cdx-button--action-progressive';
 	const checkBtn = make( 'button', cls + ' cdx-button--weight-primary', msg( 'spineviewer-upload-check' ) );
 	const saveBtn = make( 'button', cls, msg( 'spineviewer-upload-save' ) );
+	const clearBtn = make( 'button', 'cdx-button', msg( 'spineviewer-upload-clear' ) );
 	const out = make( 'div', 'spineviewer-upload-out' );
 	let keys = null; // stash keys of the set; null until the picked files are stashed
 	let filenames = []; // original names, in the order of keys (the stash does not keep them)
@@ -62,6 +63,7 @@ function main() {
 	input.accept = '.skel,.json,.atlas,.png';
 	checkBtn.type = 'button';
 	saveBtn.type = 'button';
+	clearBtn.type = 'button';
 	saveBtn.disabled = true;
 
 	// Codex field: the native input is visually hidden inside a button-looking label.
@@ -84,7 +86,7 @@ function main() {
 		field( 'license' ).classList.add( 'cdx-select' );
 	}
 	const actions = make( 'div', 'spineviewer-upload-actions' );
-	actions.append( checkBtn, saveBtn );
+	actions.append( checkBtn, saveBtn, clearBtn );
 	form.append( label, actions );
 	root.appendChild( out );
 
@@ -110,13 +112,77 @@ function main() {
 		} );
 	}
 
-	input.addEventListener( 'change', () => {
-		count.textContent = input.files.length ?
-			mw.msg( 'spineviewer-upload-chosen', input.files.length ) : msg( 'spineviewer-upload-nofiles' );
+	// Fire and forget: the stash expires anyway, a failed discard is not worth telling the user.
+	function discard( list ) {
+		if ( list && list.length ) {
+			api.postWithToken( 'csrf', {
+				action: 'spineupload', step: 'discard', filekeys: list, format: 'json'
+			} ).then( null, () => {} );
+		}
+	}
+
+	function forget() {
+		discard( keys );
 		keys = null;
 		filenames = [];
 		saveBtn.disabled = true;
+	}
+
+	input.addEventListener( 'change', () => {
+		count.textContent = input.files.length ?
+			mw.msg( 'spineviewer-upload-chosen', input.files.length ) : msg( 'spineviewer-upload-nofiles' );
+		forget();
 	} );
+
+	clearBtn.addEventListener( 'click', () => {
+		forget();
+		input.value = '';
+		count.textContent = msg( 'spineviewer-upload-nofiles' );
+		out.textContent = '';
+		checkBtn.disabled = false;
+	} );
+
+	// License preview: the parsed template under the field, as Special:Upload does
+	const licenseField = field( 'license' );
+	if ( licenseField ) {
+		const previewApi = new mw.Api();
+		const box = make( 'div', 'cdx-message cdx-message--block cdx-message--notice spineviewer-upload-license' );
+		let timer;
+		box.hidden = true;
+		box.setAttribute( 'aria-live', 'polite' );
+		licenseField.parentNode.append( box );
+		licenseField.addEventListener( 'change', () => {
+			clearTimeout( timer );
+			previewApi.abort();
+			// The empty entry and group headers have no template to show
+			if ( !licenseField.value ) {
+				box.hidden = true;
+				return;
+			}
+			timer = setTimeout( () => {
+				const game = ( field( 'game' ) || {} ).value || '';
+				const character = ( field( 'character' ) || {} ).value || '';
+				const name = ( field( 'name' ) || {} ).value ||
+					names.deriveName( character, names.suffixFor( suffixes, game ) );
+				const set = ( field( 'set' ) || {} ).value || 'default';
+				const title = 'File:' + msg( 'spineviewer-upload-basename', game, name, set ) + '.png';
+				previewApi.get( {
+					action: 'parse', text: '{{' + licenseField.value + '}}', title: title,
+					pst: true, prop: 'text', contentmodel: 'wikitext', disablelimitreport: true,
+					formatversion: 2
+				} ).then( ( data ) => {
+					box.innerHTML = '<div class="cdx-message__content">' + data.parse.text + '</div>';
+					box.setAttribute( 'aria-label', msg( 'spineviewer-upload-license-preview' ) );
+					box.hidden = false;
+				}, ( code ) => {
+					// An aborted request is a newer pick; anything else just shows no preview
+					if ( code !== 'http' ) {
+						box.hidden = true;
+					}
+				} );
+			}, 300 );
+		} );
+	}
 
 	function params( step ) {
 		const p = { action: 'spineupload', step: step, filekeys: keys, format: 'json' };
@@ -202,12 +268,21 @@ function main() {
 			row.insertCell().textContent = msg( 'spineviewer-upload-action-' + f.action );
 		} );
 		wrapper.appendChild( table );
+		if ( result.warnings && result.warnings.length ) {
+			const warn = make( 'ul' );
+			result.warnings.forEach( ( w ) => warn.appendChild( make( 'li', '', w ) ) );
+			const wbox = make( 'div', 'cdx-message cdx-message--block cdx-message--warning' );
+			const content = make( 'div', 'cdx-message__content' );
+			content.append( make( 'p', '', msg( 'spineviewer-upload-warnings' ) ), warn );
+			wbox.append( make( 'span', 'cdx-message__icon' ), content );
+			out.append( wbox );
+		}
 		out.append( make( 'p', '', msg( 'spineviewer-upload-planned' ) ), wrapper );
 		saveBtn.disabled = false;
 		return preview( result );
 	}
 
-	function showSaved( files ) {
+	function showSaved( files, unused ) {
 		const list = make( 'ul' );
 		files.forEach( ( f ) => {
 			const li = make( 'li', f.result === 'failed' ? 'spineviewer-upload-failed' : '' );
@@ -216,6 +291,11 @@ function main() {
 			list.appendChild( li );
 		} );
 		out.replaceChildren( list, make( 'p', '', msg( 'spineviewer-upload-done' ) ) );
+		if ( unused && unused.length ) {
+			const old = make( 'ul' );
+			unused.forEach( ( n ) => old.appendChild( make( 'li', '', n ) ) );
+			out.append( make( 'p', '', msg( 'spineviewer-upload-unused' ) ), old );
+		}
 	}
 
 	function check() {
@@ -239,7 +319,11 @@ function main() {
 		busy( msg( 'spineviewer-upload-saving' ) );
 		native( api.postWithToken( 'csrf', params( 'save' ) ) ).then( ( data ) => {
 			const r = data.spineupload;
-			showSaved( r.files || r.results || r );
+			showSaved( r.files || r.results || r, r.unused );
+			// Saved files left the stash by themselves; unchanged ones did not
+			discard( ( r.files || [] ).filter( ( f ) => f.result === 'skipped' ).map( ( f ) => f.filekey ) );
+			keys = null;
+			filenames = [];
 		} ).catch( fail );
 	}
 

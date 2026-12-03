@@ -43,12 +43,12 @@ class SetResolver {
 		if ( !$skelFile ) {
 			$set['error'] ??= wfMessage( 'spineviewer-error-missing-file', $skeleton );
 		} else {
-			$set['skel'] = $skelFile->getUrl();
+			$set['skel'] = self::versioned( $skelFile );
 		}
 		if ( !$atlasFile ) {
 			$set['error'] ??= wfMessage( 'spineviewer-error-missing-file', $atlas );
 		} else {
-			$set['atlas'] = $atlasFile->getUrl();
+			$set['atlas'] = self::versioned( $atlasFile );
 		}
 
 		$header = null;
@@ -76,6 +76,11 @@ class SetResolver {
 			$this->branch( $set, $version, $header, $this->titleFactory->makeTitleSafe( NS_FILE, $skeleton ) );
 		}
 		return $set;
+	}
+
+	/** File URL with the file timestamp, so a re-uploaded file is never served stale from caches */
+	private static function versioned( $file ): string {
+		return wfAppendQuery( $file->getUrl(), $file->getTimestamp() );
 	}
 
 	/** File name without its extension */
@@ -107,7 +112,7 @@ class SetResolver {
 			} elseif ( $file->getMimeType() !== 'image/png' ) {
 				$set['error'] ??= wfMessage( 'spineviewer-error-texture-not-png', $name );
 			} else {
-				$set['textures'][$pages[$i]] = $file->getUrl();
+				$set['textures'][$pages[$i]] = self::versioned( $file );
 			}
 		}
 		if ( $missing ) {

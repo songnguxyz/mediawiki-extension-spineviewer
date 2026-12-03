@@ -54,7 +54,7 @@ function dispose( player ) {
 
 // One shared <dialog> in Codex markup (CSS only), filled on each open. The <dialog> is the
 // backdrop, so Esc and focus handling stay native.
-function showLicense( opener, text ) {
+function showLicense( opener, text, page ) {
 	if ( !dialog ) {
 		const id = 'spine-license-title';
 		const box = make( 'div', 'cdx-dialog cdx-dialog--dividers' );
@@ -86,8 +86,14 @@ function showLicense( opener, text ) {
 		} );
 		document.body.appendChild( dialog );
 	}
-	const pre = make( 'pre', '', text );
-	dialog.querySelector( '.cdx-dialog__body' ).replaceChildren( pre );
+	const body = dialog.querySelector( '.cdx-dialog__body' );
+	body.replaceChildren( make( 'pre', '', text ) );
+	if ( page ) {
+		const link = make( 'a', '', msg( 'spineviewer-license-page' ) );
+		link.href = page;
+		body.append( make( 'p', 'spine-license-page' ) );
+		body.lastChild.append( link );
+	}
 	dialog.opener = opener;
 	dialog.showModal();
 }
@@ -100,7 +106,8 @@ function licenseLink( runtime ) {
 		a.addEventListener( 'click', ( e ) => {
 			e.preventDefault();
 			// The link sits in a menu that closes, so focus returns to the menu's button
-			showLicense( a.closest( 'details' ).querySelector( 'summary' ), runtime.notice );
+			showLicense( a.closest( 'details' ).querySelector( 'summary' ), runtime.notice,
+				mw.util.getUrl( 'MediaWiki:Spine-runtimes-license-' + runtime.release ) );
 		} );
 	} else {
 		a.href = mw.util.getUrl( 'MediaWiki:Spine-runtimes-license-' + runtime.release );
@@ -132,6 +139,16 @@ function loadRuntime( branch ) {
 	} );
 }
 
+// Pose the skeleton at a time of the current clip. A paused player does not redraw by itself.
+function poseAt( s, time ) {
+	const p = s.player;
+	p.skeleton.setToSetupPose();
+	p.animationState.getCurrent( 0 ).trackTime = time;
+	p.animationState.update( 0 );
+	p.animationState.apply( p.skeleton );
+	p.skeleton.updateWorldTransform( s.runtime.spine.Physics ? s.runtime.spine.Physics.pose : undefined );
+}
+
 // Play or pause to match the reader's intent and the system's reasons (FR-017 to FR-019).
 function refresh( s ) {
 	if ( !s.player ) {
@@ -155,6 +172,10 @@ function refresh( s ) {
 		if ( s.running ) {
 			s.running = false;
 			cap.stop( s );
+			if ( s.capped ) {
+				// Evicted by the playing cap: show the first frame (US4/AC3)
+				poseAt( s, 0 );
+			}
 		}
 		s.player.pause();
 	}
@@ -213,7 +234,7 @@ function showClip( s, clip, keepTime ) {
 	s.empty = !usable( p.currentViewport );
 	if ( s.empty ) {
 		if ( p.skeleton.data.skins.length < 2 ) {
-			showError( s, msg( 'spineviewer-error-load', 'Animation bounds are invalid: ' + clip ) );
+			showError( s, loadError( s, 'Animation bounds are invalid: ' + clip ) );
 			return;
 		}
 		const d = p.skeleton.data;
@@ -226,12 +247,7 @@ function showClip( s, clip, keepTime ) {
 		s.hint.hidden = !s.empty;
 	}
 	if ( keepTime ) {
-		// A paused player does not redraw the pose by itself
-		const spine = s.runtime.spine;
-		p.animationState.getCurrent( 0 ).trackTime = time;
-		p.animationState.update( 0 );
-		p.animationState.apply( p.skeleton );
-		p.skeleton.updateWorldTransform( spine.Physics ? spine.Physics.pose : undefined );
+		poseAt( s, time );
 	}
 }
 
@@ -335,13 +351,18 @@ function onReady( s, player, first ) {
 	// Reduced motion: start on the first frame unless the reader pressed "Load animation".
 	s.userPaused = h.startsPaused( reduced, s.forced );
 	if ( s.userPaused ) {
-		player.skeleton.setToSetupPose();
+		poseAt( s, 0 );
 	}
 	refresh( s );
 }
 
 function listOf( value ) {
 	return Array.isArray( value ) ? value : h.parseList( value );
+}
+
+// The load error names the Spine release (or branch) the set was loaded with
+function loadError( s, text ) {
+	return msg( 'spineviewer-error-load', text, ( s.runtime && s.runtime.release ) || s.set.branch || '?' );
 }
 
 function showError( s, text ) {
@@ -404,7 +425,7 @@ function loadSet( s, idx ) {
 			},
 			error: ( p, text ) => {
 				if ( s.token === token ) {
-					showError( s, msg( 'spineviewer-error-load', text ) );
+					showError( s, loadError( s, text ) );
 				}
 			}
 		} );
@@ -412,7 +433,7 @@ function loadSet( s, idx ) {
 		new runtime.spine.SpinePlayer( s.stage, cfg );
 	} ).catch( ( e ) => {
 		if ( s.token === token ) {
-			showError( s, e.noRuntime ? e.message : msg( 'spineviewer-error-load', e.message ) );
+			showError( s, e.noRuntime ? e.message : loadError( s, e.message ) );
 		}
 	} );
 }

@@ -22,6 +22,17 @@ class ApiSpineUpload extends ApiBase {
 		$p = $this->extractRequestParams();
 		$user = $this->getUser();
 		$names = $p['filenames'] ?? [];
+		if ( $p['step'] === 'discard' ) {
+			$removed = $this->uploader->discard( $user, $p['filekeys'] );
+			ApiResult::setIndexedTagName( $removed, 'filekey' );
+			$this->getResult()->addValue( null, $this->getModuleName(), [ 'discarded' => $removed ] );
+			return;
+		}
+		foreach ( [ 'game', 'character' ] as $required ) {
+			if ( ( $p[$required] ?? '' ) === '' ) {
+				$this->dieWithError( [ 'apierror-missingparam', $required ] );
+			}
+		}
 		if ( $p['step'] === 'check' ) {
 			$result = $this->uploader->check(
 				$user, $p['filekeys'], $p['game'], $p['character'], $p['set'], $p['name'], $names
@@ -32,14 +43,19 @@ class ApiSpineUpload extends ApiBase {
 				$p['license'] ?? '', $names
 			);
 		}
-		$result['reasons'] = array_map(
-			fn ( $msg ) => $msg->setContext( $this->getContext() )->text(),
-			$result['reasons']
-		);
-		foreach ( [ 'reasons', 'files', 'existing' ] as $list ) {
+		foreach ( [ 'reasons', 'warnings' ] as $list ) {
+			if ( isset( $result[$list] ) ) {
+				$result[$list] = array_map(
+					fn ( $msg ) => $msg->setContext( $this->getContext() )->text(),
+					$result[$list]
+				);
+			}
+		}
+		$tags = [ 'reasons' => 'reason', 'warnings' => 'warning', 'files' => 'file', 'existing' => 'file', 'unused' => 'file' ];
+		foreach ( $tags as $list => $tag ) {
 			if ( is_array( $result[$list] ?? null ) ) {
 				// @phan-suppress-next-line PhanTypeMismatchArgumentNullable
-				ApiResult::setIndexedTagName( $result[$list], $list === 'reasons' ? 'reason' : 'file' );
+				ApiResult::setIndexedTagName( $result[$list], $tag );
 			}
 		}
 		$this->getResult()->addValue( null, $this->getModuleName(), $result );
@@ -64,7 +80,7 @@ class ApiSpineUpload extends ApiBase {
 	public function getAllowedParams() {
 		return [
 			'step' => [
-				ParamValidator::PARAM_TYPE => [ 'check', 'save' ],
+				ParamValidator::PARAM_TYPE => [ 'check', 'save', 'discard' ],
 				ParamValidator::PARAM_REQUIRED => true,
 			],
 			'filekeys' => [
@@ -76,8 +92,9 @@ class ApiSpineUpload extends ApiBase {
 				ParamValidator::PARAM_TYPE => 'string',
 				ParamValidator::PARAM_ISMULTI => true,
 			],
-			'game' => [ ParamValidator::PARAM_TYPE => 'string', ParamValidator::PARAM_REQUIRED => true ],
-			'character' => [ ParamValidator::PARAM_TYPE => 'string', ParamValidator::PARAM_REQUIRED => true ],
+			// Required for check and save, see execute()
+			'game' => [ ParamValidator::PARAM_TYPE => 'string' ],
+			'character' => [ ParamValidator::PARAM_TYPE => 'string' ],
 			'set' => [ ParamValidator::PARAM_TYPE => 'string', ParamValidator::PARAM_DEFAULT => 'default' ],
 			'name' => [ ParamValidator::PARAM_TYPE => 'string' ],
 			'license' => [ ParamValidator::PARAM_TYPE => 'string' ],
@@ -89,6 +106,8 @@ class ApiSpineUpload extends ApiBase {
 		return [
 			'action=spineupload&step=check&filekeys=abc.def.1.|ghi.jkl.1.png&game=Crk&character=Pure+Vanilla+Cookie'
 				=> 'apihelp-spineupload-example-check',
+			'action=spineupload&step=discard&filekeys=abc.def.1.|ghi.jkl.1.png'
+				=> 'apihelp-spineupload-example-discard',
 		];
 	}
 }

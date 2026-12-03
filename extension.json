@@ -227,6 +227,7 @@
 				"spineviewer-save-loop",
 				"spineviewer-load",
 				"spineviewer-license-link",
+				"spineviewer-license-page",
 				"spineviewer-close",
 				"spineviewer-ungrouped",
 				"spineviewer-error-load",
@@ -267,7 +268,12 @@
 				"spineviewer-upload-result-saved",
 				"spineviewer-upload-result-skipped",
 				"spineviewer-upload-result-failed",
-				"spineviewer-upload-done"
+				"spineviewer-upload-done",
+				"spineviewer-upload-clear",
+				"spineviewer-upload-warnings",
+				"spineviewer-upload-unused",
+				"spineviewer-upload-license-preview",
+				"spineviewer-upload-basename"
 			]
 		},
 		"ext.spineViewer.export": {

@@ -36,15 +36,37 @@ class SpineUploader {
 	 * @param string|null $name Name for the file names, default: character minus the game's dropSuffix
 	 * @param string[] $filenames Original names of the files, in the order of $keys; the stash does not keep them.
 	 *   Without them textures are matched to atlas pages by image size, then by upload order.
-	 * @return array{result:string,reasons:Message[],files:array[],existing:array[],version:?string,branch:?string}
+	 * @return array{result:string,reasons:Message[],warnings:Message[],files:array[],existing:array[],unused:string[],version:?string,branch:?string}
 	 *   Each file is [ 'filekey', 'name', 'action' (new|same|overwrite), 'previewUrl' ].
 	 *   'existing' lists textures of the atlas that are already on the wiki, as [ 'name', 'url' ].
+	 *   'unused' lists old textures of the set that the new atlas no longer uses. 'warnings' do not refuse.
 	 */
 	public function check(
 		User $user, array $keys, string $game, string $character, string $set, ?string $name, array $filenames = []
 	): array {
 		$plan = $this->plan( $user, $keys, $game, $character, $set, $name, $filenames );
 		return array_diff_key( $plan, [ 'items' => 1, 'gameName' => 1 ] );
+	}
+
+	/**
+	 * Removes stash keys of the caller. Keys of other users and unknown keys are skipped silently.
+	 *
+	 * @param User $user
+	 * @param string[] $keys
+	 * @return string[] The keys that were removed
+	 */
+	public function discard( User $user, array $keys ): array {
+		$stash = $this->repoGroup->getLocalRepo()->getUploadStash( $user );
+		$removed = [];
+		foreach ( $keys as $key ) {
+			try {
+				$stash->removeFile( $key );
+				$removed[] = $key;
+			} catch ( \Exception ) {
+				// Not found or not the caller's: nothing to do
+			}
+		}
+		return $removed;
 	}
 
 	/**
@@ -58,7 +80,8 @@ class SpineUploader {
 	 * @param string|null $name
 	 * @param string $license License template name, or empty
 	 * @param string[] $filenames
-	 * @return array{result:string,reasons:Message[],files:array[]} Files are [ 'name', 'result' (saved|skipped|failed), 'error'? ]
+	 * @return array{result:string,reasons:Message[],files:array[],unused?:string[]}
+	 *   Files are [ 'name', 'filekey', 'result' (saved|skipped|failed), 'error'? ]
 	 */
 	public function save(
 		User $user, array $keys, string $game, string $character, string $set, ?string $name,
@@ -77,7 +100,7 @@ class SpineUploader {
 		// Textures and atlas first, the skeleton last: the player works once the skeleton exists.
 		foreach ( array_reverse( $plan['items'] ) as $item ) {
 			if ( $item['action'] === 'same' ) {
-				$results[] = [ 'name' => $item['name'], 'result' => 'skipped' ];
+				$results[] = [ 'name' => $item['name'], 'filekey' => $item['key'], 'result' => 'skipped' ];
 				continue;
 			}
 			$summary = wfMessage( $item['action'] === 'new' ? 'spineviewer-upload-summary-new' : 'spineviewer-upload-summary-update' )
@@ -92,14 +115,16 @@ class SpineUploader {
 			} catch ( \Exception ) {
 				$status = Status::newFatal( 'spineviewer-reason-stash', $item['key'] );
 			}
-			$result = [ 'name' => $item['name'], 'result' => $status->isGood() ? 'saved' : 'failed' ];
+			$result = [ 'name' => $item['name'], 'filekey' => $item['key'], 'result' => $status->isGood() ? 'saved' : 'failed' ];
 			if ( !$status->isGood() ) {
 				$result['error'] = $status->getMessage()->inContentLanguage()->text();
 				$this->logger->warning( 'Saving {name} failed: {error}', [ 'name' => $item['name'], 'error' => $result['error'] ] );
 			}
 			$results[] = $result;
 		}
-		return [ 'result' => 'ok', 'reasons' => [], 'files' => array_reverse( $results ) ];
+		return [
+			'result' => 'ok', 'reasons' => [], 'files' => array_reverse( $results ), 'unused' => $plan['unused'],
+		];
 	}
 
 	/** @return array The check result plus 'items' (key, name, action) and 'gameName' for save() */
@@ -107,8 +132,8 @@ class SpineUploader {
 		User $user, array $keys, string $game, string $character, string $set, ?string $name, array $filenames
 	): array {
 		$out = [
-			'result' => 'refused', 'reasons' => [], 'files' => [], 'existing' => [], 'version' => null,
-			'branch' => null, 'items' => [], 'gameName' => '',
+			'result' => 'refused', 'reasons' => [], 'warnings' => [], 'files' => [], 'existing' => [],
+			'unused' => [], 'version' => null, 'branch' => null, 'items' => [], 'gameName' => '',
 		];
 		$reasons = &$out['reasons'];
 		$entry = $this->prefixMap->getMap()["{$game}_"] ?? null;
@@ -150,9 +175,12 @@ class SpineUploader {
 			return $out;
 		}
 		$out['version'] = $version;
-		$out['branch'] = substr( $version, 0, (int)strrpos( $version, '.' ) );
+		$out['branch'] = self::branchOf( $version );
 		if ( $entry['spine'] !== null && $entry['spine'] !== $out['branch'] ) {
 			$reasons[] = wfMessage( 'spineviewer-reason-version', $version, $entry['spine'] );
+		}
+		if ( !$this->prefixMap->isAvailable( $out['branch'] ) ) {
+			$out['warnings'][] = wfMessage( 'spineviewer-warning-runtime', $out['branch'] );
 		}
 
 		$name = trim( (string)$name ) ?: SpineNames::dropSuffix( trim( $character ), $entry['dropSuffix'] ?? '' );
@@ -165,15 +193,27 @@ class SpineUploader {
 			[ 'key' => $atlas['key'], 'name' => "$base.atlas", 'file' => $atlas['file'] ],
 		];
 		$textures = SpineNames::textureNames( $base, count( $pages ) );
+
+		// One format per base name: a .json next to a .skel (or the reverse) would confuse the player
+		$otherName = $base . ( $skeleton['kind'] === 'json' ? '.skel' : '.json' );
+		if ( $this->findFile( $otherName ) ) {
+			$reasons[] = wfMessage( 'spineviewer-reason-other-format', $otherName );
+		}
+		// A new Spine branch cannot reuse the old textures (they were cut for the old atlas)
+		$old = $this->findFile( $planned[0]['name'] );
+		$oldVersion = $old ? ( SpineHandler::versionOfFile( $old ) ?? SpineHandler::versionOfPath( (string)$old->getLocalRefPath() ) ) : null;
+		$reuse = $oldVersion === null || self::branchOf( $oldVersion ) === $out['branch'];
 		foreach ( $this->matchTextures( $kinds['png'], $pages, $sizes ) as $i => $png ) {
 			if ( $png ) {
 				$planned[] = [ 'key' => $png['key'], 'name' => $textures[$i], 'file' => $png['file'] ];
 			} else {
-				$file = $this->findFile( $textures[$i] );
+				$file = $reuse ? $this->findFile( $textures[$i] ) : null;
 				if ( $file ) {
 					$out['existing'][] = [ 'name' => $textures[$i], 'url' => $file->getUrl() ];
 				} else {
-					$reasons[] = wfMessage( 'spineviewer-reason-texture-missing', $pages[$i] );
+					$reasons[] = wfMessage(
+						$reuse ? 'spineviewer-reason-texture-missing' : 'spineviewer-reason-texture-renew', $pages[$i]
+					);
 				}
 			}
 		}
@@ -198,8 +238,20 @@ class SpineUploader {
 				'previewUrl' => $item['file']->getUrl(),
 			];
 		}
+		// Old textures beyond the new page count: probe the next names until one is missing
+		for ( $k = count( $pages ) + 1; $k <= count( $pages ) + 50; $k++ ) {
+			$extra = SpineNames::textureNames( $base, $k )[$k - 1];
+			if ( !$this->findFile( $extra ) ) {
+				break;
+			}
+			$out['unused'][] = $extra;
+		}
 		$out['result'] = $reasons ? 'refused' : 'ok';
 		return $out;
+	}
+
+	private static function branchOf( string $version ): string {
+		return substr( $version, 0, (int)strrpos( $version, '.' ) );
 	}
 
 	/**

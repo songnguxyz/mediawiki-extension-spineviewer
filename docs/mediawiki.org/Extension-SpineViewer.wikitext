@@ -10,7 +10,7 @@
 |hook6 = EditFilterMergedContent
 |username = Pisces
 |author = Pisces, EchoManiac267
-|description = Plays Spine skeletal animations on wiki pages
+|description = Plays Spine skeletal animations on wiki pages (the Spine runtimes need a Spine license)
 |image = 
 |version = 0.1
 |update = 
@@ -25,7 +25,7 @@
 '''SpineViewer''' plays [https://esotericsoftware.com/ Spine] skeletal animations (skeleton, atlas and textures uploaded to the wiki) in a player on the page, with controls, an animation list and an export to GIF, APNG, WebP and WebM. It adds the <code>&lt;spine&gt;</code> tag, a media handler for skeleton files, a restricted upload page and a prefix map that chooses the Spine runtime version per game.
 
 == Spine license ==
-The extension is GPL-2.0-or-later. The Spine runtime is '''not''' part of it and is not free software: it is added by someone who holds a [https://esotericsoftware.com/spine-purchase Spine license], as wiki pages (<code>MediaWiki:Spine-runtime-&lt;branch&gt;.js</code>) that only that person edits. Without a runtime page the player shows an error box. Forks of the Spine runtime are not covered. Game assets are not part of the extension.
+The extension is GPL-2.0-or-later. The Spine runtime is '''not''' part of it and is not free software: it is added by someone who holds a [https://esotericsoftware.com/spine-purchase Spine license], as wiki pages (<code>MediaWiki:Spine-runtime-&lt;branch&gt;.js</code>) that only that person edits. Without a runtime page the player shows an error box. Forks of the Spine runtime are not covered. A fork of this extension also needs its own Spine license to use the Spine runtimes. Game assets are not part of the extension.
 
 == Installation ==
 {{ExtensionInstall

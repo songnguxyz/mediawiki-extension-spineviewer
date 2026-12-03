@@ -46,8 +46,9 @@ class ParserHooks {
 
 		$skeleton = trim( $args['skeleton'] ?? '' );
 		$atlas = trim( $args['atlas'] ?? '' );
-		if ( $skeleton === '' && $atlas === '' && trim( $args['name'] ?? '' ) !== '' ) {
-			// name= (+ set=, game=) builds the main set's names like the uploader does; the template relies on this
+		if ( ( $skeleton === '' || $atlas === '' ) && trim( $args['name'] ?? '' ) !== '' ) {
+			// name= (+ set=, game=) builds each missing name like the uploader does; the template relies on this.
+			// A given skeleton= or atlas= overrides only its own name.
 			$game = trim( $args['game'] ?? '' );
 			if ( $game === '' ) {
 				$parser->addTrackingCategory( 'spineviewer-broken-category' );
@@ -58,8 +59,8 @@ class ParserHooks {
 				wfMessage( 'spineviewer-upload-basename' )->inContentLanguage()->plain(),
 				$game, trim( $args['name'] ), trim( $args['set'] ?? '' ) ?: 'default'
 			);
-			$skeleton = "$base.skel";
-			$atlas = "$base.atlas";
+			$skeleton = $skeleton === '' ? "$base.skel" : $skeleton;
+			$atlas = $atlas === '' ? "$base.atlas" : $atlas;
 		}
 		if ( $skeleton === '' || $atlas === '' ) {
 			$parser->addTrackingCategory( 'spineviewer-broken-category' );
