@@ -169,8 +169,9 @@ class ApiSpineUploadTest extends ApiTestCase {
 		$result = $this->call( 'check', $this->set( $user ) );
 		$this->assertSame( [], $result['warnings'] );
 
-		$result = $this->call( 'check', $this->set( $user, self::skeleton4() ) );
+		 fwrite( STDERR, 'REASONS ' . json_encode( $result['reasons'] ) . "\n" );
 		$this->assertSame( 'ok', $result['result'], json_encode( $result['reasons'] ) );
+		$this->assertCount( 1, $result['warnings'] );
 		$this->assertCount( 1, $result['warnings'] );
 		$this->assertStringContainsString( 'Spine-runtime-4.2.js', $result['warnings'][0] );
 	}
