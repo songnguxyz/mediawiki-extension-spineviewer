@@ -18,7 +18,7 @@ Plays a Spine animation from files on this wiki. The player runs on the page; no
 |-
 | <code>animations</code> || all clips || Comma-separated clips to offer, in order (first set only)
 |-
-| <code>skin</code> || <code>default</code> || Skin on load (first set only)
+| <code>skin</code> || <code>default</code> || Skin on load (first set only). An unknown name falls back to <code>default</code>. On a dress-up rig with <code>group/name</code> skins, it pre-selects that skin in its group and the other groups start empty
 |-
 | <code>controls</code> || <code>yes</code> || <code>no</code> hides the control bar
 |-

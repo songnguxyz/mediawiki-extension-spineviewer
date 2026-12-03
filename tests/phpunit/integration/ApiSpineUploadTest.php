@@ -98,6 +98,14 @@ class ApiSpineUploadTest extends ApiTestCase {
 		// A PNG renamed to something else is not a skeleton
 		$result = $this->call( 'check', [ $this->stash( $user, 'png', self::png( 3, 3 ) ) ] );
 		$this->assertSame( 'refused', $result['result'] );
+		// An atlas page that is not a PNG names the page
+		$result = $this->call( 'check', [
+			$this->stash( $user, 'skel', self::skeleton38() ),
+			$this->stash( $user, 'atlas', self::atlas( [ 'tex.webp' => [ 8, 8 ] ] ) ),
+			$this->stash( $user, 'png', self::png( 8, 8 ) ),
+		] );
+		$this->assertSame( 'refused', $result['result'] );
+		$this->assertStringContainsString( 'tex.webp', $result['reasons'][0] );
 		// An unknown game
 		$result = $this->call( 'check', $this->set( $user ), [ 'game' => 'Nope' ] );
 		$this->assertSame( 'refused', $result['result'] );

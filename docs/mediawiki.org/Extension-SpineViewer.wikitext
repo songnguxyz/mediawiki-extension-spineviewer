@@ -67,6 +67,9 @@ All other messages are in <code>i18n/en.json</code> and documented in <code>i18n
 </syntaxhighlight>
 Attributes: <code>skeleton</code> and <code>atlas</code> (or <code>name</code>, <code>set</code> and <code>game</code> instead, which build the file names), <code>sets</code>, <code>animation</code>, <code>animations</code>, <code>skin</code>, <code>controls</code>, <code>width</code>, <code>height</code>, <code>background</code>, <code>fallback</code>, <code>version</code>. See [[Help:Extension:SpineViewer]].
 
+=== Export ===
+Readers can save the current pose as PNG, or a loop as APNG, animated WebP, GIF (1-bit transparency: pixels below 50 % alpha become transparent) or WebM (needs an opaque background). Options are 12, 24 or 30 fps (default 30) and a size ("Native" by default, long edge at most 2048 px). Clips over 30 seconds and outputs over 96 MB are refused; formats the browser cannot encode show as unsupported. The file is made in the browser and nothing is uploaded. See [[Help:Extension:SpineViewer]].
+
 == Hooks and dependencies ==
 The extension provides no hooks. It depends on nothing beyond MediaWiki core.
 

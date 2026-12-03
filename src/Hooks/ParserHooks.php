@@ -111,9 +111,15 @@ class ParserHooks {
 			'background' => self::color( $args['background'] ?? '' ),
 		];
 		if ( $parser->getOptions()->getIsPreview() ) {
-			$options['warning'] = $sets[0]['warning'];
-			if ( $this->prefixMap->getProblem() ) {
-				$options['warning'] ??= wfMessage( 'spineviewer-warning-map-' . $this->prefixMap->getProblem() );
+			$options['warning'] = [];
+			foreach ( $sets as $set ) {
+				if ( $set['warning'] ) {
+					$options['warning'][] = count( $sets ) > 1
+						? wfMessage( 'spineviewer-warning-set', $set['name'], $set['warning'] ) : $set['warning'];
+				}
+			}
+			if ( !$options['warning'] && $this->prefixMap->getProblem() ) {
+				$options['warning'][] = wfMessage( 'spineviewer-warning-map-' . $this->prefixMap->getProblem() );
 			}
 		}
 

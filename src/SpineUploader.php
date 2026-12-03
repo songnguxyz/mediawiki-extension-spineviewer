@@ -143,6 +143,9 @@ class SpineUploader {
 		if ( $pages === null ) {
 			$reasons[] = wfMessage( 'spineviewer-reason-bad-atlas' );
 		}
+		foreach ( SpineFile::nonPngPages( $atlas['text'] ) as $page ) {
+			$reasons[] = wfMessage( 'spineviewer-reason-texture-not-png', $page );
+		}
 		if ( $reasons || $version === null || $pages === null || $sizes === null ) {
 			return $out;
 		}

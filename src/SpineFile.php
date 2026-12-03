@@ -82,6 +82,16 @@ class SpineFile {
 
 	/**
 	 * @param string $text
+	 * @return string[] Page names that do not end in .png (any case); textures must be PNG (FR-005a)
+	 */
+	public static function nonPngPages( string $text ): array {
+		return array_values( array_filter(
+			self::atlasPages( $text ) ?? [], static fn ( $page ) => !preg_match( '/\.png$/i', $page )
+		) );
+	}
+
+	/**
+	 * @param string $text
 	 * @return array[]|null [ width, height ] of each page in order, or null if the atlas is not valid
 	 */
 	public static function atlasSizes( string $text ): ?array {

@@ -66,13 +66,15 @@ Resolved on the server (research E7) into the placeholder's `data-spine`:
 | `sets[i].pma` | map `premultipliedAlpha` | `false` |
 | `sets[i].character` | `{{Spine file}}` | name |
 | `sets[i].error` | server-detected error (missing file, texture, no runtime) | none |
-| `animation`, `animations`, `skin` | tag, first set only | `idle` if present, else first clip; all clips; `default` |
+| `animation`, `animations`, `skin` | tag, first set only | `idle` if present, else first clip; all clips; `default` (an unknown clip or skin falls back silently) |
 | `controls` | tag | `yes` |
 | `width`, `height` | tag | 400, 400 |
 | `background` | tag | transparent |
 | `warning` | map/header mismatch, preview only | none |
 
-Client-only state (not saved): current set, clip, skin, speed (0.25/0.5/1/2, default 1), loop (default on), background pick, full screen.
+Skins named `group/name` (group = text before the last `/`) form one picker per group; at most one per group or "None", merged over `default`; ungrouped skins of a mixed rig go in "Other"; `skin=` pre-selects its skin in its group, else the rig starts with `default` alone. Picks persist across animation changes, reset per set, and export renders the combined skin (FR-004a).
+
+Client-only state (not saved): current set, clip, skin (or one pick per skin group), speed (0.25/0.5/1/2, default 1), loop (default on), background pick, full screen.
 
 ### States
 

@@ -42,7 +42,7 @@ Examples:
 | `name`, `set`, `game` | `name` replaces `skeleton`+`atlas`: with both empty, the tag builds `<game> <name> <set> spine.skel`/`.atlas` (`set` defaults to `default`; missing `game`: error box). Explicit `skeleton`/`atlas` win. Empty values count as absent. `game`/`name` also needed with set names in `sets` | — | Game prefix and character name of the main skeleton; `{{Spine}}` passes them. Missing: error box and tracking category |
 | `animation` | no | `idle` if present, else first clip | Clip on load (first set only) |
 | `animations` | no | all clips not hidden | Clips offered, in order (first set only) |
-| `skin` | no | `default` | Skin on load (first set only) |
+| `skin` | no | `default` | Skin on load (first set only); unknown name falls back to `default`. On a rig with `group/name` skins it pre-selects that skin in its group (others start empty) |
 | `controls` | no | `yes` | `no` hides the control bar |
 | `width` / `height` | no | `400` / `400` | Box size in px; shrinks to the column width keeping the ratio |
 | `background` | no | transparent | CSS colour |

@@ -91,4 +91,13 @@ class SpineFileTest extends MediaWikiUnitTestCase {
 		$this->assertSame( [ [ 8, 16 ], [ 32, 64 ] ], SpineFile::atlasSizes( $atlas ) );
 		$this->assertNull( SpineFile::atlasSizes( 'nope' ) );
 	}
+
+	public function testNonPngPages() {
+		$this->assertSame( [], SpineFile::nonPngPages( "a.png\nsize: 8,8\n\nB.PNG\nsize: 8,8\n" ) );
+		// 4.x with tab-indented headers and a 3.8 layout, mixed with other formats
+		$this->assertSame( [ 'b.webp', 'c.png.jpg' ], SpineFile::nonPngPages(
+			"a.png\n\tsize: 8,8\n\tfilter: Linear,Linear\nr\n\tbounds: 0,0,1,1\n\nb.webp\nsize: 8,8\nformat: RGBA8888\nr\n  size: 1, 1\n\nc.png.jpg\nsize: 4,4\n"
+		) );
+		$this->assertSame( [], SpineFile::nonPngPages( 'nope' ) );
+	}
 }

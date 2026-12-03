@@ -5,6 +5,17 @@ This page is for people who read, edit or upload with the [[Extension:SpineViewe
 == Readers ==
 A Spine player shows an animated character. Use the buttons to play or pause, change speed, pick an animation or skin, and export what you see as an image or video. Players outside the screen do not animate, and only a few animate at once, to keep the page light. Without JavaScript or WebGL you see a picture or a short notice instead.
 
+Some characters are dress-up sets whose skins are named <code>group/name</code>. Such a player has one skin picker per group (for example hair, outfit), each with "None", and an "Other" picker for skins outside any group. Pick at most one skin per group; the picks are combined on top of <code>default</code>. If the combination draws nothing, the stage shows a hint instead of an error. Your picks stay when you change the animation and reset when you change the set, and saving an image or loop uses the combined skin.
+
+=== Saving images and loops ===
+"Save PNG" saves the current pose. "Save loop" saves the current clip as APNG, animated WebP, GIF or WebM; everything is made in your browser and nothing is uploaded. Options:
+* '''Format''': formats your browser cannot encode are shown as unsupported. GIF has 1-bit transparency: pixels below 50 % opacity become transparent, the rest opaque, and each frame has its own palette. WebM needs a solid background (not transparent). APNG and WebP keep transparency.
+* '''Frame rate''': 12, 24 or 30 fps (default 30).
+* '''Size''': "Native" by default (long edge at most 2048 px), or smaller.
+* '''Background''': the one picked on the player, or another chosen in the dialog.
+* '''Limits''': a clip longer than 30 seconds, or a file over 96 MB, is refused.
+A progress bar shows while saving and ''Cancel'' stops it. A WebM is recorded in real time, so it stops if you switch to another tab.
+
 == Editors ==
 Place a player with the template or the tag:
 <syntaxhighlight lang="wikitext">
@@ -12,9 +23,9 @@ Place a player with the template or the tag:
 {{Spine|Pure Vanilla|portrait|animation=idle|controls=no}}
 <spine skeleton="Crk Pure Vanilla default spine.skel" atlas="Crk Pure Vanilla default spine.atlas" />
 </syntaxhighlight>
-Parameters: <code>skeleton</code> and <code>atlas</code> (file names without <code>File:</code>), or <code>name</code>, <code>set</code> (default <code>default</code>) and <code>game</code> to build them (<code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code>; explicit files win), <code>sets</code> (extra sets, comma-separated: set names such as <code>portrait</code>, which need <code>game</code> and <code>name</code> (the template passes both), or skeleton file names ending in <code>.skel</code> or <code>.json</code>), <code>animation</code>, <code>animations</code>, <code>skin</code>, <code>controls</code> (<code>no</code> hides the bar), <code>width</code> and <code>height</code> (pixels), <code>background</code> (CSS colour), <code>fallback</code> (an image on the wiki) and <code>version</code> (forces a Spine branch; rarely needed). The template builds the file names from the character name and the set.
+Parameters: <code>skeleton</code> and <code>atlas</code> (file names without <code>File:</code>), or <code>name</code>, <code>set</code> (default <code>default</code>) and <code>game</code> to build them (<code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code>; explicit files win), <code>sets</code> (extra sets, comma-separated: set names such as <code>portrait</code>, which need <code>game</code> and <code>name</code> (the template passes both), or skeleton file names ending in <code>.skel</code> or <code>.json</code>), <code>animation</code> and <code>skin</code> (an unknown name silently falls back to <code>idle</code> or the first clip, and to <code>default</code>; on a dress-up rig <code>skin</code> pre-selects that skin in its group), <code>animations</code>, <code>controls</code> (<code>no</code> hides the bar), <code>width</code> and <code>height</code> (pixels), <code>background</code> (CSS colour), <code>fallback</code> (an image on the wiki) and <code>version</code> (forces a Spine branch; rarely needed). The template builds the file names from the character name and the set.
 
-Errors show in a red box on the page and in preview, and the page joins the category of broken Spine players: a missing file, a texture the atlas names but the wiki lacks, an unknown animation, or a Spine version without a runtime. In preview you also see warnings, for example when the file's version differs from the one set for its prefix.
+Errors show in a red box on the page and in preview, and the page joins the category of broken Spine players: a missing file, a texture the atlas names but the wiki lacks, a hidden animation named in <code>animation</code>, or a Spine version without a runtime. In preview you also see warnings, for example when the file's version differs from the one set for its prefix.
 
 == Dataminers ==
 Members of the Dataminer group upload on [[Special:UploadSpine]]:

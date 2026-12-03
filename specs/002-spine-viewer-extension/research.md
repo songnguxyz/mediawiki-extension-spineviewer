@@ -22,7 +22,7 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
 - **Syntax** (verified 2026-12-02 on a local 1.45 wiki): the 4.x builds use ES2022 class fields. Saving them as JS pages works, but ResourceLoader validates wiki JS (`$wgResourceLoaderValidateJS`, Peast ES2017 on 1.45, ES2019 on 1.47) and served `Parse error` instead. `RuntimeModule` therefore skips that validation for the runtime pages only, and each runtime module has its own load group so a broken page cannot break modules batched with it. The pages are interface-admin only, like site JS. No host setting needed.
 - **CSS**: No runtime CSS is loaded. The wrapper draws its own controls (`showControls: false`, 001 R8), so `spine-player.css` of each branch (same class names, different rules) is never mixed on one page.
 
-## E3. Pinned releases for 4.1 and 4.2 — Proposed, Verify
+## E3. Pinned releases for 4.1 and 4.2 — Resolved
 
 | Branch | Pin | Source | License text in that release |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Builds on `specs/001-spine-gadget-mvp/research.md` (R1–R12). Items here are ne
 - **Rationale**: The npm IIFE build is a single file with no build step; the latest patch of a branch reads every export of that branch (`4.1.24` and `4.2.43` data).
 - **Verified (T046, 2026-12-02)**: real exports read with `SpineFile`: Crk `cookie0679` (base, portrait, acquire 05) → `3.8.99`; Crwc `ani_g_cookie0042`, `ani_o_cookie0035` → `4.1.24`; Crob `raidboss0204`, `my_cookie` → `4.2.43`. All one-page atlases with no `pma` field; every texture has pixels with RGB > A (6–27 % of visible pixels), so all use straight alpha: `premultipliedAlpha` stays `false` for every prefix. One Crob atlas indents its page header lines with a tab; `SpineFile::atlasPages` now reads that layout (test added). One Crob set's atlas has a different base name than its skeleton (`my_cookie.skel` + `my_cookiex2.atlas`); uploads rename both, so it does not matter.
 - **License texts differ per release** (FR-032): notice pages are `MediaWiki:Spine-runtimes-license-3.8-8b4844b`, `…-4.1.55`, `…-4.2.120`, each holding its own `LICENSE`. The npm builds carry no header comment, so the license holder pastes the package `LICENSE` text as the header and as `SPINE_LICENSE_NOTICE` (same as 001 R2).
-- **Verify before pinning** (spec assumption): read the version string from one real `Crwc_` and one `Crob_` skeleton (E5 parser) and play them in the pinned build on the dev wiki.
+- **Playing them in the pinned builds** on the dev wiki is part of acceptance (T029).
 
 ## E4. One adapter for all three players — Resolved
 
@@ -48,7 +48,7 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 | `dispose()` | no (`stopRendering()`) | yes | yes |
 
 - **Decision**: One config builder in the wrapper, using only the common names (`skelUrl`/`jsonUrl`, `atlasUrl`, …). Disposal calls `dispose()` when present, else `stopRendering()`. No per-branch adapter file; the source spec's "one adapter per branch" collapses to one, because the fields match.
-- **Premultiplied alpha**: `Crk_` textures are straight alpha (001 R11); other games are unknown. Added to the prefix map as an optional `"premultipliedAlpha"` per prefix, default `false` (contract `prefix-map.md`). **Verify** with real `Crob_`/`Crwc_` textures.
+- **Premultiplied alpha**: `Crk_` textures are straight alpha (001 R11); other games are unknown. Added to the prefix map as an optional `"premultipliedAlpha"` per prefix, default `false` (contract `prefix-map.md`). Checked with real `Crob_`/`Crwc_` textures (T046): all straight alpha.
 
 ## E5. Reading the Spine version from a skeleton — Resolved
 
@@ -113,13 +113,13 @@ Checked against the pinned sources (constitution III): 3.8 `Player.ts` @ `8b4844
 
 Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/features/database/sprite/runtime/{sprite-export,animated-image-export,sprite-density}.ts` (MIT). SKeyDB drives `spine-webgl` 4.1 directly; we keep spine-player and reach the same objects through it.
 
-- **Frames**: Pause the player. For each frame *i* of `count = max(1, round(duration × fps))`, pose the skeleton at clip time `i / fps × speed` (`animationState` track time → `apply` → `updateWorldTransform`), draw into an off-screen framebuffer (texture attachment of the export size) on the player's own GL context, `readPixels`, flip rows, un-premultiply RGB by alpha, `putImageData` on a 2D canvas, then `toBlob`. No `preserveDrawingBuffer` and no player rebuild. Background: clear the 2D canvas, fill the picked colour, draw the frame on top; transparent keeps alpha. **Verify** that the 3.8, 4.1.55 and 4.2.120 players all expose `context.gl`, `sceneRenderer`, `skeleton` and `animationState` (E4 list).
+- **Frames**: Pause the player. For each frame *i* of `count = max(1, round(duration × fps))`, pose the skeleton at clip time `i / fps × speed` (`animationState` track time → `apply` → `updateWorldTransform`), draw into an off-screen framebuffer (texture attachment of the export size) on the player's own GL context, `readPixels`, flip rows, un-premultiply RGB by alpha, `putImageData` on a 2D canvas, then `toBlob`. No `preserveDrawingBuffer` and no player rebuild. Background: clear the 2D canvas, fill the picked colour, draw the frame on top; transparent keeps alpha. Not yet verified (deferred to T029, on the dev wiki): that the 3.8, 4.1.55 and 4.2.120 players all expose `context.gl`, `sceneRenderer`, `skeleton` and `animationState` (E4 list).
 - **Size**: "Native" = framed bounds × texel density of the visible attachments (SKeyDB `sprite-density.ts`: per-triangle stretch from atlas pixels to world units, area-weighted, 20th percentile), long edge capped at 2048; reader may pick a smaller long edge.
 - **Timing**: frame delay in ms = `round(end × 1000) − round(start × 1000)`, the last frame ending exactly at the clip end, so loops do not drift. Frame rate 12/24/30, default 30. Speed = player's current speed (FR-028).
 - **PNG**: `toBlob('image/png')` of the current pose through the same path, so it uses the same size choice (default Native; FR-027).
 - **APNG**: per-frame PNGs from `toBlob`; first frame's `IDAT` kept, later frames' `IDAT` → `fdAT` with sequence numbers, `acTL`/`fcTL`, CRC32 table; colour chunks (`sRGB`, `gAMA`, …) copied from the first frame; layouts must match.
 - **Animated WebP**: `toBlob('image/webp')` per frame where supported (checked once with a 1×1 canvas); `VP8X` with the animation flag and alpha flag set when any frame has `ALPH` or alpha `VP8L`; one `ANMF` per frame with "no blend".
-- **WebM**: `MediaRecorder` on `canvas.captureStream(fps)`, first supported of `video/webm;codecs=vp8`, `vp9`, `video/webm`; 5 Mbps; real-time playback with frames sampled at `fps`; start timeout 8 s; if the recorder starts only after a short clip ended, record again with the warm encoder; stop and cancel when the tab is hidden. **Verify** whether transparent WebM keeps alpha in each browser; if not, WebM uses the picked background (transparent → shown as unsupported for WebM).
+- **WebM**: `MediaRecorder` on `canvas.captureStream(fps)`, first supported of `video/webm;codecs=vp8`, `vp9`, `video/webm`; 5 Mbps; real-time playback with frames sampled at `fps`; start timeout 8 s; if the recorder starts only after a short clip ended, record again with the warm encoder; stop and cancel when the tab is hidden. Decision: WebM needs an opaque background; with a transparent one it is shown as unsupported (alpha support per browser was not tested).
 - **Animated GIF**: raw pixels from `getImageData` (no `toBlob`); vendored trimmed `gifenc` 1.0.3 (mattdesl, MIT; LZW from GIFCOMPR.C, PNN quantizer from PnnQuant.js, notices kept in `gifenc.js`); one palette per frame (RGB565 PNN quantizer, 256 colours) so colours do not shift between poses; delays in 1/100 s from `frameDelayCs` (rounded cumulative times, 30 fps gives 3/4/3 and the total stays exact); NETSCAPE2.0 loop forever; with a transparent background one palette slot is reserved as the transparent index and pixels with alpha below 50 % use it (GIF has 1-bit transparency); with a solid background there is none.
 - **Limits**: clip ≤ 30 s; total encoded bytes ≤ 96 MB, checked while capturing; two `toBlob` calls in flight when two frames fit in 16 MB of pixels, else one.
 - **Code**: the muxers (≈220 lines TS) are ported to ES2017 in `resources/ext.spineViewer.export/` keeping SKeyDB's MIT notice in the file header and in README; logic is pure and covered by QUnit tests (byte layout of a two-frame APNG/WebP).
@@ -128,7 +128,7 @@ Source studied: [dansa/SKeyDB](https://github.com/dansa/SKeyDB) `b632b05`, `src/
 
 ## E13. GIF phase-out (Milestone 6) — Resolved in outline
 
-- A Litmus job replaces `[[File:<gif>]]` uses with `{{Spine|…}}` from a reviewed mapping table (GIF name → name, set, clip), dry run first, then human approval (FR-030, constitution). **Verify** with `litmus_commands` that a "replace text from a list" job exists; otherwise a pywikibot `replace.py` run with the same table.
+- A Litmus job replaces `[[File:<gif>]]` uses with `{{Spine|…}}` from a reviewed mapping table (GIF name → name, set, clip), dry run first, then human approval (FR-030, constitution). Whether Litmus has a "replace text from a list" job is deferred to T073; if not, a pywikibot `replace.py` run with the same table.
 - Replaced GIFs are listed on `Project:Spine/GIFs to delete` (generated from the same table).
 
 ## E14. Tests — Resolved (replaces the plain check scripts)
@@ -165,10 +165,10 @@ Checked against [Best practices for extensions](https://www.mediawiki.org/wiki/B
 | Rights and groups | `spine-upload` and `dataminer` added without a prior community discussion: approved SHOULD deviation (plan Complexity Tracking). |
 | Workflow | GitHub issues and PRs (exception). Co-maintainers (SHOULD, two minimum): Pisces and `EchoManiac267` (the Spine license holder), listed in `README.md` and on `Extension:SpineViewer`. |
 
-## E16. Continuous integration — Resolved, Verify
+## E16. Continuous integration — Resolved
 
 - **Decision**: GitHub Actions on pull requests and `main`:
   1. `composer test` (parallel-lint, minus-x, phpcs) and `npm test` (eslint, stylelint, banana) in the repo alone.
   2. A job that checks out MediaWiki core, installs it on SQLite (`maintenance/install.php`), loads the extension, then runs `composer phan`, PHPUnit (`composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit`), parser tests (`php tests/parser/parserTests.php --file=extensions/SpineViewer/tests/parser/spineViewer.txt`) and QUnit (core `npx grunt qunit --qunit-component=SpineViewer` against the built-in server). A matrix runs both `REL1_45` and `REL1_47` (stable); both must pass.
 - **Rationale**: Same tools as Wikimedia CI, which the best practices name; runs where the repo lives.
-- **Verify**: the exact QUnit invocation for an extension on REL1_45 (Karma + headless Chrome); fall back to `Special:JavaScriptTest` in the quickstart if the CI run is unreliable, recorded as a deviation.
+- **QUnit invocation**: `npx grunt qunit --qunit-component=SpineViewer` in `.github/workflows/ci.yml` (T006); T079 records CI green on both branches. No fallback to `Special:JavaScriptTest` has been recorded as needed.

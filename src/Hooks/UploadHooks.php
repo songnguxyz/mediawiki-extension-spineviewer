@@ -42,6 +42,8 @@ class UploadHooks {
 			}
 		} elseif ( $ext === 'atlas' && SpineFile::atlasPages( $bytes ) === null ) {
 			$error = [ 'spineviewer-upload-bad-atlas' ];
+		} elseif ( $ext === 'atlas' && ( $bad = SpineFile::nonPngPages( $bytes ) ) ) {
+			$error = [ 'spineviewer-reason-texture-not-png', $bad[0] ];
 		}
 		if ( $error !== true ) {
 			$this->logger->info( 'Refused {ext} upload: {error}', [ 'ext' => $ext, 'error' => $error[0] ] );

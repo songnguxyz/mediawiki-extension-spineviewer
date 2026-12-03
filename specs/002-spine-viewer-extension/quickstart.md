@@ -63,6 +63,13 @@ Expected:
 - JS off: fallback image or notice.
 - Right-to-left: `?uselang=he` — control bar mirrors, nothing overlaps, messages show (qqq-documented keys, no raw `⧼…⧽`).
 
+Dress-up set (FR-004a; any set with `group/name` skins, for example the `my_cookie` Crob test set; no asset files are kept here):
+
+- One skin picker per group appears, each with "None", plus "Other" if the rig has ungrouped skins. Pick one skin in two groups: the stage shows both merged over `default`. Change the animation: picks stay. Switch set (`sets=`): picks reset.
+- Pick "None" in every group: with two or more skins the stage shows a hint, not an error box.
+- `skin=<group>/<name>` pre-selects it in its group; an unknown `skin=` or `animation=` falls back silently.
+- Save PNG with a combination picked: the file shows the combined skin.
+
 ## 3. Multi-runtime (US3)
 
 Upload one `Crob_` (4.2) and one `Crwc_` (4.1) set (Verify their headers first, research E3).

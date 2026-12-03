@@ -138,7 +138,7 @@
 
 ### Tests for User Story 5
 
-- [X] T048 [P] [US5] Write `tests/phpunit/unit/SpineUploaderZipTest.php`: zip entry limits (≤ 50 entries, one folder level, unpacked total ≤ `$wgMaxUploadSize`, exactly one skeleton and one atlas, non-PNG texture refused) on entry lists built in the test (removed 2026-12-02: no zip uploads) — data-model.md `Upload set.files`
+- [X] T048 [P] [US5] Write `tests/phpunit/unit/SpineUploaderZipTest.php`: zip entry limits (≤ 50 entries, one folder level, unpacked total ≤ `$wgMaxUploadSize`, exactly one skeleton and one atlas, non-PNG texture refused) on entry lists built in the test (REMOVED 2026-12-02: no zip uploads; the non-PNG atlas refusal is tested by T083 in `tests/phpunit`) — data-model.md `Upload set.files`
 - [X] T049 [P] [US5] Write `tests/phpunit/integration/ApiSpineUploadTest.php`: permission denied without `spine-upload`, CSRF token required, refusal reasons of contracts/upload.md (missing texture named, version vs map, overwrite without `reupload`), planned names, `same` skipped, page text and summaries from messages, per-file report — data-model.md `Upload set.planned names`, `Upload set.per file`
 - [X] T050 [P] [US5] Write `tests/qunit/ext.spineViewer.upload.test.js`: name derived from character with the map's `dropSuffix`, editable override kept — data-model.md `Upload set.name`
 
@@ -213,7 +213,7 @@
 - [ ] T077 Publish both pages on mediawiki.org (Pisces)
 - [ ] T078 [P] Check `i18n/qqq.json` covers every key (banana) and run the right-to-left check of quickstart.md §2 (`?uselang=he`)
 - [X] T079 Run quickstart.md §0 checks and confirm CI is green on both `REL1_45` and `REL1_47`
-- [ ] T080 Update `specs/002-spine-viewer-extension/spec.md` Status, and `research.md` items marked Verify with their results
+- [X] T080 Update `specs/002-spine-viewer-extension/spec.md` Status, and `research.md` items marked Verify with their results
 
 ---
 
@@ -285,9 +285,9 @@ Task: "T026 [US1] player messages in i18n/"
 
 ## Phase 10: Convergence
 
-- [ ] T082 Document grouped-skin combining (skins named `group/name` give one picker per group, at most one skin per group, merged over `default`; an empty result shows a hint instead of an error) and what `skin=` means on such rigs, in spec.md FR-004a and Clarifications, data-model.md Player, contracts/tag-and-template.md `skin` row, `wiki/Template/Spine/doc.wikitext`, the mediawiki.org Help page and a quickstart.md step per FR-004a (missing)
+- [X] T082 Document grouped-skin combining (skins named `group/name` give one picker per group, at most one skin per group, merged over `default`; an empty result shows a hint instead of an error) and what `skin=` means on such rigs, in spec.md FR-004a and Clarifications, data-model.md Player, contracts/tag-and-template.md `skin` row, `wiki/Template/Spine/doc.wikitext`, the mediawiki.org Help page and a quickstart.md step per FR-004a (missing)
 - [ ] T083 Refuse a set in `src/SpineUploader.php` `plan()` (and an atlas in `src/SpineFile.php` / `src/Hooks/UploadHooks.php`) when an atlas page name does not end in `.png`, with a message naming that page, and add a PHPUnit case per FR-005a and its edge case (partial)
 - [ ] T084 Pass the warnings of every set (not only `$sets[0]`) to the preview in `src/Hooks/ParserHooks.php` and show each in its set context per FR-012 with FR-001a (partial)
-- [ ] T085 [P] List the export formats (PNG, APNG, WebP, GIF with 1-bit transparency at 50 % alpha, WebM), size and fps options and the 30 s / 96 MB limits in `docs/mediawiki.org/Help-Extension-SpineViewer.wikitext` and `docs/mediawiki.org/Extension-SpineViewer.wikitext` per FR-027 and Constitution VI (partial)
-- [ ] T086 [P] Correct the task record: mark T048's zip test as removed (or point it at T083's test), set spec.md Status to its real state, and resolve the research.md E3 header and stale "Verify before pinning" bullet, E16 and the Litmus "Verify" item with their results per T080 (contradicts)
+- [X] T085 [P] List the export formats (PNG, APNG, WebP, GIF with 1-bit transparency at 50 % alpha, WebM), size and fps options and the 30 s / 96 MB limits in `docs/mediawiki.org/Help-Extension-SpineViewer.wikitext` and `docs/mediawiki.org/Extension-SpineViewer.wikitext` per FR-027 and Constitution VI (partial)
+- [X] T086 [P] Correct the task record: mark T048's zip test as removed (or point it at T083's test), set spec.md Status to its real state, and resolve the research.md E3 header and stale "Verify before pinning" bullet, E16 and the Litmus "Verify" item with their results per T080 (contradicts)
 - [X] T087 [P] Record ParserFunctions (`{{#if:}}` in `wiki/Template/Spine.wikitext`) as a host prerequisite in plan.md and contracts/config.md, or rewrite the template without it, per plan: MediaWiki core only (unrequested) (done: tag builds names; template core-only)

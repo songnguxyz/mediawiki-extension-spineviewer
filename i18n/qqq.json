@@ -46,6 +46,7 @@
 	"spineviewer-error-texture-not-png": "Error shown in a Spine player. $1 is a file name.",
 	"spineviewer-error-noruntime": "Error shown in a Spine player. $1 is the Spine version of the skeleton, or the version forced with the version attribute.",
 	"spineviewer-warning-mismatch": "Warning shown in preview only. $1 is the Spine branch in the prefix map page, $2 the branch in the skeleton file.",
+	"spineviewer-warning-set": "Warning shown in preview when a player has several sets. $1 is the set name, $2 is that set's warning text.",
 	"spineviewer-warning-map-missing": "Warning shown in preview only.",
 	"spineviewer-warning-map-invalid": "Warning shown in preview only.",
 	"spineviewer-map-invalid-json": "Error when saving MediaWiki:Spine-libraries.json.",

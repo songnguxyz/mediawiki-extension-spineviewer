@@ -17,7 +17,7 @@ class PlayerHtml {
 
 	/**
 	 * @param array $sets Results of SetResolver::resolve()
-	 * @param array $options animation, animations, skin, controls, width, height, background, warning (Message|null)
+	 * @param array $options animation, animations, skin, controls, width, height, background, warning (Message[], one per notice)
 	 * @param Language $lang Language of the texts in the data
 	 * @param string $inner HTML shown without JavaScript (fallback image or notice); replaced by an error box
 	 *   when the first set has an error
@@ -44,7 +44,7 @@ class PlayerHtml {
 			'width' => $options['width'],
 			'height' => $options['height'],
 			'background' => $options['background'] ?? null,
-			'warning' => $text( $options['warning'] ?? null ),
+			'warning' => ( $options['warning'] ?? [] ) ? implode( ' ', array_map( $text, $options['warning'] ) ) : null,
 		];
 		$label = $sets[0]['character'] . ( $data['animation'] ? ' – ' . $data['animation'] : '' );
 		if ( $sets[0]['error'] ) {

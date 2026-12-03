@@ -43,6 +43,13 @@ class UploadHooksTest extends MediaWikiIntegrationTestCase {
 		$this->assertSame( [ 'spineviewer-upload-bad-atlas' ], $result['details'] );
 	}
 
+	public function testAtlasWithNonPngPageIsRefusedNamingIt() {
+		$result = $this->verify( 'Verify webp.atlas', self::atlas( [ 'a.png' => [ 8, 8 ], 'b.WEBP' => [ 8, 8 ] ] ) );
+		$this->assertSame( UploadBase::VERIFICATION_ERROR, $result['status'] );
+		$this->assertSame( [ 'spineviewer-reason-texture-not-png', 'b.WEBP' ], $result['details'] );
+		$this->assertSame( UploadBase::OK, $this->verify( 'Verify upper.atlas', self::atlas( [ 'A.PNG' => [ 8, 8 ] ] ) )['status'] );
+	}
+
 	public function testSpineJsonWithoutVersionIsRefusedButOtherJsonIsNot() {
 		$this->assertSame( UploadBase::VERIFICATION_ERROR, $this->verify( 'Verify bad.json', '{"skeleton":{}}' )['status'] );
 		$this->assertSame( UploadBase::OK, $this->verify( 'Verify other.json', '{"name":"not spine"}' )['status'] );

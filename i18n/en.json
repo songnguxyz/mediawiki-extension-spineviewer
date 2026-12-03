@@ -46,6 +46,7 @@
 	"spineviewer-error-texture-not-png": "Texture is not a PNG image: $1",
 	"spineviewer-error-noruntime": "No Spine runtime is installed for version $1.",
 	"spineviewer-warning-mismatch": "The prefix map says Spine $1, but the file says $2. The player follows the file.",
+	"spineviewer-warning-set": "$1: $2",
 	"spineviewer-warning-map-missing": "The page MediaWiki:Spine-libraries.json does not exist, so the Spine version in each file decides.",
 	"spineviewer-warning-map-invalid": "The page MediaWiki:Spine-libraries.json is not valid, so the Spine version in each file decides.",
 	"spineviewer-map-invalid-json": "The text is not a valid JSON object.",
