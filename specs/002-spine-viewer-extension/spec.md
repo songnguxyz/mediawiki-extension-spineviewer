@@ -27,6 +27,7 @@
 
 - Q: Who may upload `.skel`, `.atlas` and Spine `.json` through the ordinary upload page? → A: Nobody: Spine files go up only through `Special:UploadSpine` (and the bot account through the API, which holds `spine-upload`); `Special:Upload` refuses them for everyone.
 - Q: Does `Special:UploadSpine` accept zip files? → A: No. Decided 2026-12-02: no zip uploads; the wiki will not allow the zip extension. Dataminers select the loose `.skel`/`.json`, `.atlas` and `.png` files of one set together in one file picker. One upload holds one set; large files go up in chunks to the upload stash (MediaWiki 1.46/1.47), bounded by the wiki's maximum upload size.
+- Q: What does the player do when `animation=` or `skin=` names something the set does not have (and the clip is not hidden)? → A: Decided 2026-12-03 (Pisces): fall back silently, `animation=` to `idle` or else the first offered clip, `skin=` to `default`. Only a clip hidden by the prefix map shows the "unknown clip" error (FR-014).
 - Q: How do uploaded Spine files state their copyright/license? → A: `Special:UploadSpine` shows the same license dropdown as the ordinary upload form (the wiki's `MediaWiki:Licenses` list), and the chosen license tag goes next to `{{Spine file}}`; the bot takes the license tag as an argument.
 - Q: Which image formats may textures use? → A: PNG only; an atlas naming any other format makes the set refused with a message.
 
