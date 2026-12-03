@@ -10,7 +10,7 @@ This feature makes SpineViewer usable outside Cookie Run Wiki in three steps:
 
 1. **Run on MediaWiki 1.43 LTS.** It needs a class alias, a MIME fix for stashed files, a fallback for one Codex icon name and a docblock change. CI gains `REL1_43`.
 2. **Let single-game wikis drop the game prefix.** The prefix map gets a default entry `"*"`, and names are built with an empty game. Wikis with several games are blocked from leaving the game out of the name pattern.
-3. **Drop the `dataminer` group.** The upload right goes to `sysop` by default. The extension ships messages for an optional `spineuploader` group, which Cookie Run Wiki enables with three `LocalSettings.php` lines. Its existing members are moved with core's `migrateUserGroup`.
+3. **Drop the `dataminer` group.** The upload right goes to `sysop` by default. The extension ships messages for an optional `spine-uploader` group, which Cookie Run Wiki enables with three `LocalSettings.php` lines. Its existing members are moved with core's `migrateUserGroup`.
 
 Shipped examples become neutral. Cookie Run Wiki's pages, file names and templates keep working with no edits.
 
@@ -90,7 +90,7 @@ src/Special/SpecialUploadSpine.php # hide game field; skip "*"; show the pattern
 resources/ext.spineViewer.player/controls.js   # icon fallback (G4)
 resources/ext.spineViewer.upload/{names,upload}.js
 bot/upload_spine.py                # --game optional; same collapsing; neutral help
-i18n/en.json, i18n/qqq.json        # new reason and bad-key text; drop group-dataminer*; add group-spineuploader*
+i18n/en.json, i18n/qqq.json        # new reason and bad-key text; drop group-dataminer*; add group-spine-uploader*
 wiki/Template/Spine.wikitext, Spine_file.wikitext, Spine/doc.wikitext, wiki/MediaWiki/Spine-libraries.json  # neutral
 wiki/examples/cookierun/           # Cookie Run Wiki's map and templates, moved here
 .github/workflows/ci.yml           # REL1_43 added to the matrix
