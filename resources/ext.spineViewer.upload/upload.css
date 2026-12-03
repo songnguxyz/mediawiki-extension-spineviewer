@@ -71,3 +71,26 @@
 .spineviewer-upload-failed {
 	color: var( --color-error, #bf3c2c );
 }
+
+.spineviewer-upload-queue {
+	flex-basis: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.spineviewer-upload-queue li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.spineviewer-upload-icon {
+	width: 20px;
+	height: 20px;
+	fill: currentColor;
+}
+
+.spineviewer-upload-license {
+	margin-block: 8px;
+}

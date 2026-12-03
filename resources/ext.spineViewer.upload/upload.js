@@ -3,6 +3,7 @@
  * with the normal player, then save. Enhances the form inside #spineviewer-upload.
  */
 const names = require( './names.js' );
+const icons = require( './icons.json' );
 
 const root = document.getElementById( 'spineviewer-upload' );
 const form = root && root.querySelector( 'form' );
@@ -45,6 +46,23 @@ function native( promise ) {
 	} );
 }
 
+// Codex icon-only quiet button; the icon comes from icons.json (CodexModule::getIcons)
+function iconButton( iconName, label, onclick ) {
+	const btn = make( 'button', 'cdx-button cdx-button--weight-quiet cdx-button--icon-only' );
+	const def = icons[ iconName ];
+	const svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
+	svg.setAttribute( 'class', 'spineviewer-upload-icon' );
+	svg.setAttribute( 'viewBox', '0 0 20 20' );
+	svg.setAttribute( 'aria-hidden', 'true' );
+	svg.innerHTML = typeof def === 'string' ? def : def.ltr || def.default;
+	btn.type = 'button';
+	btn.title = label;
+	btn.setAttribute( 'aria-label', label );
+	btn.append( svg );
+	btn.addEventListener( 'click', onclick );
+	return btn;
+}
+
 function main() {
 	const api = new mw.Api();
 	const tracker = names.createNameTracker();
@@ -53,17 +71,18 @@ function main() {
 	const cls = 'cdx-button cdx-button--action-progressive';
 	const checkBtn = make( 'button', cls + ' cdx-button--weight-primary', msg( 'spineviewer-upload-check' ) );
 	const saveBtn = make( 'button', cls, msg( 'spineviewer-upload-save' ) );
-	const clearBtn = make( 'button', 'cdx-button', msg( 'spineviewer-upload-clear' ) );
 	const out = make( 'div', 'spineviewer-upload-out' );
-	let keys = null; // stash keys of the set; null until the picked files are stashed
-	let filenames = []; // original names, in the order of keys (the stash does not keep them)
+	// The queue of picked files, as { file, key }: key is the stash key, null until stashed.
+	// The native input cannot drop single files, so the queue is ours; the stash does not keep names.
+	let queue = [];
+	const keysOf = () => queue.map( ( e ) => e.key );
+	const filenames = () => queue.map( ( e ) => e.file.name );
 
 	input.type = 'file';
 	input.multiple = true;
 	input.accept = '.skel,.json,.atlas,.png';
 	checkBtn.type = 'button';
 	saveBtn.type = 'button';
-	clearBtn.type = 'button';
 	saveBtn.disabled = true;
 
 	// Codex field: the native input is visually hidden inside a button-looking label.
@@ -78,15 +97,21 @@ function main() {
 	caption.append( make( 'span', 'cdx-label__label__text', msg( 'spineviewer-upload-files' ) ) );
 	pick.append( input, make( 'span', '', msg( 'spineviewer-upload-choose' ) ) );
 	count.setAttribute( 'aria-live', 'polite' );
-	control.append( pick, count );
-	label.append( make( 'div', 'cdx-label' ), control );
+	const list = make( 'ul', 'spineviewer-upload-queue' );
+	const clearAll = iconButton( 'cdxIconTrash', msg( 'spineviewer-upload-clear' ), () => {
+		discard( keysOf() );
+		queue = [];
+		resetResult();
+	} );
+	control.append( pick, count, clearAll );
+	label.append( make( 'div', 'cdx-label' ), control, list );
 	label.firstChild.append( caption );
 	// HTMLForm's License field has no Codex class of its own
 	if ( field( 'license' ) ) {
 		field( 'license' ).classList.add( 'cdx-select' );
 	}
 	const actions = make( 'div', 'spineviewer-upload-actions' );
-	actions.append( checkBtn, saveBtn, clearBtn );
+	actions.append( checkBtn, saveBtn );
 	form.append( label, actions );
 	root.appendChild( out );
 
@@ -113,34 +138,50 @@ function main() {
 	}
 
 	// Fire and forget: the stash expires anyway, a failed discard is not worth telling the user.
-	function discard( list ) {
-		if ( list && list.length ) {
+	function discard( found ) {
+		const list = ( found || [] ).filter( Boolean );
+		if ( list.length ) {
 			api.postWithToken( 'csrf', {
 				action: 'spineupload', step: 'discard', filekeys: list, format: 'json'
 			} ).then( null, () => {} );
 		}
 	}
 
-	function forget() {
-		discard( keys );
-		keys = null;
-		filenames = [];
+	// The plan and preview no longer match the queue: drop them and re-render the list
+	function resetResult() {
 		saveBtn.disabled = true;
+		checkBtn.disabled = false;
+		out.textContent = '';
+		count.textContent = queue.length ?
+			mw.msg( 'spineviewer-upload-chosen', queue.length ) : msg( 'spineviewer-upload-nofiles' );
+		clearAll.hidden = !queue.length;
+		list.replaceChildren( ...queue.map( ( entry ) => {
+			const li = make( 'li' );
+			li.append( make( 'span', '', entry.file.name ), iconButton(
+				'cdxIconTrash', msg( 'spineviewer-upload-remove', entry.file.name ), () => {
+					discard( [ entry.key ] );
+					queue = queue.filter( ( e ) => e !== entry );
+					resetResult();
+					if ( queue.length ) {
+						check();
+					}
+				}
+			) );
+			return li;
+		} ) );
 	}
 
+	// Picking adds to the queue; the same file picked twice stays once
 	input.addEventListener( 'change', () => {
-		count.textContent = input.files.length ?
-			mw.msg( 'spineviewer-upload-chosen', input.files.length ) : msg( 'spineviewer-upload-nofiles' );
-		forget();
-	} );
-
-	clearBtn.addEventListener( 'click', () => {
-		forget();
+		Array.from( input.files ).forEach( ( file ) => {
+			if ( !queue.some( ( e ) => e.file.name === file.name && e.file.size === file.size ) ) {
+				queue.push( { file, key: null } );
+			}
+		} );
 		input.value = '';
-		count.textContent = msg( 'spineviewer-upload-nofiles' );
-		out.textContent = '';
-		checkBtn.disabled = false;
+		resetResult();
 	} );
+	clearAll.hidden = true;
 
 	// License preview: the parsed template under the field, as Special:Upload does
 	const licenseField = field( 'license' );
@@ -185,10 +226,8 @@ function main() {
 	}
 
 	function params( step ) {
-		const p = { action: 'spineupload', step: step, filekeys: keys, format: 'json' };
-		if ( filenames.length ) {
-			p.filenames = filenames;
-		}
+		const p = { action: 'spineupload', step: step, filekeys: keysOf(), format: 'json' };
+		p.filenames = filenames();
 		[ 'game', 'character', 'set', 'name', 'license' ].forEach( ( n ) => {
 			const el = field( n );
 			if ( el && el.value ) {
@@ -205,17 +244,12 @@ function main() {
 	}
 
 	function stash() {
-		if ( keys ) {
-			return Promise.resolve( keys );
-		}
-		const found = [];
-		filenames = Array.from( input.files ).map( ( f ) => f.name );
 		// One at a time: chunked uploads are already parallel inside the browser's limits.
-		return Array.from( input.files ).reduce( ( chain, file ) => chain.then( () => native(
-			api.chunkedUpload( file, { stash: true, filename: file.name, ignorewarnings: true } )
+		return queue.filter( ( e ) => !e.key ).reduce( ( chain, entry ) => chain.then( () => native(
+			api.chunkedUpload( entry.file, { stash: true, filename: entry.file.name, ignorewarnings: true } )
 		).then( ( r ) => {
-			found.push( r.upload.filekey );
-		} ) ), Promise.resolve() ).then( () => found );
+			entry.key = r.upload.filekey;
+		} ) ), Promise.resolve() );
 	}
 
 	function fail( e ) {
@@ -228,7 +262,8 @@ function main() {
 	function preview( result ) {
 		// Play the picked files from the browser: Special:UploadStash serves at most 1 MiB.
 		const local = result.files.map( ( f ) => {
-			const file = input.files[ keys.indexOf( f.filekey ) ];
+			const entry = queue.find( ( e ) => e.key === f.filekey );
+			const file = entry && entry.file;
 			return Object.assign( {}, f, { previewUrl: file ? URL.createObjectURL( file ) : f.previewUrl } );
 		} );
 		const atlas = local.find( ( f ) => /\.atlas$/i.test( f.name ) );
@@ -300,13 +335,12 @@ function main() {
 
 	function check() {
 		busy( msg( 'spineviewer-upload-checking' ) );
-		if ( !keys && !input.files.length ) {
+		if ( !queue.length ) {
 			out.textContent = '';
 			checkBtn.disabled = false;
 			return;
 		}
-		stash().then( ( found ) => {
-			keys = found;
+		stash().then( () => {
 			return native( api.postWithToken( 'csrf', params( 'check' ) ) );
 		} ).then( ( data ) => {
 			const result = data.spineupload;
@@ -321,9 +355,14 @@ function main() {
 			const r = data.spineupload;
 			showSaved( r.files || r.results || r, r.unused );
 			// Saved files left the stash by themselves; unchanged ones did not
+			// Failed files keep their key for a retry; the others are gone from the stash
+			const failed = ( r.files || [] ).filter( ( f ) => f.result === 'failed' ).map( ( f ) => f.filekey );
 			discard( ( r.files || [] ).filter( ( f ) => f.result === 'skipped' ).map( ( f ) => f.filekey ) );
-			keys = null;
-			filenames = [];
+			queue.forEach( ( e ) => {
+				if ( !failed.includes( e.key ) ) {
+					e.key = null;
+				}
+			} );
 		} ).catch( fail );
 	}
 

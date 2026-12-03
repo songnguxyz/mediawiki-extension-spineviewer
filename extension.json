@@ -239,7 +239,14 @@
 		"ext.spineViewer.upload": {
 			"packageFiles": [
 				"ext.spineViewer.upload/upload.js",
-				"ext.spineViewer.upload/names.js"
+				"ext.spineViewer.upload/names.js",
+				{
+					"name": "ext.spineViewer.upload/icons.json",
+					"callback": "MediaWiki\\ResourceLoader\\CodexModule::getIcons",
+					"callbackParam": [
+						"cdxIconTrash"
+					]
+				}
 			],
 			"styles": [
 				"ext.spineViewer.upload/upload.css"
@@ -270,6 +277,7 @@
 				"spineviewer-upload-result-failed",
 				"spineviewer-upload-done",
 				"spineviewer-upload-clear",
+				"spineviewer-upload-remove",
 				"spineviewer-upload-warnings",
 				"spineviewer-upload-unused",
 				"spineviewer-upload-license-preview",
