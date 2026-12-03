@@ -206,6 +206,8 @@
 				"spineviewer-pause",
 				"spineviewer-animation",
 				"spineviewer-skin",
+				"spineviewer-skin-empty",
+				"spineviewer-skin-none",
 				"spineviewer-speed",
 				"spineviewer-set",
 				"spineviewer-loop",

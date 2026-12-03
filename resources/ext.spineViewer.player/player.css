@@ -210,6 +210,16 @@
 	inset-inline: 0 auto;
 }
 
+.spine-menu.spine-menu--panel {
+	position: static;
+}
+
+.spine-tools__row:first-child .spine-menu.spine-menu--panel > .spine-menu__list {
+	inset: var( --spine-pad-top, 44px ) 4px auto;
+	max-width: none;
+	max-height: calc( 100% - var( --spine-pad-top, 44px ) - var( --spine-pad-bottom, 44px ) - 4px );
+}
+
 .spine-menu__title,
 .spine-menu__heading {
 	padding: 2px 8px;
@@ -314,5 +324,43 @@
 }
 
 .spine-export-status:empty {
+	display: none;
+}
+
+/* Dress-up skin picker: a panel between the control rows, one field per group. */
+.spine-skin-panel {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 9em, 1fr ) );
+	gap: 8px 12px;
+	padding: 4px 8px 8px;
+}
+
+.spine-skin-field {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.spine-skin-field .cdx-select {
+	min-width: 0;
+	width: 100%;
+}
+
+/* Shown over the empty stage of a rig whose skins draw nothing until picked. */
+.spine-hint {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: var( --spine-pad-top, 0 ) 16px var( --spine-pad-bottom, 0 );
+	color: var( --color-subtle, #54595d );
+	text-align: center;
+	pointer-events: none;
+}
+
+.spine-hint[ hidden ] {
 	display: none;
 }

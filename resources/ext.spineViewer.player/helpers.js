@@ -125,6 +125,50 @@
 		} ) );
 	}
 
+	/**
+	 * Skins of a dress-up rig: "group/name" skins grouped by what comes before the last "/".
+	 * Skins without a slash form the group named "" (e.g. "default"). Groups keep first-seen
+	 * order, plain skins first. Empty when no skin has a group, so such rigs keep a plain picker.
+	 *
+	 * @param {string[]} names Skin names of the skeleton
+	 * @return {Array<{name: string, skins: Array<{value: string, label: string}>}>}
+	 */
+	function groupSkins( names ) {
+		const groups = [];
+		const byName = {};
+		names.forEach( ( value ) => {
+			const slash = value.lastIndexOf( '/' );
+			const name = slash > 0 ? value.slice( 0, slash ) : '';
+			if ( !Object.prototype.hasOwnProperty.call( byName, name ) ) {
+				byName[ name ] = { name: name, skins: [] };
+				groups.push( byName[ name ] );
+			}
+			byName[ name ].skins.push( { value: value, label: slash > 0 ? value.slice( slash + 1 ) : value } );
+		} );
+		groups.sort( ( a, b ) => ( a.name === '' ? 0 : 1 ) - ( b.name === '' ? 0 : 1 ) );
+		return groups.some( ( g ) => g.name !== '' ) ? groups : [];
+	}
+
+	/**
+	 * Skins to merge, in order: "default" if the skeleton has it, then the pick of each group in
+	 * group order (later skins win). Picks are skin names by group name; '' or missing is none.
+	 *
+	 * @param {string[]} names Skin names of the skeleton
+	 * @param {Array<{name: string}>} groups From groupSkins()
+	 * @param {Object} picks
+	 * @return {string[]}
+	 */
+	function skinCombo( names, groups, picks ) {
+		const out = names.includes( 'default' ) ? [ 'default' ] : [];
+		groups.forEach( ( g ) => {
+			const pick = picks[ g.name ];
+			if ( pick && names.includes( pick ) && !out.includes( pick ) ) {
+				out.push( pick );
+			}
+		} );
+		return out;
+	}
+
 	const MIN_ZOOM = 0.5;
 	const MAX_ZOOM = 8;
 
@@ -219,7 +263,7 @@
 	}
 
 	module.exports = {
-		BACKGROUNDS, parseList, visibleClips, defaultClip, groupClips, setOptions,
+		BACKGROUNDS, parseList, visibleClips, defaultClip, groupClips, setOptions, groupSkins, skinCombo,
 		accessibleName, startsPaused, buildConfig, createCap, clampZoom, transformView,
 		MIN_ZOOM, MAX_ZOOM
 	};

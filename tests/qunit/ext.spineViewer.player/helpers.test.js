@@ -108,3 +108,24 @@ QUnit.test( 'clampZoom and transformView: zoom range 0.5 to 8, pointer stays put
 	assert.strictEqual( h.transformView( zoomed, 100, at, at ).zoom, 8, 'clamped' );
 	assert.deepEqual( h.transformView( view, 1, { x: 0, y: 0 }, { x: 10, y: 5 } ), { zoom: 1, x: 10, y: 5 }, 'drag' );
 } );
+
+QUnit.test( 'groupSkins: one group per text before the last slash, plain skins first', ( assert ) => {
+	const groups = h.groupSkins( [ 'eye/a', 'default', 'dough/x', 'eye/b', 'hair/long/red', 'hair/long/blue' ] );
+	assert.deepEqual( groups.map( ( g ) => g.name ), [ '', 'eye', 'dough', 'hair/long' ] );
+	assert.deepEqual( groups[ 1 ].skins, [ { value: 'eye/a', label: 'a' }, { value: 'eye/b', label: 'b' } ] );
+	assert.deepEqual( groups[ 3 ].skins.map( ( s ) => s.label ), [ 'red', 'blue' ], 'label is after the last slash' );
+	assert.deepEqual( h.groupSkins( [ 'default', 'tr01', 'tr02' ] ), [], 'no slash anywhere: plain picker' );
+	assert.deepEqual( h.groupSkins( [] ), [] );
+	assert.deepEqual( h.groupSkins( [ '/odd', 'a/' ] ).map( ( g ) => g.name ), [ '', 'a' ], 'a leading slash is no group' );
+} );
+
+QUnit.test( 'skinCombo: default first, then one pick per group in group order', ( assert ) => {
+	const names = [ 'default', 'dough/x', 'eye/a', 'eye/b', 'mouth/m' ];
+	const groups = h.groupSkins( names );
+	assert.deepEqual( h.skinCombo( names, groups, {} ), [ 'default' ], 'initial: default alone' );
+	assert.deepEqual( h.skinCombo( names, groups, { mouth: 'mouth/m', eye: 'eye/b', dough: '' } ),
+		[ 'default', 'eye/b', 'mouth/m' ], 'group order, not pick order; empty pick is none' );
+	assert.deepEqual( h.skinCombo( names, groups, { eye: 'nope/zz' } ), [ 'default' ], 'unknown names are ignored' );
+	assert.deepEqual( h.skinCombo( [ 'eye/a' ], h.groupSkins( [ 'eye/a' ] ), { eye: 'eye/a' } ), [ 'eye/a' ], 'no default skin' );
+	assert.deepEqual( h.skinCombo( [ 'default', 'tr1' ], [ { name: '' } ], { '': 'default' } ), [ 'default' ], 'no duplicate' );
+} );

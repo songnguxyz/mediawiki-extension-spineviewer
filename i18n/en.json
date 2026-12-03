@@ -132,5 +132,7 @@
 	"spineviewer-export-too-large": "The result would be too large to save. Pick a smaller size.",
 	"spineviewer-export-failed": "Saving failed: $1",
 	"spineviewer-export-hidden-tab": "Saving stopped because the tab was hidden.",
-	"spineviewer-reason-verify": "The wiki does not accept the file $1."
+	"spineviewer-reason-verify": "The wiki does not accept the file $1.",
+	"spineviewer-skin-empty": "Nothing to show yet. Pick skins to dress the character.",
+	"spineviewer-skin-none": "None"
 }

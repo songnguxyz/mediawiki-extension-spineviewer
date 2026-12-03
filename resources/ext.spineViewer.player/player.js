@@ -148,7 +148,7 @@ function refresh( s ) {
 		}
 		if ( s.ended ) {
 			s.ended = false;
-			s.player.setAnimation( s.clip, s.loop );
+			showClip( s, s.clip );
 		}
 		s.player.play();
 	} else {
@@ -184,6 +184,81 @@ function openExport( s, kind ) {
 	} );
 }
 
+/**
+ * Play a clip and fit the stage to it. SpinePlayer measures the clip's bounds on every
+ * setAnimation. A skin that draws nothing (a dress-up rig before any pick) has infinite bounds:
+ * 4.x calls showError, which throws, and 3.8 returns a viewport of nonsense. So the call runs
+ * with showError muted, and when the viewport came out unusable the clip is set again with the
+ * skeleton's own box as an explicit viewport, which none of the three builds measures.
+ *
+ * @param {Object} s Player state
+ * @param {string} clip
+ * @param {boolean} [keepTime] Carry the clip's time over (a skin change)
+ */
+function showClip( s, clip, keepTime ) {
+	const p = s.player;
+	const view = p.config.viewport;
+	const entry = p.animationState.getCurrent( 0 );
+	const time = entry ? entry.trackTime : 0;
+	const run = () => {
+		p.showError = () => {};
+		try {
+			p.setAnimation( clip, s.loop );
+		} finally {
+			delete p.showError;
+		}
+	};
+	const usable = ( v ) => [ v.x, v.y, v.width, v.height ].every( Number.isFinite ) && v.width > 0 && v.height > 0;
+	run();
+	s.empty = !usable( p.currentViewport );
+	if ( s.empty ) {
+		if ( p.skeleton.data.skins.length < 2 ) {
+			showError( s, msg( 'spineviewer-error-load', 'Animation bounds are invalid: ' + clip ) );
+			return;
+		}
+		const d = p.skeleton.data;
+		const box = d.width > 0 && d.height > 0 ? d : { x: -256, y: -256, width: 512, height: 512 };
+		Object.assign( view, { x: box.x, y: box.y, width: box.width, height: box.height } );
+		run();
+		[ 'x', 'y', 'width', 'height' ].forEach( ( k ) => delete view[ k ] );
+	}
+	if ( s.hint ) {
+		s.hint.hidden = !s.empty;
+	}
+	if ( keepTime ) {
+		// A paused player does not redraw the pose by itself
+		const spine = s.runtime.spine;
+		p.animationState.getCurrent( 0 ).trackTime = time;
+		p.animationState.update( 0 );
+		p.animationState.apply( p.skeleton );
+		p.skeleton.updateWorldTransform( spine.Physics ? spine.Physics.pose : undefined );
+	}
+}
+
+/**
+ * Wear the merge of the named skins (Skin.addSkin: later ones win) and refit the stage.
+ *
+ * @param {Object} s Player state
+ * @param {string[]} names
+ * @param {boolean} [refit] Fit the stage to the new look, keeping the clip's time
+ */
+function setSkin( s, names, refit ) {
+	const skeleton = s.player.skeleton;
+	const data = skeleton.data;
+	let skin;
+	if ( names.length === 1 ) {
+		skin = data.findSkin( names[ 0 ] );
+	} else {
+		skin = new s.runtime.spine.Skin( 'combined' );
+		names.forEach( ( name ) => skin.addSkin( data.findSkin( name ) ) );
+	}
+	skeleton.setSkin( skin );
+	skeleton.setSlotsToSetupPose();
+	if ( refit ) {
+		showClip( s, s.clip, true );
+	}
+}
+
 function onViewChange( s ) {
 	if ( s.zoomReset ) {
 		controls.showZoom( s );
@@ -202,10 +277,31 @@ function onReady( s, player, first ) {
 		showError( s, msg( 'spineviewer-error-unknownclip', wanted || '' ) );
 		return;
 	}
-	s.skin = first && s.data.skin && data.findSkin( s.data.skin ) ? s.data.skin : 'default';
-	player.skeleton.setSkinByName( s.skin );
-	player.skeleton.setSlotsToSetupPose();
-	player.setAnimation( s.clip, s.loop );
+	s.skinNames = data.skins.map( ( x ) => x.name );
+	s.groups = h.groupSkins( s.skinNames );
+	s.picks = {};
+	const pickedSkin = first && s.data.skin && data.findSkin( s.data.skin ) ? s.data.skin : 'default';
+	let names;
+	if ( s.groups.length ) {
+		// Dress-up rig: the skin= value is the pick of its group; "default" alone is the start
+		const group = s.groups.find( ( g ) => g.skins.some( ( k ) => k.value === pickedSkin ) );
+		if ( group && pickedSkin !== 'default' ) {
+			s.picks[ group.name ] = pickedSkin;
+		}
+		names = h.skinCombo( s.skinNames, s.groups, s.picks );
+	} else {
+		names = s.skinNames.length ? [ data.findSkin( pickedSkin ) ? pickedSkin : s.skinNames[ 0 ] ] : [];
+	}
+	s.skin = names[ 0 ];
+	s.hint = make( 'div', 'spine-hint', msg( 'spineviewer-skin-empty' ) );
+	s.hint.setAttribute( 'role', 'status' );
+	s.hint.hidden = true;
+	s.stage.appendChild( s.hint );
+	setSkin( s, names );
+	showClip( s, s.clip );
+	if ( !s.player ) {
+		return;
+	}
 	player.speed = s.speed;
 	player.animationState.addListener( {
 		complete: () => {
@@ -221,12 +317,17 @@ function onReady( s, player, first ) {
 	s.el.setAttribute( 'aria-label', msg( 'spineviewer-label', s.character, s.clip ) );
 	if ( s.data.controls !== 'no' && s.data.controls !== false ) {
 		const tools = controls.build( s, {
-			refresh, loadSet, openExport, licenseLink, onViewChange: () => onViewChange( s )
+			refresh, loadSet, openExport, licenseLink, setClip: showClip,
+			setSkin: ( state, skinNames ) => setSkin( state, skinNames, true ),
+			onViewChange: () => onViewChange( s )
 		} );
 		s.el.appendChild( tools );
 		// The skeleton fits between the two control rows
 		new ResizeObserver( () => {
 			s.pad = { top: tools.firstChild.offsetHeight, bottom: tools.lastChild.offsetHeight };
+			// The skin panel and the empty-stage hint stay between the rows
+			s.el.style.setProperty( '--spine-pad-top', s.pad.top + 'px' );
+			s.el.style.setProperty( '--spine-pad-bottom', s.pad.bottom + 'px' );
 		} ).observe( tools );
 		onViewChange( s );
 	}

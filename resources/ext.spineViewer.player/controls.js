@@ -77,6 +77,9 @@ function menu( o ) {
 	const buttons = [];
 
 	summary.title = o.title;
+	if ( o.panel ) {
+		details.classList.add( 'spine-menu--panel' );
+	}
 	if ( o.icon ) {
 		// A menu of actions: just an icon
 		summary.className = 'cdx-button cdx-button--icon-only spine-menu__summary';
@@ -163,6 +166,46 @@ function menu( o ) {
 	} );
 	update( o.selected, o.current );
 	return { node: details, update };
+}
+
+let fieldId = 0;
+
+// Skin picker of a dress-up rig: one Codex select per group, at most one skin each, in a panel.
+function skinPanel( s, api ) {
+	const panel = make( 'div', 'spine-skin-panel' );
+	const combo = () => h.skinCombo( s.skinNames, s.groups, s.picks );
+	const current = () => combo().map( ( n ) => n.slice( n.lastIndexOf( '/' ) + 1 ) ).join( ', ' ) || msg( 'spineviewer-skin-none' );
+	const m = menu( { title: msg( 'spineviewer-skin' ), caption: true, panel: true, extra: panel, current: current() } );
+	const hasDefault = s.skinNames.includes( 'default' );
+	s.groups.forEach( ( g ) => {
+		// "default" is always worn first, so it is the empty choice of the ungrouped skins
+		const skins = g.name === '' ? g.skins.filter( ( k ) => k.value !== 'default' ) : g.skins;
+		if ( !skins.length ) {
+			return;
+		}
+		const field = make( 'div', 'spine-skin-field' );
+		const label = make( 'label', 'cdx-label__label__text', g.name || msg( 'spineviewer-ungrouped' ) );
+		const select = make( 'select', 'cdx-select' );
+		const none = make( 'option', '', g.name === '' && hasDefault ? 'default' : msg( 'spineviewer-skin-none' ) );
+		none.value = '';
+		select.append( none );
+		skins.forEach( ( k ) => {
+			const opt = make( 'option', '', k.label );
+			opt.value = k.value;
+			select.append( opt );
+		} );
+		select.id = 'spine-skin-' + ( ++fieldId );
+		label.htmlFor = select.id;
+		select.value = s.picks[ g.name ] || '';
+		select.addEventListener( 'change', () => {
+			s.picks[ g.name ] = select.value;
+			api.setSkin( s, combo() );
+			m.update( undefined, current() );
+		} );
+		field.append( label, select );
+		panel.append( field );
+	} );
+	return m.node;
 }
 
 function swatch( color ) {
@@ -272,7 +315,8 @@ function moreMenu( s, api ) {
  * Build the controls of a ready player.
  *
  * @param {Object} s Player state
- * @param {Object} api refresh, loadSet, openExport, licenseLink( runtime ), onViewChange
+ * @param {Object} api refresh, loadSet, openExport, licenseLink( runtime ), setSkin( s, names ),
+ *  setClip( s, clip ), onViewChange
  * @return {HTMLElement}
  */
 function build( s, api ) {
@@ -281,8 +325,7 @@ function build( s, api ) {
 	const bottom = make( 'div', 'spine-tools__row' );
 	const left = make( 'div', 'spine-tools__group' );
 	const right = make( 'div', 'spine-tools__group' );
-	const skeleton = s.player.skeleton;
-	const skins = skeleton.data.skins.map( ( x ) => x.name );
+	const skins = s.player.skeleton.data.skins.map( ( x ) => x.name );
 	const setOptions = h.setOptions( s.data.sets );
 	const setLabel = ( idx ) => setOptions[ idx ].label;
 
@@ -306,16 +349,17 @@ function build( s, api ) {
 	top.append( clipMenu( s, ( v ) => {
 		s.clip = v;
 		s.ended = false;
-		s.player.setAnimation( v, s.loop );
+		api.setClip( s, v );
 		s.el.setAttribute( 'aria-label', msg( 'spineviewer-label', s.character, v ) );
 	} ) );
-	if ( skins.length > 1 ) {
+	if ( s.groups.length ) {
+		top.append( skinPanel( s, api ) );
+	} else if ( skins.length > 1 ) {
 		const m = menu( {
 			title: msg( 'spineviewer-skin' ), caption: true, items: skins.map( ( n ) => ( { value: n, label: n } ) ),
 			selected: s.skin, current: s.skin,
 			onPick: ( v ) => {
-				skeleton.setSkinByName( v );
-				skeleton.setSlotsToSetupPose();
+				api.setSkin( s, [ v ] );
 				m.update( v, v );
 			}
 		} );

@@ -132,5 +132,7 @@
 	"spineviewer-export-too-large": "Error of the export.",
 	"spineviewer-export-failed": "Error of the export. $1 is the technical reason.",
 	"spineviewer-export-hidden-tab": "Error of the export.",
-	"spineviewer-reason-verify": "Reason saving a file failed. $1 is the file name."
+	"spineviewer-reason-verify": "Reason saving a file failed. $1 is the file name.",
+	"spineviewer-skin-empty": "Hint over the empty stage of the Spine player when the current skin or skin combination draws nothing, for example a dress-up character before any skin is picked. Not an error.",
+	"spineviewer-skin-none": "Choice in a skin group select of the Spine player that wears no skin from that group. Also shown as the value of the Skin button when no skin is worn."
 }
