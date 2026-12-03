@@ -78,7 +78,11 @@ class SetResolver {
 		return $set;
 	}
 
-	/** File URL with the file timestamp, so a re-uploaded file is never served stale from caches */
+	/**
+	 * File URL with the file timestamp, so a re-uploaded file is never served stale from caches
+	 * @param \File $file
+	 * @return string
+	 */
 	private static function versioned( $file ): string {
 		return wfAppendQuery( $file->getUrl(), $file->getTimestamp() );
 	}
