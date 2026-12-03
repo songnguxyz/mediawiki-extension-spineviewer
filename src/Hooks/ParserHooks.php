@@ -46,6 +46,21 @@ class ParserHooks {
 
 		$skeleton = trim( $args['skeleton'] ?? '' );
 		$atlas = trim( $args['atlas'] ?? '' );
+		if ( $skeleton === '' && $atlas === '' && trim( $args['name'] ?? '' ) !== '' ) {
+			// name= (+ set=, game=) builds the main set's names like the uploader does; the template relies on this
+			$game = trim( $args['game'] ?? '' );
+			if ( $game === '' ) {
+				$parser->addTrackingCategory( 'spineviewer-broken-category' );
+				return PlayerHtml::errorBox( wfMessage( 'spineviewer-error-missing-param', 'game' )
+					->inLanguage( $lang )->escaped() );
+			}
+			$base = SpineNames::baseName(
+				wfMessage( 'spineviewer-upload-basename' )->inContentLanguage()->plain(),
+				$game, trim( $args['name'] ), trim( $args['set'] ?? '' ) ?: 'default'
+			);
+			$skeleton = "$base.skel";
+			$atlas = "$base.atlas";
+		}
 		if ( $skeleton === '' || $atlas === '' ) {
 			$parser->addTrackingCategory( 'spineviewer-broken-category' );
 			$error = $skeleton === '' && $atlas === ''

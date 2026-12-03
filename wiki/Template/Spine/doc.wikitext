@@ -42,7 +42,7 @@ The file names are <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code>
 </pre>
 
 == The tag ==
-The template calls <code>&lt;spine skeleton="..." atlas="..." /&gt;</code>, which takes the same parameters (<code>skeleton</code> and <code>atlas</code> required). Use the tag directly when you already have the file names. Extra sets and the editor help are described at [[Help:Extension:SpineViewer]].
+The template calls <code>&lt;spine name="..." set="..." game="..." /&gt;</code> through <code>#tag</code>, so it needs only MediaWiki core (no ParserFunctions). The tag builds the file names from <code>name</code>, <code>set</code> (default <code>default</code>) and <code>game</code>; <code>skeleton</code> and <code>atlas</code>, when both given, win. The tag takes the same other parameters. Use the tag directly when you already have the file names. Extra sets and the editor help are described at [[Help:Extension:SpineViewer]].
 
 == Uploading ==
 Spine files are uploaded on [[Special:UploadSpine]] by the Dataminer group; they cannot be uploaded on Special:Upload.

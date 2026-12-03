@@ -121,3 +121,55 @@ spine
 !! html/php
 <div class="spine-player" role="region" aria-label="S" style="width:400px;max-width:100%;aspect-ratio:400/400" data-spine="{&quot;sets&quot;:[{&quot;name&quot;:&quot;S&quot;,&quot;skel&quot;:null,&quot;atlas&quot;:null,&quot;textures&quot;:{},&quot;branch&quot;:null,&quot;hide&quot;:[],&quot;pma&quot;:false,&quot;character&quot;:&quot;S&quot;,&quot;error&quot;:&quot;Spine file not found: S.skel&quot;}],&quot;animation&quot;:null,&quot;animations&quot;:null,&quot;skin&quot;:null,&quot;controls&quot;:true,&quot;width&quot;:400,&quot;height&quot;:400,&quot;background&quot;:null,&quot;warning&quot;:null}"><div class="cdx-message cdx-message--block cdx-message--error spine-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Spine file not found: S.skel</div></div></div>
 !! end
+
+!! test
+name= and game= build the file names of the explicit form
+!! options
+cat
+!! hooks
+spine
+!! wikitext
+<spine name="Nobody" game="Crk" />
+!! html/php
+<div class="spine-player" role="region" aria-label="Crk Nobody default spine" style="width:400px;max-width:100%;aspect-ratio:400/400" data-spine="{&quot;sets&quot;:[{&quot;name&quot;:&quot;Crk Nobody default spine&quot;,&quot;skel&quot;:null,&quot;atlas&quot;:null,&quot;textures&quot;:{},&quot;branch&quot;:null,&quot;hide&quot;:[],&quot;pma&quot;:false,&quot;character&quot;:&quot;Crk Nobody default spine&quot;,&quot;error&quot;:&quot;Spine file not found: Crk Nobody default spine.skel&quot;}],&quot;animation&quot;:null,&quot;animations&quot;:null,&quot;skin&quot;:null,&quot;controls&quot;:true,&quot;width&quot;:400,&quot;height&quot;:400,&quot;background&quot;:null,&quot;warning&quot;:null}"><div class="cdx-message cdx-message--block cdx-message--error spine-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Spine file not found: Crk Nobody default spine.skel</div></div></div>
+cat=Pages_with_broken_Spine_players sort=
+!! end
+
+!! test
+name= with set= builds the same names as the explicit form
+!! options
+cat
+!! hooks
+spine
+!! wikitext
+<spine name="Nobody" set="portrait" game="Crk" />
+!! html/php
+<div class="spine-player" role="region" aria-label="Crk Nobody portrait spine" style="width:400px;max-width:100%;aspect-ratio:400/400" data-spine="{&quot;sets&quot;:[{&quot;name&quot;:&quot;Crk Nobody portrait spine&quot;,&quot;skel&quot;:null,&quot;atlas&quot;:null,&quot;textures&quot;:{},&quot;branch&quot;:null,&quot;hide&quot;:[],&quot;pma&quot;:false,&quot;character&quot;:&quot;Crk Nobody portrait spine&quot;,&quot;error&quot;:&quot;Spine file not found: Crk Nobody portrait spine.skel&quot;}],&quot;animation&quot;:null,&quot;animations&quot;:null,&quot;skin&quot;:null,&quot;controls&quot;:true,&quot;width&quot;:400,&quot;height&quot;:400,&quot;background&quot;:null,&quot;warning&quot;:null}"><div class="cdx-message cdx-message--block cdx-message--error spine-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Spine file not found: Crk Nobody portrait spine.skel</div></div></div>
+cat=Pages_with_broken_Spine_players sort=
+!! end
+
+!! test
+Explicit skeleton= and atlas= win over name=
+!! options
+cat
+!! hooks
+spine
+!! wikitext
+<spine name="Other" game="Crk" skeleton="Crk Nobody default spine.skel" atlas="Crk Nobody default spine.atlas" />
+!! html/php
+<div class="spine-player" role="region" aria-label="Crk Nobody default spine" style="width:400px;max-width:100%;aspect-ratio:400/400" data-spine="{&quot;sets&quot;:[{&quot;name&quot;:&quot;Crk Nobody default spine&quot;,&quot;skel&quot;:null,&quot;atlas&quot;:null,&quot;textures&quot;:{},&quot;branch&quot;:null,&quot;hide&quot;:[],&quot;pma&quot;:false,&quot;character&quot;:&quot;Crk Nobody default spine&quot;,&quot;error&quot;:&quot;Spine file not found: Crk Nobody default spine.skel&quot;}],&quot;animation&quot;:null,&quot;animations&quot;:null,&quot;skin&quot;:null,&quot;controls&quot;:true,&quot;width&quot;:400,&quot;height&quot;:400,&quot;background&quot;:null,&quot;warning&quot;:null}"><div class="cdx-message cdx-message--block cdx-message--error spine-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Spine file not found: Crk Nobody default spine.skel</div></div></div>
+cat=Pages_with_broken_Spine_players sort=
+!! end
+
+!! test
+name= without game= is an error
+!! options
+cat
+!! hooks
+spine
+!! wikitext
+<spine name="Nobody" />
+!! html/php
+<div class="cdx-message cdx-message--block cdx-message--error spine-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">The &quot;game&quot; attribute of the Spine player is missing.</div></div>
+cat=Pages_with_broken_Spine_players sort=
+!! end
