@@ -58,12 +58,12 @@ class SetResolverTest extends MediaWikiIntegrationTestCase {
 		$this->assertNull( $set['warning'] );
 		$this->assertSame( '3.8', $set['branch'] );
 		$this->assertSame( 'Test Cookie', $set['character'] );
-		$this->assertStringEndsWith( $this->under() . '.skel', $set['skel'] );
-		$this->assertStringEndsWith( $this->under() . '.atlas', $set['atlas'] );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $this->under() . '.skel', '/' ) . '\?\d{14}$/', $set['skel'] );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $this->under() . '.atlas', '/' ) . '\?\d{14}$/', $set['atlas'] );
 		// Atlas page order: page 1 is "<base>.png", page 2 is "<base> 2.png"
 		$this->assertSame( [ 'cookie0001.png', 'cookie00012.png' ], array_keys( $set['textures'] ) );
-		$this->assertStringEndsWith( $this->under() . '.png', $set['textures']['cookie0001.png'] );
-		$this->assertStringEndsWith( $this->under() . '_2.png', $set['textures']['cookie00012.png'] );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $this->under() . '.png', '/' ) . '\?\d{14}$/', $set['textures']['cookie0001.png'] );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $this->under() . '_2.png', '/' ) . '\?\d{14}$/', $set['textures']['cookie00012.png'] );
 		$this->assertSame( [ '^backup/' ], $set['hide'] );
 		$this->assertTrue( $set['pma'] );
 		$names = array_column( $set['files'], 0 );

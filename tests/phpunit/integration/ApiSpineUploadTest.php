@@ -158,11 +158,11 @@ class ApiSpineUploadTest extends ApiTestCase {
 	}
 
 	public function testRuntimeWarningIsNotARefusal() {
+		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
 		$user = $this->user();
 		$result = $this->call( 'check', $this->set( $user ) );
 		$this->assertSame( [], $result['warnings'] );
 
-		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
 		$result = $this->call( 'check', $this->set( $user, self::skeleton4() ) );
 		$this->assertSame( 'ok', $result['result'] );
 		$this->assertCount( 1, $result['warnings'] );
@@ -183,9 +183,9 @@ class ApiSpineUploadTest extends ApiTestCase {
 	}
 
 	public function testNewBranchDoesNotReuseTextures() {
+		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
 		$user = $this->user();
 		$this->call( 'save', $this->set( $user ) );
-		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
 		$noPng = static fn ( array $set ) => array_slice( $set, 0, 2 );
 
 		// Same branch: the texture on the wiki is reused
