@@ -2,6 +2,7 @@
 const apng = require( '../../resources/ext.spineViewer.export/apng.js' );
 const webp = require( '../../resources/ext.spineViewer.export/webp.js' );
 const density = require( '../../resources/ext.spineViewer.export/density.js' );
+const gif = require( '../../resources/ext.spineViewer.export/gif.js' );
 const timing = require( '../../resources/ext.spineViewer.export/timing.js' );
 
 // One-pixel frames as encoded by a browser (test fixtures of SKeyDB, MIT, see apng.js).
@@ -208,4 +209,96 @@ QUnit.test( 'density.nativeSize: bounds times density, long edge capped', ( asse
 	assert.deepEqual( density.nativeSize( 100, 50, 2, 2048 ), { width: 200, height: 100 } );
 	assert.deepEqual( density.nativeSize( 4000, 2000, 1, 2048 ), { width: 2048, height: 1024 } );
 	assert.deepEqual( density.nativeSize( 0, 0, 1, 2048 ), { width: 1, height: 1 } );
+} );
+
+// Walk the blocks of a GIF: frames with delay, local palette size and transparent index.
+function parseGif( bytes ) {
+	const info = { header: String.fromCharCode( ...bytes.subarray( 0, 6 ) ), frames: [], loops: null };
+	const skip = ( at ) => {
+		while ( bytes[ at ] ) {
+			at += bytes[ at ] + 1;
+		}
+		return at + 1;
+	};
+	let at = 13 + ( bytes[ 10 ] & 0x80 ? 3 << ( ( bytes[ 10 ] & 7 ) + 1 ) : 0 );
+	let gce = null;
+	while ( bytes[ at ] !== 0x3b ) {
+		if ( bytes[ at ] === 0x21 && bytes[ at + 1 ] === 0xf9 ) {
+			gce = {
+				delay: bytes[ at + 4 ] | ( bytes[ at + 5 ] << 8 ),
+				transparent: !!( bytes[ at + 3 ] & 1 ),
+				index: bytes[ at + 6 ]
+			};
+			at += 8;
+		} else if ( bytes[ at ] === 0x21 ) {
+			if ( bytes[ at + 1 ] === 0xff ) {
+				info.app = String.fromCharCode( ...bytes.subarray( at + 3, at + 14 ) );
+				info.loops = bytes[ at + 16 ] | ( bytes[ at + 17 ] << 8 );
+			}
+			at = skip( at + 2 );
+		} else {
+			info.frames.push( Object.assign( { }, gce ) );
+			const flags = bytes[ at + 9 ];
+			at += 10 + ( flags & 0x80 ? 3 << ( ( flags & 7 ) + 1 ) : 0 ) + 1;
+			at = skip( at );
+		}
+	}
+	info.end = at;
+	info.length = bytes.length;
+	return info;
+}
+
+function solid( n, rgba ) {
+	const px = new Uint8Array( n * 4 );
+	for ( let i = 0; i < n; i++ ) {
+		px.set( rgba, i * 4 );
+	}
+	return px;
+}
+
+QUnit.test( 'gif: header, loop forever, frame count, delays and trailer', ( assert ) => {
+	const g = gif.createGif( 4, 4, false );
+	g.add( solid( 16, [ 255, 0, 0, 255 ] ), 3 );
+	g.add( solid( 16, [ 0, 255, 0, 255 ] ), 4 );
+	g.add( solid( 16, [ 0, 0, 255, 255 ] ), 3 );
+	const bytes = g.finish();
+	const info = parseGif( bytes );
+	assert.strictEqual( info.header, 'GIF89a' );
+	assert.strictEqual( info.app, 'NETSCAPE2.0' );
+	assert.strictEqual( info.loops, 0, 'loops forever' );
+	assert.strictEqual( bytes[ 6 ] | ( bytes[ 7 ] << 8 ), 4, 'width' );
+	assert.deepEqual( info.frames.map( ( f ) => f.delay ), [ 3, 4, 3 ] );
+	assert.true( info.frames.every( ( f ) => !f.transparent ), 'no transparency on a solid background' );
+	assert.strictEqual( bytes[ bytes.length - 1 ], 0x3b, 'trailer' );
+	assert.strictEqual( info.end, info.length - 1, 'blocks end at the trailer' );
+} );
+
+QUnit.test( 'gif: transparent index is reserved and used for alpha below 50%', ( assert ) => {
+	const px = solid( 16, [ 200, 10, 10, 255 ] );
+	px.set( [ 0, 0, 0, 0 ], 0 );
+	px.set( [ 200, 10, 10, 127 ], 4 );
+	px.set( [ 200, 10, 10, 128 ], 8 );
+	const g = gif.createGif( 4, 4, true );
+	g.add( px, 5 );
+	g.add( solid( 16, [ 0, 0, 0, 0 ] ), 5 );
+	const info = parseGif( g.finish() );
+	assert.strictEqual( info.frames.length, 2 );
+	assert.true( info.frames.every( ( f ) => f.transparent ), 'transparency flag set' );
+	assert.strictEqual( info.frames[ 0 ].index, 1, 'one visible colour, so the transparent slot is 1' );
+} );
+
+QUnit.test( 'timing.frameDelayCs: centiseconds add up to the loop length', ( assert ) => {
+	assert.deepEqual(
+		[ 0, 1, 2 ].map( ( i ) => timing.frameDelayCs( i, 3, 30, 0.1 ) ), [ 3, 4, 3 ], '30 fps'
+	);
+	[ 12, 24, 30 ].forEach( ( fps ) => {
+		[ 0.5, 1.37, 2.04, 7.7 ].forEach( ( duration ) => {
+			const count = timing.frameCount( duration, fps );
+			let total = 0;
+			for ( let i = 0; i < count; i++ ) {
+				total += timing.frameDelayCs( i, count, fps, duration );
+			}
+			assert.strictEqual( total, Math.round( duration * 100 ), fps + ' fps, ' + duration + ' s' );
+		} );
+	} );
 } );

@@ -1,11 +1,12 @@
 /**
- * Export of the player's current animation: PNG, APNG, WebP and WebM, modelled on SKeyDB
+ * Export of the player's current animation: PNG, APNG, WebP, GIF and WebM, modelled on SKeyDB
  * (research E12). Frames are drawn into an off-screen framebuffer on the player's own GL
  * context, read back, and encoded; the skeleton and atlas data are never written out.
  */
 /* eslint-disable compat/compat -- MediaRecorder and AbortController are feature-detected or only used here */
 const apng = require( './apng.js' );
 const webp = require( './webp.js' );
+const gif = require( './gif.js' );
 const density = require( './density.js' );
 const timing = require( './timing.js' );
 
@@ -238,6 +239,30 @@ function createOutput( gl, width, height, background ) {
 	};
 }
 
+// GIF is encoded as frames arrive: raw pixels from the canvas, one palette per frame.
+async function exportGif( canvas, transparent, duration, fps, paint, signal, onProgress ) {
+	const count = timing.frameCount( duration, fps );
+	const context = canvas.getContext( '2d' );
+	const encoder = gif.createGif( canvas.width, canvas.height, transparent );
+	for ( let i = 0; i < count; i++ ) {
+		check( signal );
+		paint( i / fps );
+		encoder.add(
+			context.getImageData( 0, 0, canvas.width, canvas.height ).data,
+			timing.frameDelayCs( i, count, fps, duration )
+		);
+		if ( encoder.size() > timing.MAX_BYTES ) {
+			throw keyed( 'spineviewer-export-too-large' );
+		}
+		onProgress( ( i + 1 ) / count );
+		// Quantizing is slow; let the progress text and the cancel button update.
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve );
+		} );
+	}
+	return new Blob( [ encoder.finish() ], { type: 'image/gif' } );
+}
+
 async function exportAnimatedImage( canvas, format, duration, fps, paint, signal, onProgress ) {
 	const count = timing.frameCount( duration, fps );
 	const type = format === 'apng' ? 'image/png' : 'image/webp';
@@ -428,6 +453,10 @@ async function run( ctx, scene, view, opts, signal, onProgress ) {
 		if ( opts.format === 'webm' ) {
 			return await recordWebm( out.canvas, getWebmMime(), duration, opts.fps, paint, signal, onProgress );
 		}
+		if ( opts.format === 'gif' ) {
+			return await exportGif( out.canvas, opts.background === null, duration, opts.fps, paint,
+				signal, onProgress );
+		}
 		return await exportAnimatedImage( out.canvas, opts.format, duration, opts.fps, paint, signal,
 			onProgress );
 	} finally {
@@ -492,7 +521,7 @@ function download( blob, filename ) {
 	setTimeout( () => URL.revokeObjectURL( url ), 60000 );
 }
 
-const extensions = { png: 'png', apng: 'png', webp: 'webp', webm: 'webm' };
+const extensions = { png: 'png', apng: 'png', webp: 'webp', gif: 'gif', webm: 'webm' };
 
 /**
  * Open the export dialog.
@@ -529,6 +558,7 @@ function open( ctx ) {
 	const format = select( [
 		{ value: 'apng', label: 'APNG' },
 		{ value: 'webp', label: 'WebP', disabled: true },
+		{ value: 'gif', label: 'GIF' },
 		{ value: 'webm', label: 'WebM', disabled: !webmOk }
 	], 'apng' );
 	checkWebpEncoding().then( ( ok ) => {
@@ -560,7 +590,7 @@ function open( ctx ) {
 
 	// WebM keeps alpha only in some browsers, so it needs a background (research E12).
 	function note() {
-		format.options[ 2 ].disabled = !webmOk || backgroundValue() === null;
+		format.options[ 3 ].disabled = !webmOk || backgroundValue() === null;
 		if ( format.options[ format.selectedIndex ].disabled ) {
 			format.value = 'apng';
 		}
@@ -570,7 +600,7 @@ function open( ctx ) {
 		}
 		if ( !webmOk ) {
 			reasons.push( 'spineviewer-export-webm-browser' );
-		} else if ( format.options[ 2 ].disabled ) {
+		} else if ( format.options[ 3 ].disabled ) {
 			reasons.push( 'spineviewer-export-webm-background' );
 		}
 		notes.replaceChildren( ...( ctx.kind === 'png' ? [] : reasons ).map( ( k ) => message( 'warning', msg( k ) ) ) );

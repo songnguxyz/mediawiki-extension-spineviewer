@@ -275,6 +275,8 @@
 				"ext.spineViewer.export/export.js",
 				"ext.spineViewer.export/apng.js",
 				"ext.spineViewer.export/webp.js",
+				"ext.spineViewer.export/gif.js",
+				"ext.spineViewer.export/gifenc.js",
 				"ext.spineViewer.export/density.js",
 				"ext.spineViewer.export/timing.js"
 			],
@@ -310,6 +312,8 @@
 			"resources/ext.spineViewer.upload/names.js",
 			"resources/ext.spineViewer.export/apng.js",
 			"resources/ext.spineViewer.export/webp.js",
+			"resources/ext.spineViewer.export/gif.js",
+			"resources/ext.spineViewer.export/gifenc.js",
 			"resources/ext.spineViewer.export/density.js",
 			"resources/ext.spineViewer.export/timing.js"
 		]
