@@ -12,7 +12,7 @@
 |author = Pisces, EchoManiac267
 |description = Plays Spine skeletal animations on wiki pages (the Spine runtimes need a Spine license)
 |image = 
-|version = 0.1
+|version = 0.1.0
 |update = 
 |mediawiki = 1.45+
 |php = 8.2+
