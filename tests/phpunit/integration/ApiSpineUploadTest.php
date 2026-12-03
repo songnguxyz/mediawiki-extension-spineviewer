@@ -149,6 +149,12 @@ class ApiSpineUploadTest extends ApiTestCase {
 		$this->assertStringContainsString( "Crk {$this->name} default spine.skel", $result['reasons'][0] );
 	}
 
+	/** A map that accepts any Spine version; the prefix map service keeps its first read */
+	private function mapWithoutBranch(): void {
+		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
+		$this->getServiceContainer()->resetServiceForTesting( 'SpineViewer.PrefixMap' );
+	}
+
 	private function base(): string {
 		return "Crk {$this->name} default spine";
 	}
@@ -158,7 +164,7 @@ class ApiSpineUploadTest extends ApiTestCase {
 	}
 
 	public function testRuntimeWarningIsNotARefusal() {
-		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
+		$this->mapWithoutBranch();
 		$user = $this->user();
 		$result = $this->call( 'check', $this->set( $user ) );
 		$this->assertSame( [], $result['warnings'] );
@@ -183,7 +189,7 @@ class ApiSpineUploadTest extends ApiTestCase {
 	}
 
 	public function testNewBranchDoesNotReuseTextures() {
-		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
+		$this->mapWithoutBranch();
 		$user = $this->user();
 		$this->call( 'save', $this->set( $user ) );
 		$noPng = static fn ( array $set ) => array_slice( $set, 0, 2 );
