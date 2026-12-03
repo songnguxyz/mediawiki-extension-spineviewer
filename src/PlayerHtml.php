@@ -44,7 +44,10 @@ class PlayerHtml {
 			'width' => $options['width'],
 			'height' => $options['height'],
 			'background' => $options['background'] ?? null,
-			'warning' => ( $options['warning'] ?? [] ) ? implode( ' ', array_map( $text, $options['warning'] ) ) : null,
+			'warning' => ( $options['warning'] ?? [] ) ? implode( ' ', array_map(
+				static fn ( Message $m ): string => $m->inLanguage( $lang )->text(),
+				$options['warning']
+			) ) : null,
 		];
 		$label = $sets[0]['character'] . ( $data['animation'] ? ' – ' . $data['animation'] : '' );
 		if ( $sets[0]['error'] ) {
