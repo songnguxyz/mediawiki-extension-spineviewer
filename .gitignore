@@ -1,0 +1,21 @@
+# Game assets and runtime must never be committed
+*.skel
+*.atlas
+*.png
+sets/
+spine-player.js
+spine-player.css
+__pycache__/
+*.pyc
+# Tooling
+/vendor/
+/node_modules/
+/composer.lock
+/package-lock.json
+.phpunit.result.cache
+*.log
+.DS_Store
+.idea/
+.vscode/
+.eslintcache
+.phpcs.cache

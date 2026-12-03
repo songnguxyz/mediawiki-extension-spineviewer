@@ -1,0 +1,366 @@
+/* Box: the server sets width, max-width and aspect-ratio inline, so nothing shifts when it starts. */
+.spine-player[ data-spine ] {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	border: 1px solid var( --border-color-subtle, #c8ccd1 );
+	border-radius: 2px;
+	background-color: var( --background-color-neutral-subtle, #f8f9fa );
+}
+
+.spine-player[ data-spine ]:fullscreen {
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	aspect-ratio: auto;
+	border: 0;
+	border-radius: 0;
+	background-color: var( --background-color-neutral-subtle, #f8f9fa );
+}
+
+.spine-stage {
+	flex: 1 1 0;
+	min-height: 0;
+	position: relative;
+}
+
+/* The runtime's own element and canvas; its stylesheet is never loaded (research E2). */
+.spine-stage > .spine-player {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+.spine-stage .spine-player-canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.spine-stage .spine-player-controls {
+	display: none;
+}
+
+.spine-error {
+	overflow: auto;
+	max-height: 100%;
+}
+
+.spine-stage:focus-visible {
+	outline: 2px solid var( --border-color-progressive--focus, #36c );
+	outline-offset: -2px;
+}
+
+.spine-stage[ data-zoomed ] {
+	cursor: grab;
+}
+
+.spine-stage[ data-zoomed ]:active {
+	cursor: grabbing;
+}
+
+/* Controls float over the stage: menus and view at the top, playback and tools at the bottom. */
+.spine-tools {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	box-sizing: border-box;
+	pointer-events: none;
+}
+
+.spine-tools__row,
+.spine-tools__group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.spine-tools__row {
+	box-sizing: border-box;
+	justify-content: space-between;
+	padding: 4px;
+	background-color: color-mix( in srgb, var( --background-color-base, #fff ) 70%, transparent );
+	pointer-events: auto;
+}
+
+.spine-tools__group {
+	align-items: flex-start;
+}
+
+.spine-tools__row > *,
+.spine-tools__group > * {
+	pointer-events: auto;
+}
+
+.spine-tools__row:first-child {
+	justify-content: flex-start;
+}
+
+.spine-tools .cdx-button,
+.spine-tools .cdx-toggle-button {
+	flex: none;
+	background-color: color-mix( in srgb, var( --background-color-base, #fff ) 85%, transparent );
+}
+
+.spine-tools .cdx-toggle-button--toggled-on {
+	background-color: var( --background-color-progressive, #36c );
+}
+
+.spine-icon {
+	width: 20px;
+	height: 20px;
+	fill: currentcolor;
+}
+
+.spine-zoom-reset {
+	min-width: 3.5em;
+}
+
+.spine-license-link {
+	text-decoration: none;
+}
+
+.spine-menu__actions {
+	display: flex;
+	flex-direction: column;
+}
+
+.spine-menu {
+	position: relative;
+	min-width: 0;
+}
+
+.spine-menu__summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 10em;
+	min-width: 0;
+	list-style: none;
+	cursor: pointer;
+}
+
+.spine-menu__summary::-webkit-details-marker {
+	display: none;
+}
+
+.spine-menu__summary .spine-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.spine-menu__text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.spine-menu__caption {
+	color: var( --color-subtle, #54595d );
+	font-size: var( --font-size-x-small, 0.75rem );
+	font-weight: normal;
+}
+
+.spine-menu__value {
+	display: inline-flex;
+	align-items: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.spine-menu__list {
+	position: absolute;
+	z-index: 2;
+	display: none;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-width: 9em;
+	max-width: min( 16em, 80vw );
+	max-height: 14em;
+	overflow-y: auto;
+	padding: 4px;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 2px;
+	background-color: var( --background-color-base, #fff );
+	box-shadow: 0 4px 8px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.1 ) );
+	color: var( --color-base, #202122 );
+}
+
+.spine-menu[ open ] > .spine-menu__list {
+	display: flex;
+}
+
+.spine-tools__row:first-child .spine-menu__list {
+	inset-block-start: 100%;
+	inset-inline-start: 0;
+}
+
+.spine-tools__row:last-child .spine-menu__list {
+	inset-block-end: 100%;
+	inset-inline-end: 0;
+}
+
+.spine-tools__row:last-child .spine-tools__group:first-child .spine-menu__list {
+	inset-inline: 0 auto;
+}
+
+.spine-menu.spine-menu--panel {
+	position: static;
+}
+
+.spine-tools__row:first-child .spine-menu.spine-menu--panel > .spine-menu__list {
+	inset: var( --spine-pad-top, 44px ) 4px auto;
+	max-width: none;
+	max-height: calc( 100% - var( --spine-pad-top, 44px ) - var( --spine-pad-bottom, 44px ) - 4px );
+}
+
+.spine-menu__title,
+.spine-menu__heading {
+	padding: 2px 8px;
+	color: var( --color-subtle, #54595d );
+	font-size: var( --font-size-small, 0.875rem );
+}
+
+.spine-menu__title {
+	font-weight: bold;
+}
+
+.spine-menu .spine-menu__item {
+	justify-content: flex-start;
+	gap: 8px;
+	width: 100%;
+	max-width: none;
+	font-weight: normal;
+	text-align: start;
+}
+
+.spine-menu__item[ aria-pressed='true' ] {
+	background-color: var( --background-color-progressive-subtle, #f1f4fd );
+	color: var( --color-progressive, #36c );
+}
+
+.spine-chip {
+	display: inline-block;
+	box-sizing: border-box;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 2px;
+}
+
+.spine-chip[ data-transparent ] {
+	background: repeating-conic-gradient( #c8ccd1 0 25%, #fff 0 50% ) 0 0 / 8px 8px;
+}
+
+.spine-color {
+	box-sizing: border-box;
+	width: 100%;
+	height: 32px;
+	padding: 2px;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 2px;
+	background-color: var( --background-color-base, #fff );
+}
+
+.spine-color[ hidden ] {
+	display: none;
+}
+
+/* Codex dialog on a native <dialog>: the <dialog> is the backdrop. */
+.spine-dialog {
+	box-sizing: border-box;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	color: var( --color-base, #202122 );
+	overflow: hidden;
+}
+
+.spine-dialog:not( [ open ] ) {
+	display: none;
+}
+
+.spine-dialog::backdrop {
+	background: transparent;
+}
+
+.spine-dialog .cdx-dialog {
+	max-width: 36rem;
+}
+
+.spine-dialog pre {
+	white-space: pre-wrap;
+	margin: 0;
+}
+
+.spine-export-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.spine-export-control .cdx-select {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.spine-export-notes .cdx-message,
+.spine-export-notes + .cdx-progress-bar {
+	margin-block-start: 16px;
+}
+
+.spine-export-status {
+	margin: 8px 0 0;
+	color: var( --color-subtle, #54595d );
+}
+
+.spine-export-status:empty {
+	display: none;
+}
+
+/* Dress-up skin picker: a panel between the control rows, one field per group. */
+.spine-skin-panel {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 9em, 1fr ) );
+	gap: 8px 12px;
+	padding: 4px 8px 8px;
+}
+
+.spine-skin-field {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.spine-skin-field .cdx-select {
+	min-width: 0;
+	width: 100%;
+}
+
+/* Shown over the empty stage of a rig whose skins draw nothing until picked. */
+.spine-hint {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: var( --spine-pad-top, 0 ) 16px var( --spine-pad-bottom, 0 );
+	color: var( --color-subtle, #54595d );
+	text-align: center;
+	pointer-events: none;
+}
+
+.spine-hint[ hidden ] {
+	display: none;
+}

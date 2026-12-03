@@ -1,0 +1,56 @@
+<languages/>
+{{PD Help Page}}
+This page is for people who read, edit or upload with the [[Extension:SpineViewer|SpineViewer]] extension.
+
+== Readers ==
+A Spine player shows an animated character. The buttons play and pause it, change the speed, pick an animation or a skin, and export what you see as an image or a video. To keep the page light, players outside the screen do not animate and only a few animate at once. Without JavaScript or WebGL you see a picture or a short notice instead.
+
+Some characters are dress-up sets whose skins are named <code>group/name</code>. Their player has one skin picker per group, such as hair or outfit, each with a "None" choice, plus an "Other" picker for skins outside any group. You can pick one skin per group, and the picks are drawn on top of <code>default</code>. If a combination draws nothing, the stage shows a hint instead of an error. Your picks stay when you change the animation and reset when you change the set. Saved images and loops use the combined skin.
+
+=== Saving images and loops ===
+"Save PNG" saves the current pose. "Save loop" saves the current clip as APNG, animated WebP, GIF or WebM. The file is made in your browser and nothing is uploaded. The dialog has these options:
+* Format. Formats your browser cannot encode are marked unsupported. GIF has 1-bit transparency: pixels below 50 % opacity become transparent and the rest opaque, and each frame gets its own palette. WebM needs a solid background. APNG and WebP keep full transparency.
+* Frame rate: 12, 24 or 30 fps (default 30).
+* Size: "Native" by default, with the long edge at most 2048 px, or smaller.
+* Background: the one picked on the player, or another one.
+A clip longer than 30 seconds, or a file over 96 MB, is refused. A progress bar shows while saving, and ''Cancel'' stops it. WebM is recorded in real time, so it stops if you switch to another tab.
+
+== Editors ==
+Place a player with the template or the tag:
+<syntaxhighlight lang="wikitext">
+{{Spine|Pure Vanilla}}
+{{Spine|Pure Vanilla|portrait|animation=idle|controls=no}}
+<spine skeleton="Crk Pure Vanilla default spine.skel" atlas="Crk Pure Vanilla default spine.atlas" />
+</syntaxhighlight>
+The template builds the file names from the character name and the set. The tag takes these parameters:
+* <code>skeleton</code> and <code>atlas</code>: file names without <code>File:</code>.
+* <code>name</code>, <code>set</code> (default <code>default</code>) and <code>game</code>: build the file names as <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code> and <code>.atlas</code>. A <code>skeleton</code> or <code>atlas</code> given explicitly wins.
+* <code>sets</code>: extra sets, separated by commas. Each is a set name such as <code>portrait</code>, which needs <code>game</code> and <code>name</code> (the template passes both), or a skeleton file name ending in <code>.skel</code> or <code>.json</code>.
+* <code>animation</code>: the clip to start with. An unknown name falls back to <code>idle</code>, or to the first clip, without an error.
+* <code>skin</code>: the skin to start with. An unknown name falls back to <code>default</code>. On a dress-up set it pre-selects that skin in its group.
+* <code>animations</code>: the clips offered, in this order (first set only).
+* <code>controls</code>: <code>no</code> hides the control bar.
+* <code>width</code> and <code>height</code>: in pixels.
+* <code>background</code>: a CSS colour.
+* <code>fallback</code>: an image on the wiki, shown to readers without JavaScript or WebGL.
+* <code>version</code>: forces a Spine branch. This is rarely needed.
+
+Errors show in a red box on the page and in preview, and the page joins the category of broken Spine players. The causes are a missing file, a texture the atlas names but the wiki does not have, a hidden animation named in <code>animation</code>, or a Spine version with no runtime. Preview also shows warnings, for example when a file's Spine version differs from the one set for its prefix.
+
+== Dataminers ==
+Members of the Dataminer group upload on [[Special:UploadSpine]]:
+# Pick the game, enter the character and the set (<code>default</code>, <code>portrait</code> and so on), and choose the files in one file picker: one skeleton (<code>.skel</code> or <code>.json</code>), one <code>.atlas</code> and the PNG textures. The license you pick is previewed below the menu.
+# Press ''Check''. The page shows the name each file will get, whether it is new, unchanged or an overwrite, and a preview. Problems are listed next to the file at fault.
+# Press ''Save''. Unchanged files are skipped. Files are saved one at a time, so if some fail, the saved ones stay and you upload only the failed ones again.
+
+The trash button next to a file removes it from the list, and the one next to the file count clears the whole list. The check warns when the runtime page for the file's Spine version is missing.
+
+Some uploads are refused or need an administrator:
+* A skeleton is refused when the same name already exists in the other format (<code>.json</code> or <code>.skel</code>). An administrator must delete or move the old file first.
+* If the new skeleton is of another Spine version than the old one, for example 3.8 over 4.2, the old textures are not reused and every atlas page needs its own PNG.
+* Textures of the old version that the new atlas no longer uses are listed for an administrator to review. They are not deleted.
+
+Names follow the pattern <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code>. Textures are named <code>… spine.png</code>, <code>… spine 2.png</code> and so on, in atlas page order. Skeleton, atlas and Spine JSON files cannot be uploaded on Special:Upload. A bot with the same right can use <code>action=spineupload</code> or the script <code>bot/upload_spine.py</code> from the repository, which gives the same names.
+
+== Interface administrators ==
+<code>MediaWiki:Spine-libraries.json</code> maps file-name prefixes to a game and a Spine version. An invalid map cannot be saved. Only the Spine license holder creates the runtime pages. See [[Extension:SpineViewer]] for the full configuration.

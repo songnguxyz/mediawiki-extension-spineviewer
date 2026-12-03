@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot fetch this SHA-256 repository; plain git can.
+      - name: Check out
+        run: |
+          git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git fetch -q origin "${{ github.ref }}" && git checkout -q FETCH_HEAD
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-progress
+      - run: composer test
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
+  mediawiki:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [ REL1_45, REL1_47 ]
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, sqlite3, pdo_sqlite, ast
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check out MediaWiki
+        run: git clone --depth 1 -b ${{ matrix.branch }} https://github.com/wikimedia/mediawiki.git mw
+      - name: Check out SpineViewer
+        run: |
+          git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mw/extensions/SpineViewer
+          cd mw/extensions/SpineViewer
+          git fetch -q origin "${{ github.ref }}" && git checkout -q FETCH_HEAD
+      - name: Install MediaWiki
+        working-directory: mw
+        run: |
+          composer install --no-progress
+          php maintenance/run.php install --dbtype=sqlite --dbpath="$PWD/../db" \
+            --server=http://localhost:4000 --scriptpath= --pass=AdminPassw0rd! SpineTest Admin
+          cat >> LocalSettings.php <<'PHP'
+          wfLoadExtension( 'SpineViewer' );
+          $wgEnableUploads = true;
+          $wgFileExtensions = array_merge( $wgFileExtensions, [ 'skel', 'atlas', 'json' ] );
+          $wgEnableJavaScriptTest = true;
+          PHP
+          php maintenance/run.php update --quick
+      - name: Phan
+        working-directory: mw/extensions/SpineViewer
+        env:
+          MW_INSTALL_PATH: ${{ github.workspace }}/mw
+        run: composer install --no-progress && composer phan
+      - name: PHPUnit
+        working-directory: mw
+        run: composer phpunit:entrypoint -- extensions/SpineViewer/tests/phpunit
+      - name: Parser tests
+        working-directory: mw
+        run: php tests/parser/parserTests.php --file=extensions/SpineViewer/tests/parser/spineViewer.txt
+      - name: QUnit
+        working-directory: mw
+        run: |
+          npm ci --no-audit --no-fund
+          php -S localhost:4000 >/dev/null 2>&1 &
+          sleep 2
+          MW_SERVER=http://localhost:4000 MW_SCRIPT_PATH= npx grunt qunit --qunit-component=SpineViewer

@@ -1,0 +1,48 @@
+Plays a Spine animation from files on this wiki. The player runs on the page; no gadget is needed. Never state a Spine version: the page <code>MediaWiki:Spine-libraries.json</code> chooses it from the file name.
+
+== Parameters ==
+{| class="wikitable"
+! Parameter !! Default !! Meaning
+|-
+| <code>1</code> || required, unless <code>skeleton</code> and <code>atlas</code> are given || Character name without a trailing " Cookie": <code>Pure Vanilla</code>, <code>GingerBrave</code>
+|-
+| <code>2</code> || <code>default</code> || Set name: <code>default</code>, <code>portrait</code>, <code>acquire 05</code>, ...
+|-
+| <code>game</code> || <code>Crk</code> || Game prefix, as the key of <code>MediaWiki:Spine-libraries.json</code> without the <code>_</code>
+|-
+| <code>skeleton</code>, <code>atlas</code> || built from the above || File names without <code>File:</code>; override the built names one by one
+|-
+| <code>sets</code> || none || Extra set names for the same character and game, comma-separated (for example <code>portrait, acquire 05</code>)
+|-
+| <code>animation</code> || <code>idle</code>, else the first clip || Clip played on load (first set only)
+|-
+| <code>animations</code> || all clips || Comma-separated clips to offer, in order (first set only)
+|-
+| <code>skin</code> || <code>default</code> || Skin on load (first set only). An unknown name falls back to <code>default</code>. On a dress-up rig with <code>group/name</code> skins, it pre-selects that skin in its group and the other groups start empty
+|-
+| <code>controls</code> || <code>yes</code> || <code>no</code> hides the control bar
+|-
+| <code>width</code>, <code>height</code> || <code>400</code> || Box size in pixels; shrinks to the column width, keeping the ratio
+|-
+| <code>background</code> || transparent || CSS colour, for example <code>#fff</code>
+|-
+| <code>fallback</code> || text notice || Image on this wiki shown when scripts or WebGL are unavailable
+|-
+| <code>version</code> || automatic || Forces a Spine branch (<code>3.8</code>, <code>4.1</code>, <code>4.2</code>); edge cases only
+|}
+
+The file names are <code>&lt;game&gt; &lt;name&gt; &lt;set&gt; spine.skel</code> and <code>.atlas</code>, for example <code>Crk Pure Vanilla default spine.skel</code>. A missing file, an unknown clip or a version without a runtime shows an error box, and the page is added to the category of broken Spine players.
+
+== Examples ==
+<pre>
+{{Spine|Pure Vanilla}}
+{{Spine|Pure Vanilla|portrait|animation=idle}}
+{{Spine|Brave|game=Crob|animation=run|controls=no}}
+{{Spine|skeleton=Crk Pure Vanilla default spine.skel|atlas=Crk Pure Vanilla default spine.atlas}}
+</pre>
+
+== The tag ==
+The template calls <code>&lt;spine name="..." set="..." game="..." /&gt;</code> through <code>#tag</code>, so it needs only MediaWiki core (no ParserFunctions). The tag builds the file names from <code>name</code>, <code>set</code> (default <code>default</code>) and <code>game</code>; a given <code>skeleton</code> or <code>atlas</code> overrides just that one name (the other is still built). The tag takes the same other parameters. Use the tag directly when you already have the file names. Extra sets and the editor help are described at [[Help:Extension:SpineViewer]].
+
+== Uploading ==
+Spine files are uploaded on [[Special:UploadSpine]] by the Dataminer group; they cannot be uploaded on Special:Upload.
