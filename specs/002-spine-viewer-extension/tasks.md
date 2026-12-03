@@ -291,3 +291,14 @@ Task: "T026 [US1] player messages in i18n/"
 - [X] T085 [P] List the export formats (PNG, APNG, WebP, GIF with 1-bit transparency at 50 % alpha, WebM), size and fps options and the 30 s / 96 MB limits in `docs/mediawiki.org/Help-Extension-SpineViewer.wikitext` and `docs/mediawiki.org/Extension-SpineViewer.wikitext` per FR-027 and Constitution VI (partial)
 - [X] T086 [P] Correct the task record: mark T048's zip test as removed (or point it at T083's test), set spec.md Status to its real state, and resolve the research.md E3 header and stale "Verify before pinning" bullet, E16 and the Litmus "Verify" item with their results per T080 (contradicts)
 - [X] T087 [P] Record ParserFunctions (`{{#if:}}` in `wiki/Template/Spine.wikitext`) as a host prerequisite in plan.md and contracts/config.md, or rewrite the template without it, per plan: MediaWiki core only (unrequested) (done: tag builds names; template core-only)
+
+## Phase 11: Convergence
+
+- [ ] T088 CRITICAL: Link the runtime's notice page `MediaWiki:Spine-runtimes-license-<release>` from the license dialog in `resources/ext.spineViewer.player/player.js` `showLicense()`/`licenseLink()` also when `runtime.notice` is present per Constitution I and FR-032 (partial)
+- [ ] T089 Build the skeleton and atlas names independently in `src/Hooks/ParserHooks.php`, so `{{Spine|<name>|skeleton=…}}` or `atlas=…` alone overrides one built name, add a parser test, and fix the "when both given" wording in `wiki/Template/Spine/doc.wikitext` per FR-001b and SC-001 (partial)
+- [ ] T090 Record the user's SKeyDB-layout decision (two control rows, loop / Save PNG / Save loop / license link in a "⋯" menu) in spec.md Clarifications and FR-004a, replacing the 2026-12-02 "No overflow (⋯) menu" answers, per FR-004a (contradicts)
+- [ ] T091 Add the Spine version or branch used to the load-error message `spineviewer-error-load` in `resources/ext.spineViewer.player/player.js` and `i18n/` per FR-020 (partial)
+- [ ] T092 Record zoom/pan (wheel, drag, pinch, keys, 0.5–8×, export ignores the view) and full screen as user decisions in spec.md FR-004a and data-model.md Player per FR-004a (unrequested)
+- [ ] T093 Reset a player evicted by the playing cap, or never started, to its first frame in `resources/ext.spineViewer.player/player.js` per US4/AC3 (partial)
+- [ ] T094 Fetch skeleton, atlas and textures once for several players of the same set on one page (shared cache in `resources/ext.spineViewer.player/player.js`), or relax the edge case in spec.md, per Edge Cases (partial)
+- [ ] T095 [P] State in `spineviewer-desc` / extension metadata and `docs/mediawiki.org/Extension-SpineViewer.wikitext` that the runtimes need a Spine license and that a fork of the extension needs its own, per FR-032 (partial)
