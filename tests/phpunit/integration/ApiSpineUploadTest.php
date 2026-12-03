@@ -148,4 +148,112 @@ class ApiSpineUploadTest extends ApiTestCase {
 		$this->assertSame( 'refused', $result['result'] );
 		$this->assertStringContainsString( "Crk {$this->name} default spine.skel", $result['reasons'][0] );
 	}
+
+	private function base(): string {
+		return "Crk {$this->name} default spine";
+	}
+
+	private function json( string $version = '3.8.99' ): string {
+		return json_encode( [ 'skeleton' => [ 'spine' => $version ], 'bones' => [] ] );
+	}
+
+	public function testRuntimeWarningIsNotARefusal() {
+		$user = $this->user();
+		$result = $this->call( 'check', $this->set( $user ) );
+		$this->assertSame( [], $result['warnings'] );
+
+		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom', 'spine' => null ] ] );
+		$result = $this->call( 'check', $this->set( $user, self::skeleton4() ) );
+		$this->assertSame( 'ok', $result['result'] );
+		$this->assertCount( 1, $result['warnings'] );
+		$this->assertStringContainsString( 'Spine-runtime-4.2.js', $result['warnings'][0] );
+	}
+
+	public function testOtherSkeletonFormatIsRefused() {
+		$user = $this->user();
+		$this->call( 'save', $this->set( $user ) );
+		$result = $this->call( 'check', [
+			$this->stash( $user, 'json', $this->json() ),
+			$this->stash( $user, 'atlas', self::atlas( [ 'tex.png' => [ 8, 8 ] ] ) ),
+			$this->stash( $user, 'png', self::png( 8, 8 ) ),
+		] );
+		$this->assertSame( 'refused', $result['result'] );
+		$this->assertStringContainsString( $this->base() . '.skel', $result['reasons'][0] );
+		$this->assertStringContainsString( 'administrator', $result['reasons'][0] );
+	}
+
+	public function testNewBranchDoesNotReuseTextures() {
+		$user = $this->user();
+		$this->call( 'save', $this->set( $user ) );
+		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom', 'spine' => null ] ] );
+		$noPng = static fn ( array $set ) => array_slice( $set, 0, 2 );
+
+		// Same branch: the texture on the wiki is reused
+		$result = $this->call( 'check', $noPng( $this->set( $user, self::skeleton38( '3.8.98' ) ) ) );
+		$this->assertSame( 'ok', $result['result'] );
+		// Other branch: the page is named and must be picked again
+		$result = $this->call( 'check', $noPng( $this->set( $user, self::skeleton4() ) ) );
+		$this->assertSame( 'refused', $result['result'] );
+		$this->assertStringContainsString( 'tex.png', $result['reasons'][0] );
+		$this->assertSame( [], $result['existing'] );
+		// ... and is fine with a new PNG
+		$result = $this->call( 'check', $this->set( $user, self::skeleton4() ) );
+		$this->assertSame( 'ok', $result['result'] );
+	}
+
+	public function testUnusedOldTexturesAreListedNotDeleted() {
+		$user = $this->user();
+		$two = [
+			$this->stash( $user, 'skel', self::skeleton38() ),
+			$this->stash( $user, 'atlas', self::atlas( [ 'a.png' => [ 8, 8 ], 'b.png' => [ 4, 4 ] ] ) ),
+			$this->stash( $user, 'png', self::png( 8, 8 ) ),
+			$this->stash( $user, 'png', self::png( 4, 4 ) ),
+		];
+		$this->call( 'save', $two );
+		$result = $this->call( 'save', $this->set( $user, self::skeleton38( '3.8.98' ) ) );
+		$this->assertSame( [ $this->base() . ' 2.png' ], $result['unused'] );
+		$title = $this->getServiceContainer()->getTitleFactory()->makeTitle( NS_FILE, $this->base() . ' 2.png' );
+		$this->assertNotNull( $this->getServiceContainer()->getRepoGroup()->findFile( $title ) );
+		$this->assertSame( [ $this->base() . ' 2.png' ], $this->call( 'check', $this->set( $user ) )['unused'] );
+	}
+
+	public function testDiscardRemovesOwnKeysOnly() {
+		$user = $this->user();
+		$other = $this->getTestUser( [ 'dataminer' ] )->getUser();
+		$mine = $this->stash( $user, 'png', self::png() );
+		$theirs = $this->stash( $other, 'png', self::png() );
+		$stash = static fn ( User $u ) => $u->isAnon() ? null :
+			\MediaWiki\MediaWikiServices::getInstance()->getRepoGroup()->getLocalRepo()->getUploadStash( $u );
+
+		$result = $this->doApiRequestWithToken( [
+			'action' => 'spineupload', 'step' => 'discard', 'filekeys' => "$mine|$theirs|nope.nope.1.png",
+		], null, $user )[0]['spineupload'];
+		$this->assertSame( [ $mine ], $result['discarded'] );
+		$this->assertNotNull( $stash( $other )->getFile( $theirs ) );
+		$this->expectException( \Exception::class );
+		$stash( $user )->getFile( $mine );
+	}
+
+	public function testDiscardNeedsPostTokenAndRight() {
+		$plain = $this->getTestUser()->getUser();
+		$this->expectException( ApiUsageException::class );
+		$this->doApiRequestWithToken( [
+			'action' => 'spineupload', 'step' => 'discard', 'filekeys' => 'x',
+		], null, $plain );
+	}
+
+	public function testDiscardWithoutTokenIsRefused() {
+		$this->expectException( ApiUsageException::class );
+		$this->doApiRequest( [ 'action' => 'spineupload', 'step' => 'discard', 'filekeys' => 'x' ], null, false, $this->user() );
+	}
+
+	public function testSaveReportsFilekeysAndGameIsRequiredForCheck() {
+		$user = $this->user();
+		$keys = $this->set( $user );
+		$this->call( 'save', $keys );
+		$saved = $this->call( 'save', $this->set( $user ) );
+		$this->assertCount( 3, array_filter( array_column( $saved['files'], 'filekey' ) ) );
+		$this->expectException( ApiUsageException::class );
+		$this->doApiRequestWithToken( [ 'action' => 'spineupload', 'step' => 'check', 'filekeys' => $keys[0] ], null, $user );
+	}
 }
