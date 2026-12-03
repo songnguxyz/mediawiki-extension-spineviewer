@@ -151,7 +151,7 @@ class ApiSpineUploadTest extends ApiTestCase {
 
 	/** A map that accepts any Spine version; the prefix map service keeps its first read */
 	private function mapWithoutBranch(): void {
-		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom' ] ] );
+		$this->setMap( [ 'Crk_' => [ 'game' => 'Cookie Run: Kingdom', 'spine' => null ] ] );
 		$this->resetServices();
 	}
 
@@ -169,7 +169,7 @@ class ApiSpineUploadTest extends ApiTestCase {
 		$result = $this->call( 'check', $this->set( $user ) );
 		$this->assertSame( [], $result['warnings'] );
 
-		 fwrite( STDERR, 'REASONS ' . json_encode( $result['reasons'] ) . "\n" );
+		 fwrite( STDERR, 'RES ' . json_encode( $result ) . "\n" );
 		$this->assertSame( 'ok', $result['result'], json_encode( $result['reasons'] ) );
 		$this->assertCount( 1, $result['warnings'] );
 		$this->assertCount( 1, $result['warnings'] );
