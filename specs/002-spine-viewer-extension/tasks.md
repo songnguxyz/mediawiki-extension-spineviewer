@@ -294,22 +294,22 @@ Task: "T026 [US1] player messages in i18n/"
 
 ## Phase 11: Convergence
 
-- [ ] T088 CRITICAL: Link the runtime's notice page `MediaWiki:Spine-runtimes-license-<release>` from the license dialog in `resources/ext.spineViewer.player/player.js` `showLicense()`/`licenseLink()` also when `runtime.notice` is present per Constitution I and FR-032 (partial)
-- [ ] T089 Build the skeleton and atlas names independently in `src/Hooks/ParserHooks.php`, so `{{Spine|<name>|skeleton=…}}` or `atlas=…` alone overrides one built name, add a parser test, and fix the "when both given" wording in `wiki/Template/Spine/doc.wikitext` per FR-001b and SC-001 (partial)
-- [ ] T090 Record the user's SKeyDB-layout decision (two control rows, loop / Save PNG / Save loop / license link in a "⋯" menu) in spec.md Clarifications and FR-004a, replacing the 2026-12-02 "No overflow (⋯) menu" answers, per FR-004a (contradicts)
-- [ ] T091 Add the Spine version or branch used to the load-error message `spineviewer-error-load` in `resources/ext.spineViewer.player/player.js` and `i18n/` per FR-020 (partial)
-- [ ] T092 Record zoom/pan (wheel, drag, pinch, keys, 0.5–8×, export ignores the view) and full screen as user decisions in spec.md FR-004a and data-model.md Player per FR-004a (unrequested)
-- [ ] T093 Reset a player evicted by the playing cap, or never started, to its first frame in `resources/ext.spineViewer.player/player.js` per US4/AC3 (partial)
-- [ ] T094 Relax the edge case "two players of the same set: fetched once" in spec.md to rely on the browser cache with versioned file URLs (T097), instead of a shared cache in the player, per Edge Cases (partial; decided 2026-12-03)
-- [ ] T095 [P] State in `spineviewer-desc` / extension metadata and `docs/mediawiki.org/Extension-SpineViewer.wikitext` that the runtimes need a Spine license and that a fork of the extension needs its own, per FR-032 (partial)
+- [X] T088 CRITICAL: Link the runtime's notice page `MediaWiki:Spine-runtimes-license-<release>` from the license dialog in `resources/ext.spineViewer.player/player.js` `showLicense()`/`licenseLink()` also when `runtime.notice` is present per Constitution I and FR-032 (partial)
+- [X] T089 Build the skeleton and atlas names independently in `src/Hooks/ParserHooks.php`, so `{{Spine|<name>|skeleton=…}}` or `atlas=…` alone overrides one built name, add a parser test, and fix the "when both given" wording in `wiki/Template/Spine/doc.wikitext` per FR-001b and SC-001 (partial)
+- [X] T090 Record the user's SKeyDB-layout decision (two control rows, loop / Save PNG / Save loop / license link in a "⋯" menu) in spec.md Clarifications and FR-004a, replacing the 2026-12-02 "No overflow (⋯) menu" answers, per FR-004a (contradicts)
+- [X] T091 Add the Spine version or branch used to the load-error message `spineviewer-error-load` in `resources/ext.spineViewer.player/player.js` and `i18n/` per FR-020 (partial)
+- [X] T092 Record zoom/pan (wheel, drag, pinch, keys, 0.5–8×, export ignores the view) and full screen as user decisions in spec.md FR-004a and data-model.md Player per FR-004a (unrequested)
+- [X] T093 Reset a player evicted by the playing cap, or never started, to its first frame in `resources/ext.spineViewer.player/player.js` per US4/AC3 (partial)
+- [X] T094 Relax the edge case "two players of the same set: fetched once" in spec.md to rely on the browser cache with versioned file URLs (T097), instead of a shared cache in the player, per Edge Cases (partial; decided 2026-12-03)
+- [X] T095 [P] State in `spineviewer-desc` / extension metadata and `docs/mediawiki.org/Extension-SpineViewer.wikitext` that the runtimes need a Spine license and that a fork of the extension needs its own, per FR-032 (partial)
 
 ## Phase 12: Upload safety and follow-ups (requested 2026-12-03)
 
-- [ ] T096 Show a preview of the picked license template under the License field of `Special:UploadSpine` (API `action=parse` of `{{<template>}}`, hidden for empty or group entries), as `Special:Upload` does, in `resources/ext.spineViewer.upload/upload.js`
-- [ ] T097 Append the file timestamp to every file URL the player gets (skeleton, atlas, textures) in `src/SetResolver.php`, so a re-uploaded file is never served stale from browser or CDN caches
-- [ ] T098 When a set overwrites a skeleton whose stored Spine version differs, refuse to reuse existing textures in `src/SpineUploader.php`: every atlas page needs a newly picked PNG, with a message naming the missing pages
-- [ ] T099 After saving a set, list textures of the old set that the new atlas no longer uses (e.g. `… spine2.png`) in the upload result, for administrators to review; delete nothing
-- [ ] T100 Refuse a set whose skeleton is `.json` when `… spine.skel` exists, or `.skel` when `… spine.json` exists, with a message asking an administrator to delete or move the old file first
-- [ ] T101 Warn at the check step when `MediaWiki:Spine-runtime-<branch>.js` does not exist for the set's branch (warning, not refusal)
-- [ ] T102 Document in contracts/upload.md and the Help page that saving is file by file, and that after a partial failure the failed files are uploaded again
-- [ ] T103 Let users discard stashed files on `Special:UploadSpine`: a `step=discard` in `action=spineupload` that removes only the caller's own stash keys, a "clear" button in the form, and automatic discard of the previous keys when files are picked again and of unpublished keys after saving
+- [X] T096 Show a preview of the picked license template under the License field of `Special:UploadSpine` (API `action=parse` of `{{<template>}}`, hidden for empty or group entries), as `Special:Upload` does, in `resources/ext.spineViewer.upload/upload.js`
+- [X] T097 Append the file timestamp to every file URL the player gets (skeleton, atlas, textures) in `src/SetResolver.php`, so a re-uploaded file is never served stale from browser or CDN caches
+- [X] T098 When a set overwrites a skeleton whose stored Spine version differs, refuse to reuse existing textures in `src/SpineUploader.php`: every atlas page needs a newly picked PNG, with a message naming the missing pages
+- [X] T099 After saving a set, list textures of the old set that the new atlas no longer uses (e.g. `… spine2.png`) in the upload result, for administrators to review; delete nothing
+- [X] T100 Refuse a set whose skeleton is `.json` when `… spine.skel` exists, or `.skel` when `… spine.json` exists, with a message asking an administrator to delete or move the old file first
+- [X] T101 Warn at the check step when `MediaWiki:Spine-runtime-<branch>.js` does not exist for the set's branch (warning, not refusal)
+- [X] T102 Document in contracts/upload.md and the Help page that saving is file by file, and that after a partial failure the failed files are uploaded again
+- [X] T103 Let users discard stashed files on `Special:UploadSpine`: a `step=discard` in `action=spineupload` that removes only the caller's own stash keys, a "clear" button in the form, and automatic discard of the previous keys when files are picked again and of unpublished keys after saving
