@@ -44,12 +44,10 @@ class ApiSpineUpload extends ApiBase {
 			);
 		}
 		foreach ( [ 'reasons', 'warnings' ] as $list ) {
-			if ( isset( $result[$list] ) ) {
-				$result[$list] = array_map(
-					fn ( $msg ) => $msg->setContext( $this->getContext() )->text(),
-					$result[$list]
-				);
-			}
+			$result[$list] = array_map(
+				fn ( $msg ) => $msg->setContext( $this->getContext() )->text(),
+				(array)( $result[$list] ?? [] )
+			);
 		}
 		$tags = [ 'reasons' => 'reason', 'warnings' => 'warning', 'files' => 'file', 'existing' => 'file', 'unused' => 'file' ];
 		foreach ( $tags as $list => $tag ) {
