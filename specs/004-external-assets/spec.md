@@ -24,6 +24,9 @@
 - Q: Which failures put a page in the broken-players category on save? → A: Only syntax errors
   the template can see (missing parameters, a bad path, a URL that is not HTTPS). Hosts that are
   not listed, missing files and unsupported versions are shown only in the player box.
+- Q: Do language wikis keep their own copy of the gadget, runtimes and store list? → A: No. The
+  gadget, runtimes and store list live only on `cookierun.wiki`; language wikis (e.g.
+  `vi.cookierun.wiki`) load them from there and keep only a small loader and the template.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,8 +169,8 @@ cache refreshes. Add it back; they play again.
 - **FR-009**: Before every request (skeleton, atlas, each texture), the viewer MUST check that
   the URL is HTTPS and its host is exactly a listed host; otherwise it MUST NOT send the request
   and MUST show "host not allowed".
-- **FR-010**: The allowlist and the default store MUST live on one on-wiki configuration page
-  that only interface admins can edit.
+- **FR-010**: The allowlist and the default store MUST live on one configuration page on
+  `cookierun.wiki` that only interface admins can edit. All language wikis use this page.
 - **FR-011**: Each store entry MUST name the host, the owner and a contact; an entry missing any
   of these MUST be ignored.
 - **FR-012**: If the configuration page is missing or cannot be read, every player MUST refuse to
@@ -177,8 +180,13 @@ cache refreshes. Add it back; they play again.
 
 **Runtimes**
 
-- **FR-014**: The runtimes for Spine 3.8, 4.1 and 4.2 MUST be served by the wiki itself; no
-  external CDN.
+- **FR-014**: The runtimes for Spine 3.8, 4.1 and 4.2 and the viewer code MUST be served by
+  `cookierun.wiki`; language wikis load them from there. No external CDN.
+- **FR-014a**: A language wiki MUST hold only a loader and the template; editing the viewer,
+  runtimes or store list on `cookierun.wiki` MUST take effect on every language wiki with no edit
+  on the language wiki.
+- **FR-014b**: If `cookierun.wiki` cannot be reached, players on a language wiki MUST show a
+  one-line "viewer unavailable" message; the rest of the page is unaffected.
 - **FR-015**: Each player MUST pick the runtime from the version recorded in the skeleton, unless
   the editor sets `version=` (accepted values: 3.8, 4.1, 4.2).
 - **FR-016**: A page MUST download only the runtimes its players need, each at most once.
@@ -215,12 +223,12 @@ cache refreshes. Add it back; they play again.
 
 - **Store**: an external bucket that serves Spine exports. Has a host, an owner, a contact and an
   optional note. One store is the default for path addressing; its `base` is the game folder.
-- **Store list (configuration page)**: the one on-wiki page holding all stores and the default.
-  Edited only by interface admins.
+- **Store list (configuration page)**: the one page on `cookierun.wiki` holding all stores and
+  the default, shared by every language wiki. Edited only by interface admins there.
 - **Export set**: one skeleton (`.skel` or `.json`), one atlas and its texture pages, addressed
   by a path or by two URLs, exported with one Spine version.
-- **Runtime**: the Spine player code for one version (3.8, 4.1, 4.2), served by the wiki and
-  loaded only when a player needs it.
+- **Runtime**: the Spine player code for one version (3.8, 4.1, 4.2), served by
+  `cookierun.wiki` to every language wiki and loaded only when a player needs it.
 
 ## Success Criteria *(mandatory)*
 
@@ -259,6 +267,13 @@ cache refreshes. Add it back; they play again.
   page's owner and contact fields make that operator known.
 
 ## Dependencies
+
+- **Constitution amendment (before planning)**: principle V says runtimes and wrappers are
+  "served by the wiki itself". Loading them on language wikis from `cookierun.wiki` needs an
+  amendment allowing a sibling wiki of the same project and license holder to serve them. The
+  license holder must also confirm the Spine license covers the language wikis.
+- `cookierun.wiki` must let its language wikis load the viewer code and read the store list
+  across subdomains (for example by allowing them as cross-site request origins).
 
 - **CSP check (done 2026-12-06)**: `cookierun.wiki` and `vi.cookierun.wiki` send no Content
   Security Policy to logged-out readers, so the store can be reached. Still to confirm while
