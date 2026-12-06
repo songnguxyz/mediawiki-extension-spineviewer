@@ -18,12 +18,15 @@
   either host.
 - Q: Should the gadget still play sets uploaded as wiki files? → A: No. External store only; the
   wiki-file mode is removed.
+- Q: How are sets named and laid out in the store? → A: By folders, no `Crk_` prefix: game →
+  type (optional) → character → costume. The game folder is the store's `base`; the editor
+  writes the rest as a path, e.g. `{{Spine|cookies/GingerBrave/Default}}`.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readers watch an animation stored outside the wiki (Priority: P1)
 
-An editor writes `{{Spine|GingerBrave}}` on a page. Any reader, logged in or not, sees a player
+An editor writes `{{Spine|cookies/GingerBrave/Default}}` on a page. Any reader, logged in or not, sees a player
 that loads the skeleton, atlas and textures from the wiki's external store and plays the default
 animation. Nobody had to upload anything to the wiki.
 
@@ -35,8 +38,8 @@ the template to a page and open it logged out. The animation plays.
 
 **Acceptance Scenarios**:
 
-1. **Given** a set named `GingerBrave` in the default store, **When** a logged-out reader opens a
-   page with `{{Spine|GingerBrave}}`, **Then** the player loads and plays the default animation.
+1. **Given** a set at `cookies/GingerBrave/Default` in the default store, **When** a logged-out
+   reader opens a page with `{{Spine|cookies/GingerBrave/Default}}`, **Then** the player loads and plays the default animation.
 2. **Given** a page with no player, **When** a reader opens it, **Then** the browser downloads no
    runtime code and contacts no external store.
 3. **Given** a page with a player below the fold, **When** the reader has not scrolled to it,
@@ -52,8 +55,8 @@ An editor embeds a set that is not in the default store's naming layout by givin
 `{{Spine|skeleton=https://assets.example.org/x/a.skel|atlas=https://assets.example.org/x/a.atlas}}`.
 It plays if the host is allowlisted and is refused with a clear message if not.
 
-**Why this priority**: Covers test buckets, other stores and sets with irregular names, but the
-name form already serves most pages.
+**Why this priority**: Covers test buckets, other stores and sets with irregular paths, but the
+path form already serves most pages.
 
 **Independent Test**: Use one URL on an allowlisted host and one on a host that is not listed.
 The first plays; the second shows a refusal and makes no request to that host.
@@ -116,7 +119,7 @@ cache refreshes. Add it back; they play again.
 
 - The store sends no CORS header, or one that does not allow the wiki's origin: the player shows
   "store refused cross-site access" instead of a blank canvas.
-- A set name contains `/`, `..`, `?`, `#` or a scheme: it is refused before any URL is built.
+- A path contains an empty segment, `..`, `?`, `#`, `\` or a scheme: it is refused before any URL is built.
 - An atlas names a texture page whose URL would leave the set's folder or host: refused.
 - The skeleton exists but the atlas or a texture returns 404: the player names the missing file.
 - A redirect sends a request to a host that is not listed: the player treats it as a failure.
@@ -143,11 +146,14 @@ cache refreshes. Add it back; they play again.
 
 **Addressing**
 
-- **FR-005**: `{{Spine|<name>}}` MUST resolve the name against the default store using one fixed
-  folder layout (see Assumptions).
+- **FR-005**: `{{Spine|<path>}}` MUST resolve the path against the default store's `base` (the
+  game folder): the files are `<base>/<path>/<leaf>.skel` (or `.json`) and
+  `<base>/<path>/<leaf>.atlas`, where `<leaf>` is the last path segment (the costume). Textures
+  sit beside the atlas.
 - **FR-006**: `skeleton=` and `atlas=` MUST accept full HTTPS URLs.
-- **FR-007**: Names MUST be limited to letters, digits, space, `_`, `-` and `.` (no leading dot);
-  anything else is refused before a URL is built.
+- **FR-007**: A path MUST have 1 to 4 segments separated by `/`. Each segment MUST be non-empty,
+  use only letters, digits, space, `_`, `-` and `.`, and not start with a dot (so `..` is
+  impossible). Anything else is refused before a URL is built. No `Crk_` or other prefix is added.
 - **FR-008**: Texture URLs MUST be resolved relative to the atlas URL and MUST stay on the same
   host as the atlas.
 
@@ -185,15 +191,15 @@ cache refreshes. Add it back; they play again.
 **Failures**
 
 - **FR-021**: Every failure MUST show a one-line message in the player box naming the cause (host
-  not allowed, bad name, file missing, CORS refused, unsupported version, timeout, store list
+  not allowed, bad path, file missing, CORS refused, unsupported version, timeout, store list
   broken).
-- **FR-022**: Pages with a template call that cannot be resolved on save (bad name, missing
+- **FR-022**: Pages with a template call that cannot be resolved on save (bad path, missing
   parameters, a host not listed) MUST go into the maintenance category for broken players.
 
 **No upload dependency**
 
 - **FR-023**: The viewer MUST NOT use the wiki's upload feature, the file API or file pages.
-  Sets uploaded as wiki files are no longer played; such a template call shows the "bad name" or
+  Sets uploaded as wiki files are no longer played; such a template call shows the "bad path" or
   "file missing" message like any other unresolved set.
 - **FR-024**: Every store MUST allow, through CORS, the origin of each wiki that embeds it: the
   main domain and each language subdomain in use.
@@ -201,11 +207,11 @@ cache refreshes. Add it back; they play again.
 ### Key Entities
 
 - **Store**: an external bucket that serves Spine exports. Has a host, an owner, a contact and an
-  optional note. One store is the default for name addressing.
+  optional note. One store is the default for path addressing; its `base` is the game folder.
 - **Store list (configuration page)**: the one on-wiki page holding all stores and the default.
   Edited only by interface admins.
 - **Export set**: one skeleton (`.skel` or `.json`), one atlas and its texture pages, addressed
-  by a name or by two URLs, exported with one Spine version.
+  by a path or by two URLs, exported with one Spine version.
 - **Runtime**: the Spine player code for one version (3.8, 4.1, 4.2), served by the wiki and
   loaded only when a player needs it.
 
@@ -227,11 +233,12 @@ cache refreshes. Add it back; they play again.
 
 ## Assumptions
 
-- Name layout in the default store: `<base>/<name>/<name>.skel` (or `.json` if no `.skel` is
-  found), `<base>/<name>/<name>.atlas`, and textures beside the atlas. Wikis with another layout
-  use full URLs.
-- The game prefix rule (`Crk_`) applies to names in the CRW store as it does to wiki files; other
-  wikis set their own rule per the constitution.
+- Recommended store layout: `<game>/<type>/<character>/<costume>/<costume>.skel|.atlas|.png`,
+  with `<type>` left out when a game does not need it (e.g. `cookierun/cookies/GingerBrave/Default/`).
+  The gadget only checks the path rules in FR-007; the layout itself is a convention for store
+  owners. Sets that do not fit it use full URLs.
+- Folders replace the `Crk_` prefix in the store: the game folder plays the role the prefix plays
+  for wiki files. This needs a PATCH note in the constitution's naming rule during planning.
 - The configuration page is a JSON page in the MediaWiki namespace, protected by the namespace's
   interface-admin rule.
 - Store owners set CORS to allow the wiki's origin and serve over HTTPS; the viewer cannot fix a
@@ -240,7 +247,7 @@ cache refreshes. Add it back; they play again.
   runtime today. Runtime source is never committed to this repository.
 - Uploading files to the store is out of scope; owners use their own tools.
 - Pages that use wiki-file sets today keep working only once their sets are copied to the store
-  under the same name; copying is a one-time manual step outside this feature.
+  under the matching path; copying is a one-time manual step outside this feature.
 - Readers' IP addresses become visible to the store's operator when a player loads; the allowlist
   page's owner and contact fields make that operator known.
 
