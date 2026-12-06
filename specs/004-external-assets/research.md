@@ -2,7 +2,9 @@
 
 Facts checked on 2026-12-06 against `cookierun.wiki` (logged out): MediaWiki 1.45.8, script path
 `/mw`, extensions include Gadgets, ParserFunctions, Scribunto, MobileFrontend, TemplateStyles and
-"ABXY Ads" (the host's ad extension; this is what "ABXY" referred to).
+"ABXY Ads". The wiki is hosted by the ABXY wiki farm (abxy.org); "ABXY Ads" is that farm's ad
+extension. Farm-level settings (CSP, `$wgCrossSiteAJAXdomains`, extensions) are ABXY's to change,
+not the wiki's admins'.
 
 ## E1. Content Security Policy
 
