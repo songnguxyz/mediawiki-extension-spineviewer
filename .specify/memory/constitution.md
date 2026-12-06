@@ -14,7 +14,9 @@
 - Runtime code MUST NOT be relicensed under GPL, LGPL, BSD, MIT or the wiki's content license, and
   MUST NOT be committed to this repository.
 - The license holder's Spine Editor license covers integrating the runtimes on the public wiki
-  under clause (a) of the Spine Runtimes License, so the player MAY be open to all readers.
+  under clause (a) of the Spine Runtimes License, so the player MAY be open to all readers. Sibling
+  language wikis that load the runtimes from that wiki (Principle V) are covered only once the
+  license holder has confirmed it in writing on the runtime notice page.
 - Anyone (developers, interface admins) MAY change wrapper code without a Spine license. Changing
   runtime code needs a Spine license, so runtime pages and modules stay with the license holder
   (see the first rule).
@@ -77,8 +79,11 @@ Rationale: The wiki is read far more than it is edited; a broken or heavy player
 - An external store MUST serve over HTTPS and send CORS headers that allow the wiki's origin. The
   player MUST refuse any asset URL whose host is not on the allowlist, so editors cannot make
   readers' browsers contact any other host.
-- Runtimes and wrappers MUST be served by the wiki itself (gadget or ResourceLoader); no external
-  CDN. The external-store exception covers Spine exports only, never code.
+- Runtimes and wrappers MUST be served by the wiki itself (gadget or ResourceLoader) or by one
+  home wiki of the same project: a sibling wiki on the same registered domain, run by the same
+  admin team, whose runtime pages the license holder controls. Language wikis MAY load code and
+  the store allowlist from that home wiki and then keep only a loader. No external CDN. The
+  external-store exception covers Spine exports only, never code.
 - Prefer, in order:
   1. native browser or MediaWiki features;
   2. code already in this repository;
@@ -138,8 +143,11 @@ developer and usable on wikis other than Cookie Run Wiki.
   atlas is stored unchanged. A character renamed by the game is handled by moving its files.
 - Game assets (skeletons, atlases, textures) MUST NOT be committed to this repository; test sets
   stay local, on the dev wiki or in a test bucket.
-- Sets in an external store follow the same naming and announcement rules as wiki files. The
-  allowlist page names each store's owner and how to reach them. Store credentials (access keys,
+- Sets in an external store follow the same announcement rules as wiki files. Folders replace
+  the file-name pattern: `<game>/<type>/<character>/<costume>/<costume>.<ext>`, with `<type>`
+  left out when a game does not need one; textures keep the names the atlas gives them. The
+  game folder plays the role of the game prefix. The allowlist page names each store's owner
+  and how to reach them. Store credentials (access keys,
   tokens) MUST NOT be committed to this repository or written on the wiki.
 - Bots MUST run as a dry run first and write only after a human reviews the result; they MUST skip
   files whose hash already matches.
@@ -166,4 +174,4 @@ developer and usable on wikis other than Cookie Run Wiki.
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 2.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-06
+**Version**: 2.3.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-06

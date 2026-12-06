@@ -97,8 +97,8 @@ All three play, and only the runtimes those sets need are downloaded.
    used and the 3.8 and 4.1 runtimes are not downloaded.
 2. **Given** a set whose version is none of 3.8, 4.1 or 4.2, **When** its player loads, **Then**
    it shows "unsupported Spine version X" in the player box.
-3. **Given** an editor who sets `version=` on the template, **When** the player loads, **Then**
-   that version is used even if detection would pick another.
+3. **Given** any template call, **When** the player loads, **Then** the runtime is chosen only
+   from the skeleton; the template has no parameter for the Spine version (constitution II).
 
 ---
 
@@ -187,8 +187,8 @@ cache refreshes. Add it back; they play again.
   on the language wiki.
 - **FR-014b**: If `cookierun.wiki` cannot be reached, players on a language wiki MUST show a
   one-line "viewer unavailable" message; the rest of the page is unaffected.
-- **FR-015**: Each player MUST pick the runtime from the version recorded in the skeleton, unless
-  the editor sets `version=` (accepted values: 3.8, 4.1, 4.2).
+- **FR-015**: Each player MUST pick the runtime from the version recorded in the skeleton. Editors
+  never state a version (constitution II).
 - **FR-016**: A page MUST download only the runtimes its players need, each at most once.
 - **FR-017**: Players of different versions MUST work side by side on one page.
 - **FR-018**: The Spine Runtimes license link MUST stay on every player's control bar, showing the
@@ -253,7 +253,7 @@ cache refreshes. Add it back; they play again.
   The gadget only checks the path rules in FR-007; the layout itself is a convention for store
   owners. Sets that do not fit it use full URLs.
 - Folders replace the `Crk_` prefix in the store: the game folder plays the role the prefix plays
-  for wiki files. This needs a PATCH note in the constitution's naming rule during planning.
+  for wiki files (constitution v2.3.0, Content & Asset Rules).
 - The configuration page is a JSON page in the MediaWiki namespace, protected by the namespace's
   interface-admin rule.
 - Store owners set CORS to allow the wiki's origin and serve over HTTPS; the viewer cannot fix a
@@ -268,10 +268,9 @@ cache refreshes. Add it back; they play again.
 
 ## Dependencies
 
-- **Constitution amendment (before planning)**: principle V says runtimes and wrappers are
-  "served by the wiki itself". Loading them on language wikis from `cookierun.wiki` needs an
-  amendment allowing a sibling wiki of the same project and license holder to serve them. The
-  license holder must also confirm the Spine license covers the language wikis.
+- **Constitution v2.3.0**: principle V lets language wikis load code and the store list from
+  one home wiki (`cookierun.wiki`); principle I requires the license holder to confirm in writing,
+  on the runtime notice page, that the license covers the language wikis before they load it.
 - `cookierun.wiki` must let its language wikis load the viewer code and read the store list
   across subdomains (for example by allowing them as cross-site request origins).
 
