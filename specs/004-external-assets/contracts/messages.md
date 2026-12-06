@@ -1,0 +1,19 @@
+# Contract: player messages (FR-021)
+
+One line in the player box, English (the gadget is not localised today).
+
+| Cause | Message |
+|---|---|
+| store list missing or invalid | `Spine viewer: the store list is broken.` |
+| home wiki unreachable (language wikis) | `Spine viewer is unavailable right now.` |
+| path breaks the rule | `Bad Spine path: <path>` |
+| no default store and a path was given | `No default Spine store is set.` |
+| URL not HTTPS or host not listed | `Host not allowed: <host>` |
+| HTTP 404 | `File not found: <file name>` |
+| other HTTP error | `Store error <status>: <file name>` |
+| fetch rejected (CORS or network) | `Store refused cross-site access or is unreachable: <host>` |
+| redirect | `Store redirected the request: <file name>` |
+| over 20 s | `Timed out loading <file name>` |
+| bad texture name in atlas | `Bad texture name in atlas: <name>` |
+| version not 3.8/4.1/4.2 | `Unsupported Spine version <version>` |
+| player error | the player's own message |

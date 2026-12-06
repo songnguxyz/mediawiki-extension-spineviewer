@@ -197,8 +197,8 @@ cache refreshes. Add it back; they play again.
 **Behaviour kept from the current gadget**
 
 - **FR-019**: `animation=`, `animations=`, `skin=` and `fallback=` MUST keep their current meaning.
-- **FR-020**: The play/pause controls, the limit on players playing at once, pausing off-screen
-  and the reduced-motion rule MUST work as they do now.
+- **FR-020**: The play/pause controls, pausing off-screen, the mobile "Load animation" button,
+  "Open files from computer" and the reduced-motion rule MUST work as they do now.
 
 **Failures**
 
@@ -271,8 +271,8 @@ cache refreshes. Add it back; they play again.
 - **Constitution v2.3.0**: principle V lets language wikis load code and the store list from
   one home wiki (`cookierun.wiki`); principle I requires the license holder to confirm in writing,
   on the runtime notice page, that the license covers the language wikis before they load it.
-- `cookierun.wiki` must let its language wikis load the viewer code and read the store list
-  across subdomains (for example by allowing them as cross-site request origins).
+- Language wikis read the store list through the home wiki's API with anonymous cross-site
+  access, which `cookierun.wiki` already allows (checked 2026-12-06); no admin change is needed.
 
 - **CSP check (done 2026-12-06)**: `cookierun.wiki` and `vi.cookierun.wiki` send no Content
   Security Policy to logged-out readers, so the store can be reached. Still to confirm while
