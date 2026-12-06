@@ -1,0 +1,245 @@
+# Feature Specification: Spine viewer gadget with externally hosted assets
+
+**Feature Branch**: `004-external-assets`
+
+**Created**: 2026-12-06
+
+**Status**: Draft
+
+**Input**: User description: "Biến gadget thành một Spine viewer bình thường với runtime đã load sẵn trên wiki, không phụ thuộc vào tính năng tải lên; asset đặt ở kho lưu trữ bên thứ ba (Cloudflare R2 / S3). Gọi bằng tên lẫn URL đầy đủ, cả hai đều qua danh sách host cho phép. Bật cho mọi người đọc. Hỗ trợ Spine 3.8, 4.1 và 4.2."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Readers watch an animation stored outside the wiki (Priority: P1)
+
+An editor writes `{{Spine|GingerBrave}}` on a page. Any reader, logged in or not, sees a player
+that loads the skeleton, atlas and textures from the wiki's external store and plays the default
+animation. Nobody had to upload anything to the wiki.
+
+**Why this priority**: This is the whole point of the change: animations work for every reader
+without the wiki's upload feature.
+
+**Independent Test**: Put one export set in the store, list the store on the allowlist page, add
+the template to a page and open it logged out. The animation plays.
+
+**Acceptance Scenarios**:
+
+1. **Given** a set named `GingerBrave` in the default store, **When** a logged-out reader opens a
+   page with `{{Spine|GingerBrave}}`, **Then** the player loads and plays the default animation.
+2. **Given** a page with no player, **When** a reader opens it, **Then** the browser downloads no
+   runtime code and contacts no external store.
+3. **Given** a page with a player below the fold, **When** the reader has not scrolled to it,
+   **Then** no request goes to the store until the player comes near the viewport.
+4. **Given** a reader without JavaScript or WebGL, **When** they open the page, **Then** they see
+   the fallback image or notice instead of a broken box.
+
+---
+
+### User Story 2 - Editors point at any allowlisted URL (Priority: P2)
+
+An editor embeds a set that is not in the default store's naming layout by giving full URLs:
+`{{Spine|skeleton=https://assets.example.org/x/a.skel|atlas=https://assets.example.org/x/a.atlas}}`.
+It plays if the host is allowlisted and is refused with a clear message if not.
+
+**Why this priority**: Covers test buckets, other stores and sets with irregular names, but the
+name form already serves most pages.
+
+**Independent Test**: Use one URL on an allowlisted host and one on a host that is not listed.
+The first plays; the second shows a refusal and makes no request to that host.
+
+**Acceptance Scenarios**:
+
+1. **Given** full URLs on an allowlisted host, **When** the page loads, **Then** the player plays.
+2. **Given** a URL whose host is not on the allowlist, **When** the page loads, **Then** the
+   player shows "host not allowed" and the reader's browser sends no request to that host.
+3. **Given** a URL over plain HTTP, **When** the page loads, **Then** it is refused like a host
+   that is not listed.
+4. **Given** a page whose player is refused or fails to load, **When** it is saved, **Then** it
+   lands in the maintenance category for broken players.
+
+---
+
+### User Story 3 - Sets exported with 3.8, 4.1 or 4.2 all play (Priority: P2)
+
+The store holds sets exported with different Spine editor versions. Each set plays with the
+matching runtime, and a page with sets of two versions plays both.
+
+**Why this priority**: The game's assets span several export versions; a viewer limited to 3.8
+cannot show newer sets.
+
+**Independent Test**: Put one set of each version in the store and place all three on one page.
+All three play, and only the runtimes those sets need are downloaded.
+
+**Acceptance Scenarios**:
+
+1. **Given** a set exported with 4.2, **When** its player loads, **Then** the 4.2 runtime is
+   used and the 3.8 and 4.1 runtimes are not downloaded.
+2. **Given** a set whose version is none of 3.8, 4.1 or 4.2, **When** its player loads, **Then**
+   it shows "unsupported Spine version X" and goes to the broken-players category.
+3. **Given** an editor who sets `version=` on the template, **When** the player loads, **Then**
+   that version is used even if detection would pick another.
+
+---
+
+### User Story 4 - Interface admins manage the store allowlist (Priority: P3)
+
+An interface admin adds, changes or removes a store on one on-wiki configuration page. The page
+names each store's owner and contact. Changes take effect for readers without a code edit.
+
+**Why this priority**: Needed once to set up and rarely after; the first store can be added
+while building US1.
+
+**Independent Test**: Remove a store from the page; its players show "host not allowed" after the
+cache refreshes. Add it back; they play again.
+
+**Acceptance Scenarios**:
+
+1. **Given** the configuration page, **When** a user without interface-admin rights tries to
+   edit it, **Then** the wiki refuses the edit.
+2. **Given** a configuration page with a syntax error, **When** a page with a player loads,
+   **Then** every player shows "store list is broken" and none contacts any external host.
+3. **Given** a store entry with no owner or contact, **When** the page is checked, **Then** that
+   store is treated as not listed.
+
+### Edge Cases
+
+- The store sends no CORS header, or one that does not allow the wiki's origin: the player shows
+  "store refused cross-site access" instead of a blank canvas.
+- A set name contains `/`, `..`, `?`, `#` or a scheme: it is refused before any URL is built.
+- An atlas names a texture page whose URL would leave the set's folder or host: refused.
+- The skeleton exists but the atlas or a texture returns 404: the player names the missing file.
+- A redirect sends a request to a host that is not listed: the player treats it as a failure.
+- The wiki's Content Security Policy blocks the store: nothing can be fixed in the gadget; this is
+  checked before building (see Dependencies).
+- The store is slow or down: the player shows a loading state, then a timeout message; the rest
+  of the page is unaffected.
+- The same set appears several times on one page: its files are downloaded once.
+- Mobile and reduced motion behave as in the current gadget (no autoplay with reduced motion).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Loading and readers**
+
+- **FR-001**: The viewer MUST be on for every reader, logged in or not, on desktop and mobile,
+  without opting in through Preferences.
+- **FR-002**: A page without a player MUST cause no runtime download and no request to any
+  external store.
+- **FR-003**: A player MUST request external files only when it comes near the viewport.
+- **FR-004**: Readers without JavaScript or WebGL MUST see the fallback image (if given) or a
+  short text notice.
+
+**Addressing**
+
+- **FR-005**: `{{Spine|<name>}}` MUST resolve the name against the default store using one fixed
+  folder layout (see Assumptions).
+- **FR-006**: `skeleton=` and `atlas=` MUST accept full HTTPS URLs.
+- **FR-007**: Names MUST be limited to letters, digits, space, `_`, `-` and `.` (no leading dot);
+  anything else is refused before a URL is built.
+- **FR-008**: Texture URLs MUST be resolved relative to the atlas URL and MUST stay on the same
+  host as the atlas.
+
+**Allowlist**
+
+- **FR-009**: Before every request (skeleton, atlas, each texture), the viewer MUST check that
+  the URL is HTTPS and its host is exactly a listed host; otherwise it MUST NOT send the request
+  and MUST show "host not allowed".
+- **FR-010**: The allowlist and the default store MUST live on one on-wiki configuration page
+  that only interface admins can edit.
+- **FR-011**: Each store entry MUST name the host, the owner and a contact; an entry missing any
+  of these MUST be ignored.
+- **FR-012**: If the configuration page is missing or cannot be read, every player MUST refuse to
+  load and no external host is contacted.
+- **FR-013**: Store credentials MUST NOT appear in the repository, the configuration page or any
+  wiki page.
+
+**Runtimes**
+
+- **FR-014**: The runtimes for Spine 3.8, 4.1 and 4.2 MUST be served by the wiki itself; no
+  external CDN.
+- **FR-015**: Each player MUST pick the runtime from the version recorded in the skeleton, unless
+  the editor sets `version=` (accepted values: 3.8, 4.1, 4.2).
+- **FR-016**: A page MUST download only the runtimes its players need, each at most once.
+- **FR-017**: Players of different versions MUST work side by side on one page.
+- **FR-018**: The Spine Runtimes license link MUST stay on every player's control bar, showing the
+  license of the runtime that player uses.
+
+**Behaviour kept from the current gadget**
+
+- **FR-019**: `animation=`, `animations=`, `skin=` and `fallback=` MUST keep their current meaning.
+- **FR-020**: The play/pause controls, the limit on players playing at once, pausing off-screen
+  and the reduced-motion rule MUST work as they do now.
+
+**Failures**
+
+- **FR-021**: Every failure MUST show a one-line message in the player box naming the cause (host
+  not allowed, bad name, file missing, CORS refused, unsupported version, timeout, store list
+  broken).
+- **FR-022**: Pages with a template call that cannot be resolved on save (bad name, missing
+  parameters, a host not listed) MUST go into the maintenance category for broken players.
+
+**No upload dependency**
+
+- **FR-023**: The viewer MUST NOT need the wiki's upload feature, the file API or file pages to
+  show a set from an external store.
+
+### Key Entities
+
+- **Store**: an external bucket that serves Spine exports. Has a host, an owner, a contact and an
+  optional note. One store is the default for name addressing.
+- **Store list (configuration page)**: the one on-wiki page holding all stores and the default.
+  Edited only by interface admins.
+- **Export set**: one skeleton (`.skel` or `.json`), one atlas and its texture pages, addressed
+  by a name or by two URLs, exported with one Spine version.
+- **Runtime**: the Spine player code for one version (3.8, 4.1, 4.2), served by the wiki and
+  loaded only when a player needs it.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A logged-out reader sees the first frame of an animation within 3 seconds of
+  scrolling to it on a normal broadband connection.
+- **SC-002**: A page without a player sends 0 requests to any external store and loads 0 bytes of
+  runtime code.
+- **SC-003**: 100% of test URLs on hosts that are not listed are refused with no network request
+  to those hosts.
+- **SC-004**: One test set of each of 3.8, 4.1 and 4.2 plays on a single page, and only the
+  needed runtimes are downloaded.
+- **SC-005**: An editor can add a working player with a single template line and no upload.
+- **SC-006**: An interface admin can add or remove a store by editing one page, with no code
+  change.
+
+## Assumptions
+
+- Name layout in the default store: `<base>/<name>/<name>.skel` (or `.json` if no `.skel` is
+  found), `<base>/<name>/<name>.atlas`, and textures beside the atlas. Wikis with another layout
+  use full URLs.
+- The game prefix rule (`Crk_`) applies to names in the CRW store as it does to wiki files; other
+  wikis set their own rule per the constitution.
+- The configuration page is a JSON page in the MediaWiki namespace, protected by the namespace's
+  interface-admin rule.
+- Store owners set CORS to allow the wiki's origin and serve over HTTPS; the viewer cannot fix a
+  store that does not.
+- The 4.1 and 4.2 runtimes are added on-wiki by someone who holds a Spine license, like the 3.8
+  runtime today. Runtime source is never committed to this repository.
+- Uploading files to the store is out of scope; owners use their own tools.
+- Readers' IP addresses become visible to the store's operator when a player loads; the allowlist
+  page's owner and contact fields make that operator known.
+
+## Dependencies
+
+- **Blocking first check**: the wiki host's Content Security Policy must allow the store host for
+  scripts' fetch and image loads (`connect-src` and `img-src`, or no CSP). If it does not, this
+  feature cannot work on that wiki and the work stops there.
+- A Spine license holder to add the 4.1 and 4.2 runtimes on-wiki.
+- At least one store with CORS set and one test set per supported version.
+- [NEEDS CLARIFICATION: The wiki host was given as "ABXY". Which host or wiki farm is this, so its
+  Content Security Policy can be checked?]
+
+## Out of Scope
+
+- [NEEDS CLARIFICATION: Should the gadget still play sets uploaded as wiki files (the current
+  `Crk_….skel` pages), or only sets in an external store?]
+- Uploading or syncing to the store, rendering frames, GIFs or videos.
