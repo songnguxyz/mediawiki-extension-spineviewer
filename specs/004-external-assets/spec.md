@@ -21,6 +21,9 @@
 - Q: How are sets named and laid out in the store? → A: By folders, no `Crk_` prefix: game →
   type (optional) → character → costume. The game folder is the store's `base`; the editor
   writes the rest as a path, e.g. `{{Spine|cookies/GingerBrave/Default}}`.
+- Q: Which failures put a page in the broken-players category on save? → A: Only syntax errors
+  the template can see (missing parameters, a bad path, a URL that is not HTTPS). Hosts that are
+  not listed, missing files and unsupported versions are shown only in the player box.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,8 +71,9 @@ The first plays; the second shows a refusal and makes no request to that host.
    player shows "host not allowed" and the reader's browser sends no request to that host.
 3. **Given** a URL over plain HTTP, **When** the page loads, **Then** it is refused like a host
    that is not listed.
-4. **Given** a page whose player is refused or fails to load, **When** it is saved, **Then** it
-   lands in the maintenance category for broken players.
+4. **Given** a template call with a bad path, missing parameters or a URL that is not HTTPS,
+   **When** the page is saved, **Then** it lands in the maintenance category for broken players.
+   A host that is not listed does not add the category; the player box shows the refusal.
 
 ---
 
@@ -89,7 +93,7 @@ All three play, and only the runtimes those sets need are downloaded.
 1. **Given** a set exported with 4.2, **When** its player loads, **Then** the 4.2 runtime is
    used and the 3.8 and 4.1 runtimes are not downloaded.
 2. **Given** a set whose version is none of 3.8, 4.1 or 4.2, **When** its player loads, **Then**
-   it shows "unsupported Spine version X" and goes to the broken-players category.
+   it shows "unsupported Spine version X" in the player box.
 3. **Given** an editor who sets `version=` on the template, **When** the player loads, **Then**
    that version is used even if detection would pick another.
 
@@ -193,8 +197,11 @@ cache refreshes. Add it back; they play again.
 - **FR-021**: Every failure MUST show a one-line message in the player box naming the cause (host
   not allowed, bad path, file missing, CORS refused, unsupported version, timeout, store list
   broken).
-- **FR-022**: Pages with a template call that cannot be resolved on save (bad path, missing
-  parameters, a host not listed) MUST go into the maintenance category for broken players.
+- **FR-022**: Pages with a template call that has a syntax error visible on save (missing
+  parameters, a path breaking FR-007, a `skeleton=`/`atlas=` value that is not an HTTPS URL)
+  MUST go into the maintenance category for broken players. Failures only the browser can see
+  (host not listed, missing file, CORS, unsupported version, timeout) are shown in the player box
+  only.
 
 **No upload dependency**
 
