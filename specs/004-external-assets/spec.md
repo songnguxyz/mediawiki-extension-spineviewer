@@ -8,6 +8,17 @@
 
 **Input**: User description: "Biến gadget thành một Spine viewer bình thường với runtime đã load sẵn trên wiki, không phụ thuộc vào tính năng tải lên; asset đặt ở kho lưu trữ bên thứ ba (Cloudflare R2 / S3). Gọi bằng tên lẫn URL đầy đủ, cả hai đều qua danh sách host cho phép. Bật cho mọi người đọc. Hỗ trợ Spine 3.8, 4.1 và 4.2."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Which wiki host must the CSP check cover? → A: `cookierun.wiki` and its language
+  subdomains (for example `vi.cookierun.wiki`). Checked 2026-12-06 as a logged-out reader on
+  MediaWiki 1.45.8 behind Cloudflare: no `Content-Security-Policy` header and no CSP meta tag on
+  either host.
+- Q: Should the gadget still play sets uploaded as wiki files? → A: No. External store only; the
+  wiki-file mode is removed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readers watch an animation stored outside the wiki (Priority: P1)
@@ -181,8 +192,11 @@ cache refreshes. Add it back; they play again.
 
 **No upload dependency**
 
-- **FR-023**: The viewer MUST NOT need the wiki's upload feature, the file API or file pages to
-  show a set from an external store.
+- **FR-023**: The viewer MUST NOT use the wiki's upload feature, the file API or file pages.
+  Sets uploaded as wiki files are no longer played; such a template call shows the "bad name" or
+  "file missing" message like any other unresolved set.
+- **FR-024**: Every store MUST allow, through CORS, the origin of each wiki that embeds it: the
+  main domain and each language subdomain in use.
 
 ### Key Entities
 
@@ -225,21 +239,21 @@ cache refreshes. Add it back; they play again.
 - The 4.1 and 4.2 runtimes are added on-wiki by someone who holds a Spine license, like the 3.8
   runtime today. Runtime source is never committed to this repository.
 - Uploading files to the store is out of scope; owners use their own tools.
+- Pages that use wiki-file sets today keep working only once their sets are copied to the store
+  under the same name; copying is a one-time manual step outside this feature.
 - Readers' IP addresses become visible to the store's operator when a player loads; the allowlist
   page's owner and contact fields make that operator known.
 
 ## Dependencies
 
-- **Blocking first check**: the wiki host's Content Security Policy must allow the store host for
-  scripts' fetch and image loads (`connect-src` and `img-src`, or no CSP). If it does not, this
-  feature cannot work on that wiki and the work stops there.
+- **CSP check (done 2026-12-06)**: `cookierun.wiki` and `vi.cookierun.wiki` send no Content
+  Security Policy to logged-out readers, so the store can be reached. Still to confirm while
+  logged in, and again before launch in case the host adds a policy; if one appears it must
+  allow the store host in `connect-src` and `img-src`.
 - A Spine license holder to add the 4.1 and 4.2 runtimes on-wiki.
 - At least one store with CORS set and one test set per supported version.
-- [NEEDS CLARIFICATION: The wiki host was given as "ABXY". Which host or wiki farm is this, so its
-  Content Security Policy can be checked?]
 
 ## Out of Scope
 
-- [NEEDS CLARIFICATION: Should the gadget still play sets uploaded as wiki files (the current
-  `Crk_….skel` pages), or only sets in an external store?]
+- Playing sets uploaded as wiki files (removed by this feature).
 - Uploading or syncing to the store, rendering frames, GIFs or videos.

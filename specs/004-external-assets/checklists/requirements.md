@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Two clarifications open: the wiki host ("ABXY") for the CSP check, and whether wiki-file sets stay supported.
+- Clarified 2026-12-06: host is cookierun.wiki + subdomains (no CSP seen logged out); wiki-file mode dropped.
 - HTTPS, CORS and CSP are named because constitution v2.2.0 (principle V) requires them; they are constraints, not design choices.
