@@ -1,4 +1,6 @@
 == spine ==
 * spine[ResourceLoader|default|dependencies=mediawiki.util]|spine.js
-Language wikis keep only the line above. The entry below exists on cookierun.wiki only. Runtimes are plain pages (MediaWiki:Spine-runtime-BRANCH.js), not gadgets.
+Note (plain text, not a gadget line): this file shows both versions of the spine line. The home wiki (cookierun.wiki) uses the line above, as is. Language wikis (e.g. vi.cookierun.wiki) replace it with the line below, which adds their own message pack MediaWiki:Gadget-spine-i18n.js:
+* spine[ResourceLoader|default|dependencies=mediawiki.util]|spine.js|spine-i18n.js
+Only one spine line goes on each wiki. The entry below exists on cookierun.wiki only. Runtimes are plain pages (MediaWiki:Spine-runtime-BRANCH.js), not gadgets.
 * spine-core[ResourceLoader|hidden|dependencies=mediawiki.util,codex-styles]|spine-core.js|spine-core.css

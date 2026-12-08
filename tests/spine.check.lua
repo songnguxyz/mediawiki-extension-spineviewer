@@ -40,4 +40,13 @@ check( out:find( 'data-set="default"', 1, true ) and out:find( 'data-type="cooki
 check( out:find( '[[File:F.png|link=|frameless]]', 1, true ), 'fallback' )
 check( run{ 'a/b' }:find( '[[Category:Pages with broken Spine players]]', 1, true ), 'category' )
 
+-- preload
+for _, v in ipairs( { 'yes', 'Y', ' true ', '1', 'on' } ) do
+	check( run{ 'x', preload = v }:find( 'data-preload="1"', 1, true ), 'preload yes: ' .. v )
+end
+for _, v in ipairs( { 'no', '0', 'false', '', 'maybe' } ) do
+	check( run{ 'x', preload = v }:find( 'data-preload=""', 1, true ), 'preload no: ' .. v )
+end
+check( run{ 'x' }:find( 'data-preload=""', 1, true ), 'preload absent' )
+
 print( 'ok' )

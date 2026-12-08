@@ -8,6 +8,9 @@ Spine viewer for Cookie Run Wiki (`cookierun.wiki`), kept as the files of the on
 - **Home wiki and loader**: code, runtimes and the store list live on `cookierun.wiki`. Every wiki
   has the small `Gadget-spine` loader, which loads `Gadget-spine-core` (the viewer) from home only
   on pages with a player.
+- **Click to load**: every player shows a "Load SpineViewer" button; `preload=yes` loads it near the
+  viewport instead. Temporary failures offer "Retry". Buttons and messages are translated by a
+  message pack, `Gadget-spine-i18n.js` (Vietnamese), loaded on language wikis.
 - **Store list**: `MediaWiki:Gadget-spine-sources.json` (interface admins); its hosts are the only
   hosts the player contacts. Owners and contacts are on `Template:Spine/doc`.
 - **Runtimes**: never in this repository; see `runtime/README.md`.

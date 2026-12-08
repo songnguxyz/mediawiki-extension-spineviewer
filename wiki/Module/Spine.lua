@@ -43,6 +43,12 @@ local function esc( s )
 	return ( s:gsub( '&', '&amp;' ):gsub( '<', '&lt;' ):gsub( '>', '&gt;' ):gsub( '"', '&quot;' ) )
 end
 
+-- {{Yesno}} yes values (data-model.md Set address).
+local YES = { yes = true, y = true, ['true'] = true, t = true, on = true, ['1'] = true }
+function p._yes( v )
+	return YES[ trim( v ):lower() ] == true
+end
+
 function p.main( frame )
 	local args = frame:getParent().args
 	local err = p._check( args )
@@ -64,6 +70,7 @@ function p.main( frame )
 		{ 'type', trim( args.type ) }, { 'skeleton', trim( args.skeleton ) },
 		{ 'atlas', trim( args.atlas ) }, { 'animation', trim( args.animation ) },
 		{ 'animations', trim( args.animations ) }, { 'skin', trim( args.skin ) },
+		{ 'preload', p._yes( args.preload ) and '1' or '' },
 	} ) do
 		out[#out + 1] = 'data-' .. kv[1] .. '="' .. esc( kv[2] ) .. '"'
 	end

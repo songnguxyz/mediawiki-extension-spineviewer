@@ -27,4 +27,6 @@ wiki's message pack (`MediaWiki:Gadget-spine-i18n.js`, research E13) may transla
 
 Other control labels (Play, Pause, Animation, Skin, Open files from computer, Spine Runtimes
 License) also go through the same lookup with keys `spine-play`, `spine-pause`,
-`spine-animation`, `spine-skin`, `spine-open-local`, `spine-license`.
+`spine-animation`, `spine-skin`, `spine-open-local`, `spine-license`, and, added with the core,
+`spine-speed` (`Speed`), `spine-close` (`Close`) and `spine-local-missing`
+(`Cannot open these files, missing: $1`; the list itself stays in English).

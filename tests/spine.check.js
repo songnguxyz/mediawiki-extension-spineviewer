@@ -93,4 +93,12 @@ assert.strictEqual( h.localCheck( [ 'c.JSON', 'c.atlas' ] ).skeleton, 'c.JSON' )
 assert.deepStrictEqual( h.localCheck( [ 'c.skel', 'c.atlas', 'a.png' ], atlas ).missing, [ 'texture b.png' ] );
 assert.deepStrictEqual( h.localCheck( [ 'a.png' ] ).missing, [ 'skeleton (.skel or .json)', 'atlas (.atlas)' ] );
 
+// fillMsg: $1/$2 filled, missing args left as written, replacement is literal
+assert.strictEqual( h.fillMsg( 'Store error $1: $2', [ 503, 'a.skel' ] ), 'Store error 503: a.skel' );
+assert.strictEqual( h.fillMsg( '$1 and $1', [ 'x' ] ), 'x and x' );
+assert.strictEqual( h.fillMsg( 'Unknown game: $1' ), 'Unknown game: $1' );
+assert.strictEqual( h.fillMsg( 'Retry' , [ 'x' ] ), 'Retry' );
+assert.strictEqual( h.fillMsg( 'Bad: $1', [ '$&' ] ), 'Bad: $&' );
+assert.strictEqual( h.fillMsg( '$1 $2', [ 'a' ] ), 'a $2' );
+
 console.log( 'ok' );

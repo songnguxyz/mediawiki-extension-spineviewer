@@ -16,7 +16,7 @@
 	}
 	loading.then( null, function () {
 		Array.prototype.forEach.call( document.querySelectorAll( '.spine-player-placeholder' ), function ( el ) {
-			el.textContent = 'Spine viewer is unavailable right now.';
+			el.textContent = mw.messages.get( 'spine-unavailable' ) || 'Spine viewer is unavailable right now.'; // pack from spine-i18n.js, if any
 		} );
 	} );
 }() );

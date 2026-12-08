@@ -1,4 +1,4 @@
-Plays a Spine animation stored in an external store listed on the wiki. The player works for all readers (needs WebGL; on the mobile site it starts with a "Load animation" button). Never state a Spine version: the system detects it.
+Plays a Spine animation stored in an external store listed on the wiki. The player works for all readers (needs WebGL). Every player shows a "Load SpineViewer" button and loads only when the reader clicks it; add <code>preload=yes</code> to load it on its own when it comes near the viewport. If a download fails for a temporary reason (timeout, network, store error 5xx), the player offers a "Retry" button. Buttons and messages follow the wiki's language (message pack <code>MediaWiki:Gadget-spine-i18n.js</code>). Never state a Spine version: the system detects it.
 
 == Parameters ==
 {| class="wikitable"
@@ -19,6 +19,8 @@ Plays a Spine animation stored in an external store listed on the wiki. The play
 | <code>animations</code> || No || Comma-separated clips to offer, in order.
 |-
 | <code>skin</code> || No || Skin on load.
+|-
+| <code>preload</code> || No || Default no: the reader clicks "Load SpineViewer". <code>yes</code>, <code>y</code>, <code>true</code>, <code>t</code>, <code>on</code> or <code>1</code> loads the player near the viewport.
 |-
 | <code>fallback</code> || No || An image on the wiki shown without JavaScript or WebGL.
 |}
