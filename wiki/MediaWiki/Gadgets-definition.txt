@@ -1,3 +1,4 @@
 == spine ==
-* spine[ResourceLoader|rights=delete|dependencies=mediawiki.api,mediawiki.util,codex-styles]|spine.js|spine.css
-* spine-runtime-38[ResourceLoader|hidden]|spine-runtime-38.js|spine-runtime-38.css
+* spine[ResourceLoader|default|dependencies=mediawiki.util]|spine.js
+Language wikis keep only the line above. The entry below exists on cookierun.wiki only. Runtimes are plain pages (MediaWiki:Spine-runtime-BRANCH.js), not gadgets.
+* spine-core[ResourceLoader|hidden|dependencies=mediawiki.util,codex-styles]|spine-core.js|spine-core.css

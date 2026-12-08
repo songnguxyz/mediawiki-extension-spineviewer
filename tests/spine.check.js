@@ -1,24 +1,85 @@
 const assert = require( 'assert' );
 const h = require( '../wiki/MediaWiki/Gadget-spine-core.js' );
 
-// filesFor: names pass through; non-Crk_ is rejected (FR-002)
-assert.deepStrictEqual( h.filesFor( { skeleton: 'Crk_cookie0679.skel', atlas: 'Crk_cookie0679.atlas' } ),
-	{ skeleton: 'Crk_cookie0679.skel', atlas: 'Crk_cookie0679.atlas' } );
-assert.deepStrictEqual( h.filesFor( { skeleton: 'Crk_cookie0679.json', atlas: 'Crk_x.atlas' } ).skeleton, 'Crk_cookie0679.json' );
-assert.ok( h.filesFor( { skeleton: 'Crob_x.skel', atlas: 'Crk_x.atlas' } ).error );
-assert.ok( h.filesFor( { skeleton: 'Crk_x.skel', atlas: '' } ).error );
+// checkName / checkGame: case tables of contracts/template.md
+[ 'GingerBrave', 'Pure Vanilla', 'acquire 05', 'v1.2' ].forEach( ( n ) => assert.ok( h.checkName( n ), n ) );
+[ '', '..', '.hidden', 'a/b', 'x?y', 'x#y', 'x\\y', 'http:' ].forEach( ( n ) => assert.ok( !h.checkName( n ), n ) );
+assert.ok( h.checkName( '', true ) && !h.checkName( 'a/b', true ) );
+assert.ok( h.checkGame( 'Crk' ) );
+[ 'crk', 'CRK', 'Crk1', '' ].forEach( ( g ) => assert.ok( !h.checkGame( g ), g ) );
+
+// parseSources: drops bad entries, keeps hosts; broken JSON or non-object is an error
+const good = JSON.stringify( { default: 'Crk', games: {
+	Crk: { base: 'https://A.example.org/cookierun/' }, Crob: { base: 'https://b.example.org/ob/' },
+	Bad1: { base: 'https://c.example.org/x/' }, Http: { base: 'http://d.example.org/x/' }, NoSlash: { base: 'https://e.example.org/x' },
+	Port: { base: 'https://f.example.org:8443/x/' }, Empty: {}, crk: { base: 'https://g.example.org/' } } } );
+assert.deepStrictEqual( h.parseSources( good ), { default: 'Crk', games: { Crk: 'https://A.example.org/cookierun/', Crob: 'https://b.example.org/ob/' }, hosts: [ 'a.example.org', 'b.example.org' ] } );
+assert.strictEqual( h.parseSources( JSON.stringify( { default: 'Nope', games: { Crk: { base: 'https://a.example/' } } } ) ).default, '' );
+assert.ok( h.parseSources( '{nope' ).error );
+assert.ok( h.parseSources( '[]' ).error );
+assert.ok( h.parseSources( 'null' ).error );
+assert.deepStrictEqual( h.parseSources( '{}' ).hosts, [] );
+
+// hostAllowed
+assert.ok( h.hostAllowed( 'https://a.example/x.skel', [ 'a.example' ] ) );
+assert.ok( h.hostAllowed( 'https://A.Example:443/x', [ 'A.EXAMPLE' ] ) );
+assert.ok( !h.hostAllowed( 'http://a.example/x', [ 'a.example' ] ) );
+assert.ok( !h.hostAllowed( 'https://a.example:8443/x', [ 'a.example' ] ) );
+assert.ok( !h.hostAllowed( 'https://b.example/x', [ 'a.example' ] ) );
+assert.ok( !h.hostAllowed( 'https://sub.a.example/x', [ 'a.example' ] ) );
+assert.ok( !h.hostAllowed( 'https://u:p@a.example/x', [ 'a.example' ] ) );
+assert.ok( !h.hostAllowed( 'not a url', [ 'a.example' ] ) );
+
+// setUrls
+assert.deepStrictEqual( h.setUrls( 'https://s.example/crk/', { name: 'Pure Vanilla', type: 'cookies' } ), {
+	skel: 'https://s.example/crk/cookies/Pure%20Vanilla/default/default.skel',
+	json: 'https://s.example/crk/cookies/Pure%20Vanilla/default/default.json',
+	atlas: 'https://s.example/crk/cookies/Pure%20Vanilla/default/default.atlas' } );
+assert.strictEqual( h.setUrls( 'https://s.example/crk/', { name: 'A', set: 'v1.2' } ).atlas, 'https://s.example/crk/A/v1.2/v1.2.atlas' );
+assert.strictEqual( h.setUrls( 'https://s.example/', { name: 'a/b' } ).error, 'Bad Spine name: a/b' );
+assert.strictEqual( h.setUrls( 'https://s.example/', { name: '' } ).error, 'Bad Spine name: (empty)' );
+assert.strictEqual( h.setUrls( 'https://s.example/', { name: 'A', set: '..' } ).error, 'Bad Spine name: ..' );
+assert.strictEqual( h.setUrls( 'https://s.example/', { name: 'A', type: 'x?y' } ).error, 'Bad Spine name: x?y' );
+
+// textureUrl: stays in the atlas folder; bad names refused
+assert.strictEqual( h.textureUrl( 'https://s.example/a/b/default.atlas', 'cookie 1.png' ), 'https://s.example/a/b/cookie%201.png' );
+[ '../x.png', 'a/b.png', 'http:', '' ].forEach( ( n ) => assert.strictEqual( h.textureUrl( 'https://s.example/a.atlas', n ), null, n ) );
+
+// atlasPma
+assert.strictEqual( h.atlasPma( 'a.png\nsize: 1,1\nformat: RGBA8888\npma: true\nx\n  rotate: false\n' ), true );
+assert.strictEqual( h.atlasPma( 'a.png\nsize: 1,1\nformat: RGBA8888\nx\n  rotate: false\n' ), false );
+assert.strictEqual( h.atlasPma( 'a.png\npma: false\n' ), false );
+assert.strictEqual( h.atlasPma( '' ), false );
+
+// skeletonVersion: synthetic headers
+const enc = new TextEncoder();
+const lenStr = ( s ) => [ s.length + 1, ...enc.encode( s ) ];
+const bin38 = Uint8Array.from( [ ...lenStr( 'abcDEF12345' ), ...lenStr( '3.8.99' ), 0, 0, 0, 0 ] );
+const bin41 = Uint8Array.from( [ 1, 2, 3, 4, 5, 6, 7, 8, ...lenStr( '4.1.24' ), 0, 0 ] );
+const bin42 = Uint8Array.from( [ 0xff, 0xff, 0xff, 0xff, 0x80, 0x01, 0x02, 0x03, ...lenStr( '4.2.18' ), 0 ] );
+assert.strictEqual( h.skeletonVersion( bin38, false ), '3.8.99' );
+assert.strictEqual( h.skeletonVersion( bin41, false ), '4.1.24' );
+assert.strictEqual( h.skeletonVersion( bin42, false ), '4.2.18' );
+assert.strictEqual( h.skeletonVersion( enc.encode( '{"skeleton":{"hash":"x","spine":"4.2.18"},"bones":[]}' ), true ), '4.2.18' );
+assert.strictEqual( h.skeletonVersion( enc.encode( '{"bones":[]}' ), true ), null );
+assert.strictEqual( h.skeletonVersion( enc.encode( 'nope' ), true ), null );
+assert.strictEqual( h.skeletonVersion( new Uint8Array( [ 1, 2 ] ), false ), null );
+assert.strictEqual( h.skeletonVersion( new Uint8Array( 0 ), false ), null );
+
+// branchFor
+assert.strictEqual( h.branchFor( '3.8.99' ), '3.8' );
+assert.strictEqual( h.branchFor( '4.1.24' ), '4.1' );
+assert.strictEqual( h.branchFor( '4.2.18' ), '4.2' );
+[ '4.0.64', '3.7.1', '4.3.0', '4.10.1', '', null ].forEach( ( v ) => assert.strictEqual( h.branchFor( v ), null, String( v ) ) );
+
+// labelFor
+assert.strictEqual( h.labelFor( { name: 'GingerBrave', set: 'default' } ), 'GingerBrave – default' );
+assert.strictEqual( h.labelFor( { name: 'GingerBrave' } ), 'GingerBrave – default' );
+assert.strictEqual( h.labelFor( { skeleton: 'https://s.example/a/Ginger%20Brave.skel', atlas: 'x' } ), 'Ginger Brave' );
 
 // atlasPages: real 3.8 header shape, one page; and a two-page atlas
 assert.deepStrictEqual( h.atlasPages( '\ncookie0679.png\nsize: 1940,588\nformat: RGBA8888\nfilter: Linear,Linear\nrepeat: none\nbody\n  rotate: false\n' ), [ 'cookie0679.png' ] );
 assert.deepStrictEqual( h.atlasPages( 'a.png\nsize: 1,1\nx\n  rotate: false\n\nb.png\nsize: 1,1\n' ), [ 'a.png', 'b.png' ] );
-
-// textureCandidates: Crk_ first, then bare
-assert.deepStrictEqual( h.textureCandidates( 'cookie0679.png' ), [ 'Crk_cookie0679.png', 'cookie0679.png' ] );
-
-// characterFrom
-assert.strictEqual( h.characterFrom( '{{Spine file|game=Cookie Run: Kingdom|character=Bouchéael Cookie|source=datamine}}', 'cookie0679' ), 'Bouchéael Cookie' );
-assert.strictEqual( h.characterFrom( '{{Spine file|game=X}}', 'cookie0679' ), 'cookie0679' );
-assert.strictEqual( h.characterFrom( undefined, 'f' ), 'f' );
 
 // parseList
 assert.deepStrictEqual( h.parseList( 'idle, walk ,skill1' ), [ 'idle', 'walk', 'skill1' ] );

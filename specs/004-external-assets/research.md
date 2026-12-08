@@ -15,11 +15,11 @@ not the wiki's admins'.
 
 ## E2. Who sends the requests to the store
 
-- **Decision**: The gadget fetches every file itself (`fetch` with `redirect: 'error'`,
+- **Decision**: The gadget fetches every file itself (`fetch` with `redirect: 'manual'`,
   `credentials: 'omit'`, an `AbortController` timeout of 20 s), turns each into a `blob:` URL and
   hands the player only `blob:` URLs through `rawDataURIs`.
 - **Rationale**: The allowlist is checked in one function before each request (FR-009);
-  redirects to another host cannot happen (`redirect: 'error'`); the player never touches the
+  redirects to another host cannot happen (`redirect: 'manual'`, an opaque redirect is reported, never followed); the player never touches the
   network, so its own image loading needs no `crossOrigin` handling; the same set on a page is
   fetched once (a promise cache keyed by URL). The current gadget already feeds the player
   `rawDataURIs` (local files), so this is the existing pattern.
@@ -60,13 +60,12 @@ not the wiki's admins'.
 
 ## E5. Player differences between branches
 
-- **Decision**: a small table in the gadget, one row per branch, with the config key names for
-  skeleton/atlas URLs and the stop call. Expected (to confirm on the dev wiki, quickstart step 3):
-  - 3.8: `skelUrl` / `jsonUrl`, `atlasUrl`; stop with `stopRendering()`.
-  - 4.1 and 4.2: `skeleton`, `atlas`; stop with `dispose()`.
-  - All: `rawDataURIs`, `showControls`, `alpha`, `backgroundColor`, `premultipliedAlpha`,
-    `success`, `error`, `animation`, `animations`, `skin`.
-- **Rationale**: three rows of data beat three code paths.
+- **Decision** (checked against the live runtime pages, 2026-12-08): all three branches accept
+  `skelUrl` / `jsonUrl` and `atlasUrl` (4.1 accepts only these; 4.2 maps them to `skeleton` /
+  `atlas`). Stop call: `stopRendering()` on 3.8, `dispose()` on 4.1 and 4.2. All branches read
+  `rawDataURIs`, `showControls`, `alpha`, `backgroundColor`, `premultipliedAlpha`, `success`,
+  `error`, `animation`, `animations`, `skin`, `viewport`.
+- **Rationale**: one row per branch in the gadget; today the rows differ only in the stop call.
 
 ## E6. Loading code on language wikis (clarification B)
 

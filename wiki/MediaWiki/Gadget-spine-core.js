@@ -1,4 +1,4 @@
-/* Spine gadget wrapper (wiki content licence). Reaches the Spine runtime only through window.spine. */
+/* Spine gadget core (wiki content licence). Reaches a Spine runtime only through mw.spine.runtimes[branch]. */
 var spineHelpers = {
 	// Folder name rule (data-model.md): same as Module:Spine. optional: empty is fine (type).
 	checkName: function ( value, optional ) {
@@ -107,25 +107,105 @@ if ( typeof module !== 'undefined' && module.exports ) {
 
 if ( typeof mw !== 'undefined' ) {
 	( function () {
-		var reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches,
+		var HOME = 'cookierun.wiki',
+			home = location.hostname === HOME,
+			API = 'https://' + HOME + '/mw/api.php',
+			RAW = 'https://' + HOME + '/mw/index.php?action=raw&ctype=text/javascript&maxage=3600&smaxage=3600&title=',
+			TIMEOUT = 20000,
+			UNAVAILABLE = 'Spine viewer is unavailable right now.',
+			// Per-branch player differences (research E5); one row per supported branch (constitution III).
+			ADAPTERS = {
+				'3.8': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', stop: function ( p ) { p.stopRendering(); } },
+				'4.1': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', stop: function ( p ) { p.dispose(); } },
+				'4.2': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', stop: function ( p ) { p.dispose(); } }
+			},
+			reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches,
 			mobile = !!mw.config.get( 'wgMFMode' ),
-			states = new Map(), // placeholder -> { player, inView, userPaused, sysPaused, playBtn }
+			states = new Map(), // placeholder -> { player, branch, inView, userPaused, sysPaused, playBtn }
 			blobs = new Map(), // placeholder -> object URLs of its local files
-			runtime, runtimeReady, dialog, observer;
+			files = new Map(), // URL -> promise of Blob
+			runtimes = {}, // branch -> promise of { spine, notice, release }
+			sources, dialog, observer;
 
-		// FR-023: licence link on every control bar once the runtime is loaded; one shared <dialog>, made on first click.
-		function licenseLink( bar ) {
-			if ( !runtimeReady || bar.querySelector( '.spine-license-link' ) ) { return; }
-			var a = document.createElement( 'a' ), text = window.spine && window.spine.LICENSE_NOTICE;
+		function fail( msg ) { return Promise.reject( new Error( msg ) ); }
+
+		function hostOf( url ) {
+			try { return new URL( url ).hostname; } catch ( e ) { return url; }
+		}
+
+		function fileName( url ) {
+			var f = url.split( /[?#]/ )[ 0 ].split( '/' ).pop();
+			try { return decodeURIComponent( f ); } catch ( e ) { return f; }
+		}
+
+		// One request per URL, only after the allowlist check (FR-009). Resolves to a Blob.
+		// 'manual' redirects: nothing is followed, and an opaque redirect response tells us it happened.
+		function fetchFile( url, hosts ) {
+			if ( files.has( url ) ) { return files.get( url ); }
+			var name = fileName( url ), host = hostOf( url ), ctl, timer, p;
+			if ( !spineHelpers.hostAllowed( url, hosts ) ) {
+				p = fail( 'Host not allowed: ' + host );
+			} else {
+				ctl = new AbortController();
+				timer = setTimeout( function () { ctl.abort(); }, TIMEOUT );
+				p = fetch( url, { redirect: 'manual', credentials: 'omit', signal: ctl.signal } ).then( function ( r ) {
+					var e;
+					if ( r.type === 'opaqueredirect' ) { throw new Error( 'Store redirected the request: ' + name ); }
+					if ( r.status === 404 ) {
+						e = new Error( 'File not found: ' + name );
+						e.status = 404;
+						throw e;
+					}
+					if ( !r.ok ) { throw new Error( 'Store error ' + r.status + ': ' + name ); }
+					return r.blob();
+				} ).catch( function ( e ) {
+					if ( e.name === 'AbortError' ) { throw new Error( 'Timed out loading ' + name ); }
+					if ( e instanceof TypeError ) { throw new Error( 'Store refused cross-site access or is unreachable: ' + host ); }
+					throw e;
+				} ).then( function ( b ) { clearTimeout( timer ); return b; }, function ( e ) { clearTimeout( timer ); throw e; } );
+			}
+			files.set( url, p );
+			return p;
+		}
+
+		// Store list from the home wiki, once per page view (contracts/sources.md).
+		function loadSources() {
+			sources = sources || fetch( API + '?action=query&prop=revisions&rvprop=content&rvslots=main&titles=MediaWiki:Gadget-spine-sources.json&format=json&formatversion=2&origin=*&maxage=300&smaxage=300',
+				{ credentials: 'omit' } ).then( function ( r ) {
+				if ( !r.ok ) { throw new Error( UNAVAILABLE ); }
+				return r.json();
+			} ).then( function ( j ) {
+				var p = j.query && j.query.pages && j.query.pages[ 0 ], rev = p && p.revisions && p.revisions[ 0 ];
+				return spineHelpers.parseSources( rev ? rev.slots.main.content : '' );
+			}, function () { throw new Error( UNAVAILABLE ); } );
+			return sources;
+		}
+
+		// Runtime pages are on the home wiki only, loaded by URL on every wiki (research E4). One load per branch.
+		function loadRuntime( branch ) {
+			mw.spine = mw.spine || {};
+			mw.spine.runtimes = mw.spine.runtimes || {};
+			runtimes[ branch ] = runtimes[ branch ] || Promise.resolve( mw.loader.getScript( RAW + 'MediaWiki:Spine-runtime-' + branch + '.js' ) ).then( function () {
+				var entry = mw.spine.runtimes[ branch ];
+				if ( !entry || !entry.spine ) { throw new Error( UNAVAILABLE ); }
+				if ( entry.notice ) { console.info( entry.notice ); }
+				return entry;
+			}, function () { throw new Error( UNAVAILABLE ); } );
+			return runtimes[ branch ];
+		}
+
+		// FR-023/FR-018: licence link on the control bar of the player's branch; one shared <dialog>, made on first click.
+		function licenseLink( bar, entry ) {
+			var a = document.createElement( 'a' ), page = 'MediaWiki:Spine-runtimes-license-' + entry.release;
 			a.className = 'spine-license-link';
 			a.textContent = 'Spine Runtimes License';
-			if ( text ) {
+			if ( entry.notice ) {
 				a.href = '#';
 				a.addEventListener( 'click', function ( e ) {
 					e.preventDefault();
 					if ( !dialog ) {
 						var id = 'spine-license-title', head = document.createElement( 'header' ), h = document.createElement( 'h2' ),
-							x = document.createElement( 'button' ), body = document.createElement( 'div' ), pre = document.createElement( 'pre' );
+							x = document.createElement( 'button' ), body = document.createElement( 'div' );
 						dialog = document.createElement( 'dialog' );
 						dialog.className = 'cdx-dialog spine-license-dialog';
 						dialog.setAttribute( 'aria-labelledby', id );
@@ -136,11 +216,9 @@ if ( typeof mw !== 'undefined' ) {
 						x.type = 'button';
 						x.className = 'cdx-button cdx-button--weight-quiet cdx-button--icon-only';
 						x.setAttribute( 'aria-label', 'Close' );
-						x.textContent = '\u00d7';
+						x.textContent = '×';
 						x.addEventListener( 'click', function () { dialog.close(); } );
 						body.className = 'cdx-dialog__body';
-						pre.textContent = text;
-						body.appendChild( pre );
 						head.appendChild( h );
 						head.appendChild( x );
 						dialog.appendChild( head );
@@ -148,22 +226,16 @@ if ( typeof mw !== 'undefined' ) {
 						dialog.addEventListener( 'close', function () { if ( dialog.opener ) { dialog.opener.focus(); } } );
 						document.body.appendChild( dialog );
 					}
+					var pre = document.createElement( 'pre' );
+					pre.textContent = entry.notice; // the notice of the branch this link belongs to
+					dialog.querySelector( '.cdx-dialog__body' ).replaceChildren( pre );
 					dialog.opener = a;
 					dialog.showModal();
 				} );
 			} else {
-				a.href = mw.util.getUrl( 'MediaWiki:Spine-runtimes-license-3.8-8b4844b' );
+				a.href = home ? mw.util.getUrl( page ) : 'https://' + HOME + '/wiki/' + page;
 			}
 			bar.appendChild( a );
-		}
-
-		function loadRuntime() {
-			runtime = runtime || mw.loader.using( 'ext.gadget.spine-runtime-38' ).then( function () {
-				runtimeReady = true;
-				if ( window.spine && window.spine.LICENSE_NOTICE ) { console.info( window.spine.LICENSE_NOTICE ); }
-				Array.prototype.forEach.call( document.querySelectorAll( '.spine-controls' ), licenseLink );
-			} );
-			return runtime;
 		}
 
 		function errorBox( msg ) {
@@ -202,7 +274,6 @@ if ( typeof mw !== 'undefined' ) {
 			var bar = document.createElement( 'div' );
 			bar.className = 'spine-controls';
 			bar.appendChild( openButton( el ) );
-			licenseLink( bar );
 			return bar;
 		}
 
@@ -220,25 +291,6 @@ if ( typeof mw !== 'undefined' ) {
 			el.appendChild( stage );
 			el.classList.add( 'spine-started' );
 			return stage;
-		}
-
-		function norm( name ) { return 'File:' + name.replace( /_/g, ' ' ); }
-
-		function lookup( titles, withContent ) {
-			var params = { action: 'query', titles: titles.map( norm ).join( '|' ), prop: 'imageinfo', iiprop: 'url', formatversion: 2 };
-			if ( withContent ) {
-				params.prop += '|revisions';
-				params.rvprop = 'content';
-				params.rvslots = 'main';
-			}
-			return new mw.Api().get( params ).then( function ( r ) {
-				var map = {};
-				( r.query.pages || [] ).forEach( function ( p ) { map[ p.title ] = p; } );
-				return function ( name ) {
-					var p = map[ norm( name ) ];
-					return p && !p.missing && p.imageinfo ? p : null;
-				};
-			} );
 		}
 
 		function setPlaying( s, playing ) {
@@ -269,7 +321,7 @@ if ( typeof mw !== 'undefined' ) {
 			return sel;
 		}
 
-		function buildControls( el, s, character, forcePlay ) {
+		function buildControls( el, s, label, entry, forcePlay ) {
 			var player = s.player,
 				data = player.skeleton.data,
 				clips = spineHelpers.parseList( el.dataset.animations ),
@@ -290,104 +342,154 @@ if ( typeof mw !== 'undefined' ) {
 			bar.appendChild( s.playBtn );
 			bar.appendChild( select( 'Animation', ( clips.length ? clips.map( function ( c ) { return [ c, c ]; } ) : data.animations.map( name ) ), current, function ( v ) {
 				player.setAnimation( v, true );
-				el.setAttribute( 'aria-label', character + ' – ' + v );
+				el.setAttribute( 'aria-label', label + ' – ' + v );
 			} ) );
 			bar.appendChild( select( 'Skin', data.skins.map( name ), el.dataset.skin || 'default', function ( v ) {
 				player.skeleton.setSkinByName( v );
 				player.skeleton.setSlotsToSetupPose();
 			} ) );
 			bar.appendChild( select( 'Speed', [ [ '0.25', '0.25×' ], [ '0.5', '0.5×' ], [ '1', '1×' ], [ '2', '2×' ] ], '1', function ( v ) {
-				player.speed = parseFloat( v ); // private in TypeScript, plain property in the pinned build
+				player.speed = parseFloat( v ); // private in TypeScript, plain property in the built player
 			} ) );
 			bar.appendChild( openButton( el ) );
-			licenseLink( bar );
+			licenseLink( bar, entry );
 			el.appendChild( bar );
 			el.setAttribute( 'role', 'region' );
-			el.setAttribute( 'aria-label', character + ' – ' + current );
+			el.setAttribute( 'aria-label', label + ' – ' + current );
 			// Reduced motion: start paused on frame 0, unless the reader pressed "Load animation".
 			s.userPaused = reduced && !forcePlay;
 			setPlaying( s, !s.userPaused );
 			if ( s.userPaused ) { player.skeleton.setToSetupPose(); }
 		}
 
+		function hasWebGL() {
+			try {
+				var c = document.createElement( 'canvas' );
+				return !!( c.getContext( 'webgl' ) || c.getContext( 'experimental-webgl' ) );
+			} catch ( e ) { return false; }
+		}
+
+		function bytesOf( blob ) { return blob.arrayBuffer().then( function ( b ) { return new Uint8Array( b ); } ); }
+
+		// Version -> adapter branch; unknown versions are an error, never another branch (constitution III).
+		function branchOf( version ) {
+			var branch = spineHelpers.branchFor( version );
+			return branch && ADAPTERS[ branch ] ? Promise.resolve( branch ) : fail( 'Unsupported Spine version ' + ( version || 'unknown' ) );
+		}
+
+		// Where the set lives: { skels: [ urls to try in order ], atlas } or throws the message to show.
+		function addressOf( d, src ) {
+			var game, u;
+			if ( d.skeleton || d.atlas ) { // URL form: both on an allowed host before any request
+				if ( !d.skeleton || !d.atlas ) { throw new Error( 'Bad Spine name: ' + ( d.skeleton || d.atlas ) ); }
+				[ d.skeleton, d.atlas ].forEach( function ( url ) {
+					if ( !spineHelpers.hostAllowed( url, src.hosts ) ) { throw new Error( 'Host not allowed: ' + hostOf( url ) ); }
+				} );
+				return { skels: [ d.skeleton ], atlas: d.atlas };
+			}
+			game = d.game || src.default;
+			if ( !d.game && !src.default ) { throw new Error( 'No default game is set.' ); }
+			if ( !src.games[ game ] ) { throw new Error( 'Unknown game: ' + game ); }
+			u = spineHelpers.setUrls( src.games[ game ], { name: d.name, set: d.set, type: d.type } );
+			if ( u.error ) { throw new Error( u.error ); }
+			return { skels: [ u.skel, u.json ], atlas: u.atlas };
+		}
+
+		// Skeleton: first URL, then the next one only on 404 (.skel, then .json).
+		function fetchSkeleton( urls, hosts ) {
+			return fetchFile( urls[ 0 ], hosts ).then( function ( b ) { return { url: urls[ 0 ], blob: b }; }, function ( e ) {
+				if ( e.status === 404 && urls.length > 1 ) { return fetchSkeleton( urls.slice( 1 ), hosts ); }
+				throw e;
+			} );
+		}
+
 		function start( el, forcePlay ) {
 			if ( states.has( el ) ) { return; }
 			states.set( el, null ); // started, player not ready yet
-			var files = spineHelpers.filesFor( el.dataset );
-			if ( files.error ) { showError( el, files.error ); return; }
-			var stage = newStage( el ), character, urls;
+			if ( !hasWebGL() ) { return; } // keep the placeholder content (FR-004)
+			var d = el.dataset, label = spineHelpers.labelFor( d ), stage = newStage( el ), hosts, addr, skel, branch, entry;
+			stage.textContent = 'Loading…';
 
-			Promise.all( [ loadRuntime(), lookup( [ files.skeleton, files.atlas ], true ) ] ).then( function ( r ) {
-				var skel = r[ 1 ]( files.skeleton ), atlas = r[ 1 ]( files.atlas );
-				if ( !skel || !atlas ) {
-					throw new Error( 'File not found: ' + [ !skel && files.skeleton, !atlas && files.atlas ].filter( Boolean ).join( ', ' ) );
-				}
-				character = spineHelpers.characterFrom( skel.revisions && skel.revisions[ 0 ].slots.main.content,
-					files.skeleton.replace( /^Crk_/, '' ).replace( /\.[^.]+$/, '' ) );
-				urls = { skel: skel.imageinfo[ 0 ].url, atlas: atlas.imageinfo[ 0 ].url };
-				return fetch( urls.atlas );
-			} ).then( function ( resp ) {
-				if ( !resp.ok ) { throw new Error( 'Cannot read atlas ' + files.atlas ); }
-				return resp.text();
-			} ).then( function ( text ) {
-				var pages = spineHelpers.atlasPages( text );
-				return lookup( [].concat.apply( [], pages.map( spineHelpers.textureCandidates ) ) ).then( function ( find ) {
-					var raw = {}, dir = urls.atlas.slice( 0, urls.atlas.lastIndexOf( '/' ) );
-					pages.forEach( function ( page ) {
-						var hit = spineHelpers.textureCandidates( page ).map( function ( n ) { return find( n ); } ).filter( Boolean )[ 0 ];
-						if ( !hit ) {
-							throw new Error( 'Texture not found, tried: ' + spineHelpers.textureCandidates( page ).join( ', ' ) );
-						}
-						raw[ dir + '/' + page ] = hit.imageinfo[ 0 ].url;
+			loadSources().then( function ( src ) {
+				if ( src.error ) { throw new Error( 'Spine viewer: the store list is broken.' ); }
+				hosts = src.hosts;
+				addr = addressOf( d, src );
+				return fetchSkeleton( addr.skels, hosts );
+			} ).then( function ( r ) {
+				skel = r;
+				return bytesOf( r.blob );
+			} ).then( function ( bytes ) {
+				return branchOf( spineHelpers.skeletonVersion( bytes, /\.json$/i.test( skel.url.split( /[?#]/ )[ 0 ] ) ) );
+			} ).then( function ( b ) {
+				branch = b;
+				return loadRuntime( branch );
+			} ).then( function ( e ) {
+				entry = e;
+				return fetchFile( addr.atlas, hosts );
+			} ).then( function ( blob ) {
+				return blob.text().then( function ( text ) {
+					var raw = {}, pages = spineHelpers.atlasPages( text ), urls = pages.map( function ( p ) {
+						var u = spineHelpers.textureUrl( addr.atlas, p );
+						if ( !u ) { throw new Error( 'Bad texture name in atlas: ' + p ); }
+						return u;
 					} );
-					return raw;
+					raw[ skel.url ] = URL.createObjectURL( skel.blob );
+					raw[ addr.atlas ] = URL.createObjectURL( blob );
+					return Promise.all( urls.map( function ( u ) { return fetchFile( u, hosts ); } ) ).then( function ( bl ) {
+						urls.forEach( function ( u, i ) { raw[ u ] = URL.createObjectURL( bl[ i ] ); } );
+						play( el, stage, branch, entry, { skel: skel.url, atlas: addr.atlas }, raw, label, spineHelpers.atlasPma( text ), forcePlay );
+					} );
 				} );
-			} ).then( function ( raw ) {
-				play( el, stage, { skel: urls.skel, skelName: files.skeleton, atlas: urls.atlas }, raw, character, forcePlay );
 			} ).catch( function ( e ) { showError( el, e.message || String( e ) ); } );
 		}
 
-		// Build the player in a fresh stage. urls: { skel, skelName, atlas }; raw: rawDataURIs.
-		function play( el, stage, urls, raw, character, forcePlay ) {
-			var cfg = {
-				atlasUrl: urls.atlas,
+		// Build the player in a fresh stage. urls: { skel, atlas }; raw: rawDataURIs keyed by those URLs.
+		function play( el, stage, branch, entry, urls, raw, label, pma, forcePlay ) {
+			var ad = ADAPTERS[ branch ], cfg = {
 				rawDataURIs: raw,
 				showControls: false,
 				alpha: true,
 				backgroundColor: '#00000000',
-				premultipliedAlpha: false, // Crk_ textures are straight alpha (R11)
+				premultipliedAlpha: pma,
 				success: function ( player ) {
-					var s = { player: player, inView: true, userPaused: false, sysPaused: false };
+					var s = { player: player, branch: branch, inView: true, userPaused: false, sysPaused: false };
 					states.set( el, s );
 					stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
 					var list = spineHelpers.parseList( el.dataset.animations );
 					if ( !el.dataset.animation && player.skeleton.data.findAnimation( 'idle' ) && ( !list.length || list.indexOf( 'idle' ) >= 0 ) ) {
 						player.setAnimation( 'idle', true );
 					}
-					buildControls( el, s, character, forcePlay );
+					buildControls( el, s, label, entry, forcePlay );
 				},
 				error: function ( p, msg ) { showError( el, msg ); }
 			};
-			cfg[ /\.json$/i.test( urls.skelName ) ? 'jsonUrl' : 'skelUrl' ] = urls.skel;
+			stage.textContent = '';
+			cfg[ ad.atlas ] = urls.atlas;
+			cfg[ /\.json$/i.test( urls.skel ) ? ad.json : ad.skel ] = urls.skel;
 			if ( el.dataset.animation ) { cfg.animation = el.dataset.animation; }
 			if ( el.dataset.animations ) { cfg.animations = spineHelpers.parseList( el.dataset.animations ); }
 			if ( el.dataset.skin ) { cfg.skin = el.dataset.skin; }
-			new window.spine.SpinePlayer( stage, cfg );
+			new entry.spine.SpinePlayer( stage, cfg );
 		}
 
-		// Local files: no Crk_ rule, no file-page lookup, nothing sent to the wiki (FR-020).
+		// Local files: no store, nothing sent anywhere (FR-020); the version is read from the skeleton.
 		// Missing parts leave the player as it was (FR-021).
-		function openLocal( el, files ) {
-			var by = {}, names = files.map( function ( f ) { by[ f.name ] = f; return f.name; } ),
-				first = spineHelpers.localCheck( names );
+		function openLocal( el, picked ) {
+			var by = {}, names = picked.map( function ( f ) { by[ f.name ] = f; return f.name; } ),
+				first = spineHelpers.localCheck( names ), r, atlasText, branch;
 			Promise.resolve( first.atlas && by[ first.atlas ].text() ).then( function ( text ) {
-				var r = spineHelpers.localCheck( names, text );
+				atlasText = text;
+				r = spineHelpers.localCheck( names, text );
 				if ( r.missing.length ) { throw new Error( 'Cannot open these files, missing: ' + r.missing.join( ', ' ) ); }
-				return loadRuntime().then( function () { return r; } );
-			} ).then( function ( r ) {
+				return bytesOf( by[ r.skeleton ] );
+			} ).then( function ( bytes ) {
+				return branchOf( spineHelpers.skeletonVersion( bytes, /\.json$/i.test( r.skeleton ) ) );
+			} ).then( function ( b ) {
+				branch = b;
+				return loadRuntime( branch );
+			} ).then( function ( entry ) {
 				var old = states.get( el ), raw = {}, blob = function ( n ) { return URL.createObjectURL( by[ n ] ); };
-				// 3.8 SpinePlayer has no dispose(); stop its render loop before the stage is replaced.
-				if ( old ) { old.player.stopRendering(); }
+				if ( old ) { ADAPTERS[ old.branch ].stop( old.player ); } // stop its render loop before the stage is replaced
 				( blobs.get( el ) || [] ).forEach( function ( u ) { URL.revokeObjectURL( u ); } );
 				states.set( el, null );
 				// The player asks for <atlas dir>/<page>; a fixed dir keeps every path in the map.
@@ -395,8 +497,8 @@ if ( typeof mw !== 'undefined' ) {
 				raw[ 'local/' + r.atlas ] = blob( r.atlas );
 				r.pages.forEach( function ( p ) { raw[ 'local/' + p ] = blob( p ); } );
 				blobs.set( el, Object.keys( raw ).map( function ( k ) { return raw[ k ]; } ) );
-				play( el, newStage( el ), { skel: 'local/' + r.skeleton, skelName: r.skeleton, atlas: 'local/' + r.atlas }, raw,
-					r.skeleton.replace( /\.[^.]+$/, '' ), true );
+				play( el, newStage( el ), branch, entry, { skel: 'local/' + r.skeleton, atlas: 'local/' + r.atlas }, raw,
+					r.skeleton.replace( /\.[^.]+$/, '' ), spineHelpers.atlasPma( atlasText ), true );
 			} ).catch( function ( e ) {
 				var old = el.querySelector( '.spine-local-error' ), box = errorBox( e.message || String( e ) );
 				box.classList.add( 'spine-local-error' );
@@ -421,7 +523,7 @@ if ( typeof mw !== 'undefined' ) {
 				} );
 			} );
 			els.forEach( function ( el ) {
-				if ( !el.dataset.skeleton ) { // empty {{Spine}}: only the open button, no runtime load (FR-004)
+				if ( !el.dataset.name && !el.dataset.skeleton ) { // empty {{Spine}}: only the open button, no store request
 					el.textContent = '';
 					el.classList.add( 'spine-started' );
 					el.appendChild( openBar( el ) );
