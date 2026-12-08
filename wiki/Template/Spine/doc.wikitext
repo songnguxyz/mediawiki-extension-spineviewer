@@ -20,6 +20,8 @@ Plays a Spine animation stored in an external store listed on the wiki. The play
 |-
 | <code>skin</code> || No || Skin on load.
 |-
+| <code>sets</code> || No || Comma-separated extra sets of the same character (for example <code>portrait, acquire 05, costume Moonlight</code>). The player gets a Set menu listing the main set (<code>2</code>) then these; a set is downloaded only when the reader picks it, and <code>animation</code>, <code>skin</code> and <code>parts</code> apply to the main set only. Duplicates are dropped.
+|-
 | <code>parts</code> || No || Comma-separated <code>group/name</code> skins of a dress-up character such as My Cookie, worn over <code>default</code> (at most 32; one per group, the last wins; <code>skin</code> is applied first). Unknown names are ignored.
 |-
 | <code>layout</code> || No || <code>builder</code>: a large stage on the left and the part groups on the right (stacked on narrow screens), with a picture for each part, Random, Reset, Copy link and Copy wikitext. Needs a character with <code>group/name</code> skins.
@@ -33,7 +35,7 @@ Plays a Spine animation stored in an external store listed on the wiki. The play
 | <code>fallback</code> || No || An image on the wiki shown without JavaScript or WebGL.
 |}
 
-<code>sets</code>, <code>controls</code>, <code>background</code> and <code>version</code> are accepted and ignored.
+<code>controls</code>, <code>background</code> and <code>version</code> are accepted and ignored.
 
 Name, set and type: letters, digits, space, <code>_</code>, <code>-</code> and <code>.</code>, not starting with a dot, no <code>/</code>. Game: one capital letter then lowercase letters. A page that breaks a rule shows an error and is added to [[:Category:Pages with broken Spine players]].
 
@@ -45,11 +47,15 @@ Name, set and type: letters, digits, space, <code>_</code>, <code>-</code> and <
 {{Spine|GingerBrave|width=400px}}
 {{Spine|My Cookie|lobby|game=Crob|type=mycookie|parts=hair/hair_0016,eye/eye_0002}}
 {{Spine|My Cookie|lobby|game=Crob|type=mycookie|layout=builder}}
+{{Spine|Boucheael|ingame|type=cookies|sets=portrait, acquire 05}}
 {{Spine|skeleton=https://assets.example.org/x/x.skel|atlas=https://assets.example.org/x/x.atlas}}
 </pre>
 
 == Folder layout ==
 <code>&lt;base&gt;[&lt;type&gt;/]&lt;name&gt;/&lt;set&gt;/&lt;set&gt;.skel</code> (or <code>.json</code>), <code>&lt;set&gt;.atlas</code> and the textures the atlas names, in the same folder. <code>&lt;base&gt;</code> is the game's folder in a store.
+
+== Costumes ==
+A character's costumes are sets of that character in the store: <code>&lt;name&gt;/&lt;costume set&gt;/</code> (for example <code>costume Moonlight</code>), so <code>sets=</code> reaches them like any other set.
 
 == Store list ==
 Interface admins edit [[MediaWiki:Gadget-spine-sources.json]] on cookierun.wiki: a default game and one <code>base</code> URL per game. The hosts of those URLs are the only hosts the player contacts. The page holds no owners, contacts or credentials.

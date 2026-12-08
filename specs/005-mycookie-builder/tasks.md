@@ -73,10 +73,10 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 
 **Independent test**: `sets=portrait, acquire 05` → Set menu; each set plays; network shows a set downloaded only when picked.
 
-- [ ] T023 [US4] Set menu in the top row when `data-sets` is non-empty (main set first, duplicates dropped; FR-018), in `wiki/MediaWiki/Gadget-spine-core.js`
-- [ ] T024 [US4] Switching set: stop the old player with its adapter, rebuild the stage through the 004 `start()` path for the picked set, keep speed, loop, zoom and background, reset animation/skin/parts to the set's start, ignore stale loads with a per-placeholder counter; errors keep the Set menu usable (FR-019, research R7, US4 scenarios 2–4), in `wiki/MediaWiki/Gadget-spine-core.js`
-- [ ] T025 [US4] On the builder, rebuild the part grids for the new set and use the set in links, remembered combinations and copied wikitext (FR-020), in `wiki/MediaWiki/Gadget-spine-builder.js`
-- [ ] T026 [P] [US4] Document `sets` and the costume folder convention (`<name>/<costume set>/`) in `wiki/Template/Spine/doc.wikitext`
+- [X] T023 [US4] Set menu in the top row when `data-sets` is non-empty (main set first, duplicates dropped; FR-018), in `wiki/MediaWiki/Gadget-spine-core.js`
+- [X] T024 [US4] Switching set: stop the old player with its adapter, rebuild the stage through the 004 `start()` path for the picked set, keep speed, loop, zoom and background, reset animation/skin/parts to the set's start, ignore stale loads with a per-placeholder counter; errors keep the Set menu usable (FR-019, research R7, US4 scenarios 2–4), in `wiki/MediaWiki/Gadget-spine-core.js`
+- [X] T025 [US4] On the builder, rebuild the part grids for the new set and use the set in links, remembered combinations and copied wikitext (FR-020), in `wiki/MediaWiki/Gadget-spine-builder.js`
+- [X] T026 [P] [US4] Document `sets` and the costume folder convention (`<name>/<costume set>/`) in `wiki/Template/Spine/doc.wikitext`
 
 ---
 
