@@ -43,8 +43,8 @@
 
 ## R4. Random
 
-- **Decision**: for each group pick uniformly among its parts, plus "None" only where the starting
-  combination had none; retry up to 10 times if the result draws nothing (checked with the same
+- **Decision**: for each group pick uniformly among its parts (never "None", clarification
+  2026-12-08); retry up to 10 times if the result draws nothing (checked with the same
   bounds test as the empty hint), else keep the last.
 - **Rationale**: FR-014; cheap; no special data needed.
 

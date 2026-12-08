@@ -29,6 +29,15 @@ none).
   only when picked. The store keeps every set of a character, costumes included, as a set folder
   under that character (`<game>/<type>/<name>/<set>/`).
 
+- Q: What does each part picture show? → A: Only that part, cropped tight to its own drawing and
+  scaled to fill the tile (so small parts such as eyes are easy to tell apart).
+
+- Q: Which groups may Random leave empty? → A: None: Random picks one part in every group
+  ("Other" included, except `default`, which is always the base), never "None".
+- Q: Is an unfinished combination kept when the reader leaves the builder and comes back? → A: Yes,
+  in the reader's own browser (last combination per builder page and set). A link wins over it;
+  "Reset" returns to the page's starting combination, not the remembered one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readers dress My Cookie on a builder page (Priority: P1)
@@ -85,7 +94,7 @@ player and compare; paste the copied wikitext into a sandbox and preview it.
 
 ### User Story 3 - Readers try random outfits and start over (Priority: P3)
 
-"Random" picks one part (or none, where a group allows none) in every group at once; "Reset"
+"Random" picks one part in every group at once; "Reset"
 goes back to the starting combination.
 
 **Why this priority**: fun and quick exploration, but the builder works without it.
@@ -96,7 +105,7 @@ see the starting outfit again.
 **Acceptance Scenarios**:
 
 1. **Given** a loaded builder, **When** the reader presses "Random", **Then** every group gets a
-   new pick at once and the stage shows a character that draws something.
+   part (never "None") at once and the stage shows a character that draws something.
 2. **Given** any combination, **When** the reader presses "Reset", **Then** the combination the
    player started with (from `parts=`, the link, or `default` alone) is restored.
 
@@ -152,8 +161,7 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 - `parts=` or a link names a part that the set does not have: that entry is dropped with a
   console warning, as 004 does for unknown animations and skins; the rest still apply.
 - `parts=` names two parts of the same group: the last one wins.
-- A combination draws nothing: the 004 hint shows; Random never produces such a combination
-  unless every group allows only "None".
+- A combination draws nothing: the 004 hint shows; Random never produces such a combination.
 - Clipboard is not available (old browser, permission refused): the text is shown selected in a
   box so the reader can copy it by hand.
 - A link is opened by a reader who never clicks "Load SpineViewer": nothing loads; the
@@ -171,9 +179,10 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 - **FR-001**: For a set with `group/name` skins, the builder MUST show every group with one
   picture per part plus a "None" choice, and an "Other" group for ungrouped skins (004 FR-020a).
-- **FR-002**: Each part picture MUST show that part alone (on the character's default look where
-  the part needs a body to be seen), rendered in the reader's browser from the set itself; no
-  picture files are added to the store or the wiki for this feature.
+- **FR-002**: Each part picture MUST show only that part, cropped to the bounds of its own
+  attachments and scaled to fill the tile, drawn in the reader's browser from the set itself; no
+  picture files are added to the store or the wiki for this feature. A part that draws nothing on
+  its own shows its name instead of a picture.
 - **FR-003**: Picking a part MUST replace that group's previous part and update the stage; the
   chosen part MUST be visibly marked and exposed as selected to assistive technology.
 - **FR-004**: Groups and parts MUST be keyboard operable (Tab between groups, arrow keys within a
@@ -205,10 +214,13 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 **Random and reset**
 
-- **FR-014**: "Random" MUST choose a part for every group at once, with "None" allowed only in
-  groups where the starting combination had none, and MUST avoid combinations that draw nothing.
-- **FR-015**: "Reset" MUST restore the starting combination (from `parts=`/link, else `default`
+- **FR-014**: "Random" MUST choose one part in every group at once, never "None", and MUST avoid
+  combinations that draw nothing.
+- **FR-015**: "Reset" MUST restore the page's starting combination (`parts=`, else `default`
   alone).
+- **FR-015a**: A builder MUST remember the reader's last combination in the reader's browser (per
+  page, player and set) and start with it on the next visit. Precedence on start: link > remembered
+  > `parts=` > `default`. If the browser refuses storage, the builder works without remembering.
 
 **Size and sets**
 
@@ -260,7 +272,8 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
   as for 004; no new upload or renaming.
 - The builder page itself is an ordinary wiki page holding `{{Spine|My Cookie|lobby|game=Crob|type=mycookie|layout=builder}}`;
   which page and set is an editorial choice.
-- Links carry the combination in the page URL; nothing is saved on the server or in an account.
+- Links carry the combination in the page URL; the last combination is also kept in the reader's
+  browser; nothing is saved on the server or in an account.
 - Part pictures are drawn by the same runtime that plays the set; no thumbnails are stored.
 - Group order and display names are the skin names as exported; translations of group names
   are out of scope.

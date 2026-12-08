@@ -19,8 +19,13 @@
   order; empty groups omitted.
 - Parsing rules: unknown part → dropped + `mw.log.warn`; two parts of one group → last wins;
   `default` in the list → ignored (always the base).
-- Starting combination: `skin=` (004) applied first, then `parts=`, then a matching link fragment.
-  Reset returns to it.
+- Starting combination (Reset target): `skin=` (004) applied first, then `parts=`.
+- Shown on load: link fragment if it matches, else the remembered combination, else the starting one.
+
+## Remembered combination
+
+- Kept in the reader's browser (`localStorage`, key `spine-builder:<page>:<n>:<set>`), value = the
+  serialised combination; read and written in try/catch (private windows may refuse).
 
 ## Builder link
 
