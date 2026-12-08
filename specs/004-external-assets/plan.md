@@ -84,7 +84,7 @@ wiki/
 │   ├── Gadget-spine-sources.json     # example store list (no real hosts, owners or credentials)
 │   └── Spine-runtimes-license-*.wikitext
 ├── Module/
-│   └── Spine.lua                     # NEW: path/URL checks, placeholder, category
+│   └── Spine.lua                     # NEW: name/URL checks, placeholder, category
 └── Template/
     └── Spine.wikitext                # {{#invoke:Spine|main}}
 tests/

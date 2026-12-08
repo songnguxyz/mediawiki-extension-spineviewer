@@ -54,6 +54,13 @@ not the wiki's admins'.
 - **Runtime CSS**: not loaded. The gadget sets `showControls: false`, so the player's own CSS is
   not needed; this avoids clashes between the branches' `.spine-player` rules.
 
+## E5a. Alpha mode (constitution IV)
+
+- **Decision**: `atlasPma(text)` reads a `pma:` line in the atlas page header (`pma: true` in
+  4.x atlases exported with premultiplied alpha); no such line → `false` (straight alpha, as the
+  3.8 `Crk` exports). The player gets `premultipliedAlpha` from it. Verified on the dev wiki with
+  one set of each kind (quickstart step 3).
+
 ## E5. Player differences between branches
 
 - **Decision**: a small table in the gadget, one row per branch, with the config key names for

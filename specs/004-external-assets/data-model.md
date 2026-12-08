@@ -41,6 +41,8 @@ Either:
 ## Texture pages
 
 - Names come from the atlas (`atlasPages`, unchanged from today).
+- Alpha mode: a `pma: true` line in the atlas page header means premultiplied alpha; otherwise
+  straight alpha (research E5a).
 - Each name MUST match the folder name rule above (so no `/`, no `..`, no scheme); otherwise
   "Bad texture name in atlas". URL = atlas folder + encoded name, so textures stay in the atlas's
   folder and host (FR-008).

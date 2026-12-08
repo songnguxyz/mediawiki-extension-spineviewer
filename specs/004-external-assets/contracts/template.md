@@ -16,7 +16,7 @@ between the gadget and the extension (constitution II). The template calls `Modu
 | `fallback` | an image on the wiki shown without JavaScript or WebGL |
 
 No parameter states a Spine version. Parameters of spec 002 that the gadget does not use
-(`sets`, `controls`, `width`, `height`, `background`) are accepted and ignored.
+(`sets`, `controls`, `width`, `height`, `background`, `version`) are accepted and ignored.
 
 ## Output
 

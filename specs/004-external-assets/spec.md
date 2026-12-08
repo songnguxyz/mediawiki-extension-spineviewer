@@ -224,8 +224,8 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
   not allowed, bad name, unknown game, file missing, CORS refused, unsupported version, timeout,
   store list broken).
 - **FR-022**: Pages with a template call that has a syntax error visible on save (missing
-  parameters, a name, set or type breaking FR-007, a `skeleton=`/`atlas=` value that is not an
-  HTTPS URL)
+  parameters, a name, set or type breaking FR-007, a `game=` that is not a short game code, a
+  `skeleton=`/`atlas=` value that is not an HTTPS URL)
   MUST go into the maintenance category for broken players. Failures only the browser can see
   (unknown game, host not listed, missing file, CORS, unsupported version, timeout) are shown in
   the player box
