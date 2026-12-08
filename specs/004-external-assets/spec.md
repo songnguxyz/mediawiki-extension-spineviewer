@@ -156,7 +156,7 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 ### Edge Cases
 
 - The store sends no CORS header, or one that does not allow the wiki's origin: the player shows
-  "store refused cross-site access" instead of a blank canvas.
+  "Can't reach the store, or it blocks this wiki" instead of a blank canvas.
 - A name, set or type is empty, contains `/`, `..`, `?`, `#`, `\` or a scheme: it is refused before any URL is built.
 - `game=` names a code that is not on the store list: "Unknown game" in the player box.
 - An atlas names a texture page whose URL would leave the set's folder or host: refused.
@@ -176,11 +176,11 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 - A page with many players (a collection or help page): nothing loads until a reader clicks, so
   the browser's limit on live WebGL canvases is reached only by readers who load many players
   themselves.
-- The skeleton was exported with a version other than 3.8, 4.1 or 4.2: "Unsupported Spine version
-  <version>"; no other runtime is tried.
+- The skeleton was exported with a version other than 3.8, 4.1 or 4.2: "Spine version <version> is not
+  supported"; no other runtime is tried.
 - Neither `<set>.skel` nor `<set>.json` exists: the player names the missing file.
 - The skeleton file is not a Spine skeleton (for example the store returns an HTML page with
-  status 200): "Not a Spine skeleton".
+  status 200): "This file is not a Spine skeleton".
 - The store list page is missing, broken or cannot be read: every player shows its message and no
   store request is sent.
 - A runtime page fails to load or does not register itself: "Spine viewer is unavailable right

@@ -119,18 +119,18 @@ if ( typeof mw !== 'undefined' ) {
 			// English text of every key (contracts/messages.md); a wiki's message pack may translate any of them.
 			EN = {
 				'spine-load': 'Load SpineViewer', 'spine-retry': 'Retry', 'spine-loading': 'Loading…',
-				'spine-sources-broken': 'Spine viewer: the store list is broken.',
+				'spine-sources-broken': 'The Spine viewer\'s store list is broken.',
 				'spine-unavailable': 'Spine viewer is unavailable right now.',
 				'spine-bad-name': 'Bad Spine name: $1', 'spine-unknown-game': 'Unknown game: $1',
 				'spine-no-default': 'No default game is set.', 'spine-host': 'Host not allowed: $1',
 				'spine-not-found': 'File not found: $1', 'spine-store-error': 'Store error $1: $2',
-				'spine-cors': 'Store refused cross-site access or is unreachable: $1',
-				'spine-redirect': 'Store redirected the request: $1', 'spine-timeout': 'Timed out loading $1',
-				'spine-bad-texture': 'Bad texture name in atlas: $1', 'spine-version': 'Unsupported Spine version $1',
-				'spine-not-spine': 'Not a Spine skeleton', 'spine-play': 'Play', 'spine-pause': 'Pause',
+				'spine-cors': 'Can\'t reach the store, or it blocks this wiki: $1',
+				'spine-redirect': 'The store redirected the request for $1', 'spine-timeout': 'Timed out loading $1',
+				'spine-bad-texture': 'Bad texture name in atlas: $1', 'spine-version': 'Spine version $1 is not supported',
+				'spine-not-spine': 'This file is not a Spine skeleton', 'spine-play': 'Play', 'spine-pause': 'Pause',
 				'spine-animation': 'Animation', 'spine-skin': 'Skin', 'spine-speed': 'Speed', 'spine-close': 'Close',
 				'spine-open-local': 'Open files from computer', 'spine-license': 'Spine Runtimes License',
-				'spine-local-missing': 'Cannot open these files, missing: $1'
+				'spine-local-missing': 'Can\'t open these files. Missing: $1'
 			},
 			// Per-branch player differences (research E5); one row per supported branch (constitution III).
 			ADAPTERS = {
