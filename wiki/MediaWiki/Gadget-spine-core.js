@@ -228,7 +228,8 @@ if ( typeof mw !== 'undefined' ) {
 		// Per-branch player differences (research E5); one row per supported branch (constitution III).
 		const ADAPTERS = {
 			'3.8': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', stop( p ) { p.stopRendering(); } },
-			'4.1': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', stop( p ) { p.dispose(); } },
+			// 4.1 reads every rawDataURIs entry of a skeleton or atlas as a data: URI (no blob: URLs); textures may stay blob:.
+			'4.1': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', inline: true, stop( p ) { p.dispose(); } },
 			'4.2': { skel: 'skelUrl', json: 'jsonUrl', atlas: 'atlasUrl', stop( p ) { p.dispose(); } }
 		};
 		const reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
@@ -314,12 +315,21 @@ if ( typeof mw !== 'undefined' ) {
 		}
 
 		// Runtime pages are on the home wiki only, loaded by URL on every wiki (research E4). One load per branch.
+		let runtimeQueue = Promise.resolve();
 		function loadRuntime( branch ) {
 			mw.spine = mw.spine || {};
 			mw.spine.runtimes = mw.spine.runtimes || {};
 			const again = () => { delete runtimes[ branch ]; };
-			runtimes[ branch ] = runtimes[ branch ] || Promise.race( [ mw.loader.getScript( `${ RAW }MediaWiki:Spine-runtime-${ branch }.js` ),
-				new Promise( ( ok, no ) => { setTimeout( no, TIMEOUT ); } ) ] ).then( () => {
+			if ( runtimes[ branch ] ) { return runtimes[ branch ]; }
+			// Every runtime page declares a global `var spine`, and 3.8 extends one that already exists, so a
+			// 3.8 page run after a 4.x page mixes the two. Run the pages one at a time, each on a cleared global.
+			const run = () => {
+				window.spine = undefined;
+				return Promise.race( [ mw.loader.getScript( `${ RAW }MediaWiki:Spine-runtime-${ branch }.js` ),
+					new Promise( ( ok, no ) => { setTimeout( no, TIMEOUT ); } ) ] );
+			};
+			runtimeQueue = runtimeQueue.then( run, run );
+			runtimes[ branch ] = runtimeQueue.then( () => {
 				const entry = mw.spine.runtimes[ branch ];
 				if ( !entry || !entry.spine ) { throw err( 'spine-unavailable', [], again ); }
 				if ( entry.notice ) { console.info( entry.notice ); }
@@ -935,6 +945,19 @@ if ( typeof mw !== 'undefined' ) {
 			} ), () => mw.notify( msg( 'spine-unavailable' ), { type: 'error' } ) );
 		}
 
+		// URL the runtime reads a skeleton or atlas from: blob: URL, or a data: URI where the branch needs one.
+		// Text goes unencoded after "data:," (4.1 returns it as is); binary as base64.
+		function assetUri( branch, blob, isText ) {
+			if ( !ADAPTERS[ branch ].inline ) { return Promise.resolve( URL.createObjectURL( blob ) ); }
+			if ( isText ) { return blob.text().then( ( t ) => `data:,${ t }` ); }
+			return blob.arrayBuffer().then( ( buf ) => {
+				const u = new Uint8Array( buf );
+				let bin = '';
+				for ( let i = 0; i < u.length; i += 0x8000 ) { bin += String.fromCharCode.apply( null, u.subarray( i, i + 0x8000 ) ); }
+				return `data:application/octet-stream;base64,${ btoa( bin ) }`;
+			} );
+		}
+
 		function hasWebGL() {
 			try {
 				const c = document.createElement( 'canvas' );
@@ -1010,9 +1033,13 @@ if ( typeof mw !== 'undefined' ) {
 					if ( !u ) { throw err( 'spine-bad-texture', [ p ] ); }
 					return u;
 				} );
-				raw[ skel.url ] = URL.createObjectURL( skel.blob );
-				raw[ addr.atlas ] = URL.createObjectURL( blob );
-				return Promise.all( urls.map( ( u ) => fetchFile( u, hosts ) ) ).then( ( bl ) => {
+				return Promise.all( [
+					assetUri( branch, skel.blob, /\.json$/i.test( skel.url.split( /[?#]/ )[ 0 ] ) ),
+					assetUri( branch, blob, true ),
+					Promise.all( urls.map( ( u ) => fetchFile( u, hosts ) ) )
+				] ).then( ( [ skelUri, atlasUri, bl ] ) => {
+					raw[ skel.url ] = skelUri;
+					raw[ addr.atlas ] = atlasUri;
 					urls.forEach( ( u, i ) => { // also under the raw page name, the key the player builds (spaces)
 						raw[ u ] = raw[ folder + pages[ i ] ] = URL.createObjectURL( bl[ i ] );
 					} );
@@ -1125,12 +1152,17 @@ if ( typeof mw !== 'undefined' ) {
 				( blobs.get( el ) || [] ).forEach( ( u ) => URL.revokeObjectURL( u ) );
 				states.set( el, null );
 				// The player asks for <atlas dir>/<page>; a fixed dir keeps every path in the map.
-				raw[ `local/${ r.skeleton }` ] = blob( r.skeleton );
-				raw[ `local/${ r.atlas }` ] = blob( r.atlas );
 				r.pages.forEach( ( p ) => { raw[ `local/${ p }` ] = blob( p ); } );
-				blobs.set( el, Object.values( raw ) );
-				play( el, newStage( el ), branch, entry, { skel: `local/${ r.skeleton }`, atlas: `local/${ r.atlas }` }, raw,
+				return Promise.all( [
+					assetUri( branch, by[ r.skeleton ], /\.json$/i.test( r.skeleton ) ),
+					assetUri( branch, by[ r.atlas ], true )
+				] ).then( ( [ skelUri, atlasUri ] ) => {
+					raw[ `local/${ r.skeleton }` ] = skelUri;
+					raw[ `local/${ r.atlas }` ] = atlasUri;
+					blobs.set( el, Object.values( raw ).filter( ( u ) => u.startsWith( 'blob:' ) ) );
+					play( el, newStage( el ), branch, entry, { skel: `local/${ r.skeleton }`, atlas: `local/${ r.atlas }` }, raw,
 					r.skeleton.replace( /\.[^.]+$/, '' ), spineHelpers.atlasPma( atlasText ), true );
+				} );
 			} ).catch( ( e ) => {
 				const old = el.querySelector( '.spine-local-error' );
 				const box = errorBox( e.message || String( e ) );
