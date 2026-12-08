@@ -150,3 +150,17 @@ buttons and messages follow the wiki's language.
 3. US2 and US4 harden addressing and the store list.
 4. Polish and the live-wiki quickstart (constitution: a milestone is done only when it passes on
    the live wiki).
+
+---
+
+## Phase 9: Convergence
+
+- [ ] T046 CRITICAL: under `prefers-reduced-motion`, start every player paused on its first frame even after "Load SpineViewer" or Retry (the reader then presses Play) in `wiki/MediaWiki/Gadget-spine-core.js` per Constitution IV (contradicts)
+- [ ] T047 Key texture blobs in `rawDataURIs` under both the encoded URL and `<atlas folder>` + raw page name, so page names with spaces never make the player fetch on its own, in `wiki/MediaWiki/Gadget-spine-core.js` per research E2 / FR-009 (contradicts)
+- [ ] T048 Hide the no-JS notice once the gadget runs: `Module:Spine` wraps it in `<span class="spine-notice">`, the core hides it when it adds the Load button (fallback image stays until the player starts), in `wiki/Module/Spine.lua` and `wiki/MediaWiki/Gadget-spine-core.js` per FR-004 (partial)
+- [ ] T049 When the core cannot be loaded, the loader shows `spine-unavailable` with a "Retry" button that loads the core again, in `wiki/MediaWiki/Gadget-spine.js` per FR-014b / FR-014c (missing)
+- [ ] T050 Add the 20 s timeout to the store-list fetch and the runtime load (`spine-unavailable` with Retry) in `wiki/MediaWiki/Gadget-spine-core.js` per plan: Constraints / FR-014c (partial)
+- [ ] T051 When both `<set>.skel` and `<set>.json` return 404, name `<set>.skel` in "File not found" in `wiki/MediaWiki/Gadget-spine-core.js` per spec Edge Cases (renamed sets) (partial)
+- [ ] T052 Link `MediaWiki:Spine-runtimes-license-<release>` from the license dialog even when the notice text is shown, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-018 / Constitution I (partial)
+- [ ] T053 Start `preload=yes` players slightly before they enter the viewport (`rootMargin`) and keep a player paused if it finishes loading off-screen or in a hidden tab, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-003 / Constitution IV (partial)
+- [ ] T054 Fill the real store owners and contacts for every game (including `Crwc`) in `wiki/Template/Spine/doc.wikitext` per FR-011 / Content & Asset Rules (partial)
