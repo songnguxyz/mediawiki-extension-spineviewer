@@ -140,7 +140,16 @@
 			b.addEventListener( 'click', onclick );
 			return b;
 		};
-		bar.append( button( 'spine-builder-copy-link', () => copy( linkText() ) ),
+		// Random: a part in every group; tried again (10 times at most) while the outfit draws nothing (R4).
+		// Reset: the combination the player started with (FR-015).
+		const set = ( picks ) => { api.apply( s, picks ); mark(); remember(); };
+		bar.append( button( 'spine-builder-random', () => {
+			for ( let i = 0; i < 10; i++ ) {
+				if ( api.apply( s, helpers.randomPicks( s.groups, Math.random ) ) ) { break; }
+			}
+			mark();
+			remember();
+		} ), button( 'spine-builder-reset', () => set( Object.assign( {}, s.start ) ) ), button( 'spine-builder-copy-link', () => copy( linkText() ) ),
 			button( 'spine-builder-copy-wikitext', () => copy( wikiText() ) ), status );
 
 		const sections = new Map(); // section -> grid, for the observer

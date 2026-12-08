@@ -142,6 +142,19 @@ assert.deepStrictEqual( h.parseLink( '#spine-0=a:b&spine-1=a&spine-x=a:b&foo&spi
 assert.deepStrictEqual( h.parseLink( '' ), [] );
 assert.strictEqual( h.parseParts( h.parseLink( h.linkFor( 1, 'lobby', 'hair/red,eye/blue' ) )[ 0 ].parts, pn, pg ).picks.hair, 'hair/red' );
 
+// randomPicks: one part per group, never "None" or "default"; the same seed gives the same outfit
+let seed = 7;
+const lcg = () => { seed = ( seed * 16807 ) % 2147483647; return ( seed - 1 ) / 2147483646; };
+for ( let i = 0; i < 50; i++ ) {
+	const r = h.randomPicks( pg, lcg );
+	assert.deepStrictEqual( Object.keys( r ).sort(), [ '', 'eye', 'hair', 'x' ] );
+	assert.ok( pg.every( ( g ) => g.skins.some( ( k ) => k.value === r[ g.name ] ) ) && !Object.values( r ).includes( 'default' ) );
+}
+assert.deepStrictEqual( h.randomPicks( pg, () => 0 ), { '': 'extra', eye: 'eye/blue', hair: 'hair/red', x: 'x/hair 03' } );
+assert.deepStrictEqual( h.randomPicks( pg, () => 0.999 ), { '': 'extra', eye: 'eye/green', hair: 'hair/black', x: 'x/hair 03' } );
+assert.deepStrictEqual( h.randomPicks( h.groupSkins( [ 'default', 'a/x' ] ), lcg ), { a: 'a/x' } ); // no plain skin but default: group skipped
+assert.deepStrictEqual( h.randomPicks( [], lcg ), {} );
+
 // zoom, Save PNG size (export page) and loop timing
 assert.strictEqual( h.clampZoom( 100 ), 8 );
 assert.strictEqual( h.clampZoom( 0.01 ), 0.5 );

@@ -208,6 +208,15 @@ const spineHelpers = {
 	linkFor( n, set, partsText ) {
 		return `#spine-${ n }=${ encodeURIComponent( set ) }:${ spineHelpers.parseList( partsText ).map( encodeURIComponent ).join( ',' ) }`;
 	},
+	// One part in every group, never "None" and never "default"; rand() is in [ 0, 1 ).
+	randomPicks( groups, rand ) {
+		const picks = {};
+		for ( const g of groups ) {
+			const skins = g.skins.filter( ( k ) => k.value !== 'default' );
+			if ( skins.length ) { picks[ g.name ] = skins[ Math.floor( rand() * skins.length ) ].value; }
+		}
+		return picks;
+	},
 	clampZoom( zoom ) { return Math.min( 8, Math.max( 0.5, zoom ) ); },
 	// Zoom by a factor while a point of the stage follows the pointer (wheel, pinch, drag). Points are pixels from the centre.
 	transformView( view, multiplier, from, to ) {

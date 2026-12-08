@@ -84,10 +84,10 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 
 **Independent test**: Random ×5 always gives a full outfit that draws something; Reset returns to the page's start.
 
-- [ ] T027 [P] [US3] Add asserts to `tests/spine.check.js` for `randomPicks(groups, rand)` with a seeded `rand`: one part per group, never "None", never `default` (FR-014)
-- [ ] T028 [US3] Implement `randomPicks` in `spineHelpers` of `wiki/MediaWiki/Gadget-spine-core.js`
-- [ ] T029 [US3] "Random" (retry up to 10 times when the result draws nothing, research R4) and "Reset" (page start: `parts=` else `default`, FR-015) buttons in `wiki/MediaWiki/Gadget-spine-builder.js`
-- [ ] T030 [P] [US3] Add `spine-builder-random`, `spine-builder-reset` to the EN table and `wiki/MediaWiki/Gadget-spine-i18n.js`
+- [X] T027 [P] [US3] Add asserts to `tests/spine.check.js` for `randomPicks(groups, rand)` with a seeded `rand`: one part per group, never "None", never `default` (FR-014)
+- [X] T028 [US3] Implement `randomPicks` in `spineHelpers` of `wiki/MediaWiki/Gadget-spine-core.js`
+- [X] T029 [US3] "Random" (retry up to 10 times when the result draws nothing, research R4) and "Reset" (page start: `parts=` else `default`, FR-015) buttons in `wiki/MediaWiki/Gadget-spine-builder.js`
+- [X] T030 [P] [US3] Add `spine-builder-random`, `spine-builder-reset` to the EN table and `wiki/MediaWiki/Gadget-spine-i18n.js`
 
 ---
 
