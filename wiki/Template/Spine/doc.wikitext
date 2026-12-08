@@ -20,12 +20,16 @@ Plays a Spine animation stored in an external store listed on the wiki. The play
 |-
 | <code>skin</code> || No || Skin on load.
 |-
+| <code>width</code> || No || Width of the player: <code>&lt;n&gt;px</code> or <code>&lt;n&gt;%</code>. Default <code>100%</code> (the full width of the column), never wider than the column.
+|-
+| <code>height</code> || No || Height of the player: <code>&lt;n&gt;px</code>. Default: 16:9 of the width.
+|-
 | <code>preload</code> || No || Default no: the reader clicks "Load SpineViewer". <code>yes</code>, <code>y</code>, <code>true</code>, <code>t</code>, <code>on</code> or <code>1</code> loads the player near the viewport.
 |-
 | <code>fallback</code> || No || An image on the wiki shown without JavaScript or WebGL.
 |}
 
-<code>sets</code>, <code>controls</code>, <code>width</code>, <code>height</code>, <code>background</code> and <code>version</code> are accepted and ignored.
+<code>sets</code>, <code>controls</code>, <code>background</code> and <code>version</code> are accepted and ignored.
 
 Name, set and type: letters, digits, space, <code>_</code>, <code>-</code> and <code>.</code>, not starting with a dot, no <code>/</code>. Game: one capital letter then lowercase letters. A page that breaks a rule shows an error and is added to [[:Category:Pages with broken Spine players]].
 
@@ -34,6 +38,7 @@ Name, set and type: letters, digits, space, <code>_</code>, <code>-</code> and <
 {{Spine|GingerBrave}}
 {{Spine|GingerBrave|acquire 05|type=cookies|animation=idle}}
 {{Spine|GingerBrave|game=Crob}}
+{{Spine|GingerBrave|width=400px}}
 {{Spine|skeleton=https://assets.example.org/x/x.skel|atlas=https://assets.example.org/x/x.atlas}}
 </pre>
 

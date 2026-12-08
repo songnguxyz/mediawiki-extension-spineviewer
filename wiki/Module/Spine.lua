@@ -113,7 +113,8 @@ function p.main( frame )
 		out[#out + 1] = 'data-' .. kv[1] .. '="' .. esc( kv[2] ) .. '"'
 	end
 	return '<div class="spine-player-placeholder" ' .. table.concat( out, ' ' ) ..
-		' style="width:400px;max-width:100%;aspect-ratio:1/1">' .. inner .. '</div>'
+		' style="width:' .. ( trim( args.width ) ~= '' and trim( args.width ) or '100%' ) .. ';max-width:100%;' ..
+		( trim( args.height ) ~= '' and 'height:' .. trim( args.height ) or 'aspect-ratio:16/9' ) .. '">' .. inner .. '</div>'
 end
 
 return p

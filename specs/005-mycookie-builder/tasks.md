@@ -33,9 +33,9 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 
 **Independent test**: a page with `{{Spine|…}}` spans the content column 16:9 before and after loading; `width=400px` gives the old size.
 
-- [ ] T006 [US5] In `wiki/Module/Spine.lua` write `style="width:<width or 100%>;max-width:100%;"` plus `height:<height>` or `aspect-ratio:16/9` (research R8, FR-017)
-- [ ] T007 [US5] Check the stage fits any box size (no 1:1 assumption) and full screen still works, in `wiki/MediaWiki/Gadget-spine-core.js` and `wiki/MediaWiki/Gadget-spine-core.css`
-- [ ] T008 [P] [US5] Document `width` and `height` in `wiki/Template/Spine/doc.wikitext`
+- [X] T006 [US5] In `wiki/Module/Spine.lua` write `style="width:<width or 100%>;max-width:100%;"` plus `height:<height>` or `aspect-ratio:16/9` (research R8, FR-017)
+- [X] T007 [US5] Check the stage fits any box size (no 1:1 assumption) and full screen still works, in `wiki/MediaWiki/Gadget-spine-core.js` and `wiki/MediaWiki/Gadget-spine-core.css`
+- [X] T008 [P] [US5] Document `width` and `height` in `wiki/Template/Spine/doc.wikitext`
 
 ---
 
