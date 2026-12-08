@@ -177,6 +177,7 @@
 		side.appendChild( live );
 		mark();
 
+		el.querySelectorAll( '.spine-menu--panel' ).forEach( ( m ) => m.remove() ); // the drop-downs of a builder that loaded late
 		main.append( s.stage, el.querySelector( '.spine-tools' ) );
 		el.append( main, side );
 		el.classList.add( 'spine-builder' );

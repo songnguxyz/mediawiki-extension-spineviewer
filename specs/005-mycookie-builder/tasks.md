@@ -93,10 +93,10 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 
 ## Phase 8: Polish
 
-- [ ] T031 Update contracts/messages.md coverage: every `spine-builder-*` key reachable; Vietnamese pack complete, in `wiki/MediaWiki/Gadget-spine-i18n.js`
-- [ ] T032 Check pages without players and unloaded builders make no store, runtime or builder-page request (SC-005), and that the builder keeps 004 behaviour: reduced motion starts paused unless loaded by a click, pausing off screen / hidden tab, Retry on a failed builder page (FR-021, constitution IV), using the scratchpad Playwright harness
-- [ ] T033 Exports from the builder render the current combination and set (FR-008), in `wiki/MediaWiki/Gadget-spine-export.js` if needed
-- [ ] T034 Update `README.md` (new pages: `Gadget-spine-builder.js`; new parameters) and the deploy steps
+- [X] T031 Update contracts/messages.md coverage: every `spine-builder-*` key reachable; Vietnamese pack complete, in `wiki/MediaWiki/Gadget-spine-i18n.js`
+- [X] T032 Check pages without players and unloaded builders make no store, runtime or builder-page request (SC-005), and that the builder keeps 004 behaviour: reduced motion starts paused unless loaded by a click, pausing off screen / hidden tab, Retry on a failed builder page (FR-021, constitution IV), using the scratchpad Playwright harness
+- [X] T033 Exports from the builder render the current combination and set (FR-008), in `wiki/MediaWiki/Gadget-spine-export.js` if needed
+- [X] T034 Update `README.md` (new pages: `Gadget-spine-builder.js`; new parameters) and the deploy steps
 - [ ] T035 Run quickstart.md on the dev/live wiki (steps 1–9) and record results, including the time from a part pick to the stage update on a mid-range laptop and a phone (SC-002, < 1 s)
 - [ ] T036 Amend spec 002 FR-001 and its tag/template contract on `main` (`specs/002-spine-viewer-extension/`): `width`/`height` take the 005 defaults and forms (100% of the column, 16:9; `width` px or %, `height` px), per FR-017 and constitution II
 

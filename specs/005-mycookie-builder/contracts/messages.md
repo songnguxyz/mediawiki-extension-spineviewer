@@ -4,6 +4,7 @@ English is built into the core/builder; language wikis translate in their messag
 
 | Key | English | Retry |
 |---|---|---|
+| `spine-set` | Set | – |
 | `spine-builder-groups` | Parts | – |
 | `spine-builder-none` | None | – |
 | `spine-builder-random` | Random | – |

@@ -1142,7 +1142,7 @@ if ( typeof mw !== 'undefined' ) {
 			const stage = newStage( el );
 			let hosts, addr, skel, branch, entry;
 			const wantsBuilder = d.layout === 'builder';
-			const builderLoad = wantsBuilder ? getBuilder().catch( ( e ) => e ) : null; // in parallel with the store; an Error is kept
+			const builderLoad = wantsBuilder ? getBuilder().catch( () => null ) : null; // in parallel with the store; null when it did not load
 			if ( setList( el ).length > 1 ) { el.insertBefore( setBar( el ), stage ); }
 			stage.textContent = msg( 'spine-loading' );
 
@@ -1276,7 +1276,7 @@ if ( typeof mw !== 'undefined' ) {
 					el.setAttribute( 'role', 'region' );
 					el.setAttribute( 'aria-label', `${ label } – ${ anim }` );
 					bindView( s );
-					s.builder = ctx.wantsBuilder && s.groups.length && ctx.builder && !( ctx.builder instanceof Error );
+					s.builder = !!( ctx.wantsBuilder && s.groups.length && ctx.builder );
 					buildControls( s );
 					installView( s );
 					if ( ctx.wantsBuilder && s.groups.length ) { mountBuilder( s, ctx.builder ); }
@@ -1359,7 +1359,7 @@ if ( typeof mw !== 'undefined' ) {
 
 		// The builder page lays out the player and fills the groups; when it did not load, a message with Retry.
 		function mountBuilder( s, b ) {
-			if ( b && !( b instanceof Error ) ) { b.mount( s, CORE_API ); return; }
+			if ( b ) { b.mount( s, CORE_API ); return; }
 			const box = errorBox( msg( 'spine-builder-unavailable' ) );
 			const btn = make( 'button', 'cdx-button', msg( 'spine-retry' ) );
 			btn.type = 'button';
