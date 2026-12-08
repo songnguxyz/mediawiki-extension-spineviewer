@@ -250,9 +250,9 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 - **SC-004**: 100% of combinations copied as a link or wikitext reopen with exactly the same parts.
 - **SC-005**: A page without a player, or with an unloaded builder, makes no store or runtime
   request (as 004).
+- **SC-006**: Every builder control can be operated with the keyboard alone.
 - **SC-007**: Switching set shows the new set within 3 seconds after its files are downloaded,
   and a page with `sets=` downloads nothing for sets that are never picked.
-- **SC-006**: Every builder control can be operated with the keyboard alone.
 
 ## Assumptions
 
