@@ -45,8 +45,12 @@ not the wiki's admins'.
   `(window.spineRuntimes = window.spineRuntimes || {})['4.2'] = spine;` and the whole page is wrapped
   in a function so its `var spine` never becomes a global. The gadget reads only
   `window.spineRuntimes[branch]` (constitution I: one registry entry).
-- **Migration**: the existing 3.8 page changes its last line from `window.spine = spine` to the
-  registry line (license holder).
+- **3.8 stays as it is**: the 3.8 page already on the wiki ends with `window.spine = spine` and is
+  not edited. The gadget reads 3.8 from `window.spineRuntimes['3.8'] || window.spine`. This is safe
+  because only the 4.1 and 4.2 pages (new pages) use the wrapper and the registry, so nothing else
+  writes `window.spine`. Loaded as `action=raw` on a language wiki, the 3.8 page also leaks its
+  helper globals (`spine`, `__extends`); harmless, since the 4.x pages keep theirs inside the
+  wrapper.
 - **Runtime CSS**: not loaded. The gadget sets `showControls: false`, so the player's own CSS is
   not needed; this avoids clashes between the branches' `.spine-player` rules.
 

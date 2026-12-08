@@ -8,7 +8,8 @@ On `cookierun.wiki` only. Never committed to this repository (constitution I).
 | `MediaWiki:Gadget-spine-runtime-41.js` | branch `4.1`, `spine-ts/spine-player/dist/iife/spine-player.js` (commit pinned when added) |
 | `MediaWiki:Gadget-spine-runtime-42.js` | branch `4.2`, same path (commit pinned when added) |
 
-Each page, in this order:
+The 3.8 page already on the wiki is kept unchanged (`window.spine`, research E4). Each new page
+(4.1, 4.2), in this order:
 
 1. a comment saying the wiki's content license does not apply to this page;
 2. the Spine Runtimes License header;
