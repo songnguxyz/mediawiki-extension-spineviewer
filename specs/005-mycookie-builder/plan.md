@@ -10,7 +10,9 @@ Build on the 004 gadget. The core learns `parts=`, a per-player link fragment an
 combination; a new on-demand page `Gadget-spine-builder.js` adds the builder layout
 (`layout=builder`), part picture grids, Random, Reset, Copy link and Copy wikitext. Pictures are
 drawn in the browser with the player's own WebGL context through a `snapshot` entry added to the
-export page. `Module:Spine` checks the two new parameters on save.
+export page. Players fill the content column (16:9) unless `width=`/`height=` say otherwise, and
+`sets=` adds a Set menu that rebuilds the stage in place. `Module:Spine` checks the new parameters
+on save.
 
 ## Technical Context
 
@@ -76,12 +78,12 @@ specs/005-mycookie-builder/
 ```text
 wiki/
 ├── MediaWiki/
-│   ├── Gadget-spine-core.js       # parts=, link fragment, starting combination, load builder page
+│   ├── Gadget-spine-core.js       # parts=, sets= menu, link fragment, starting combination, load builder page
 │   ├── Gadget-spine-core.css      # builder layout and grid styles
 │   ├── Gadget-spine-builder.js    # NEW: layout, part grids, Random/Reset/Copy (loaded on demand)
 │   ├── Gadget-spine-export.js     # + snapshot(ctx, skinNames, size) for part pictures
 │   └── Gadget-spine-i18n.js       # + spine-builder-* (vi)
-├── Module/Spine.lua               # + parts, layout checks and data attributes
+├── Module/Spine.lua               # + parts, layout, sets, width, height checks; 100%/16:9 box
 └── Template/Spine/doc.wikitext    # + parts, layout
 tests/
 ├── spine.check.js                 # + parseParts, serialiseParts, parseLink, randomPicks (seeded)

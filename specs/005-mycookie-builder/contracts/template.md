@@ -6,8 +6,15 @@ All 004 parameters keep their meaning (constitution II). Two optional parameters
 |---|---|
 | `parts` | comma list of `group/name` skins worn over `default` (data-model Combination) |
 | `layout` | `builder`: large stage left, part grids right (stacked on narrow screens) |
+| `sets` | comma list of extra set folders; adds a Set menu (spec 002 meaning) |
+| `width` | CSS width, `<n>px` or `<n>%`; default 100% of the column (spec 002 meaning) |
+| `height` | `<n>px`; default 16:9 of the width |
 
-Output adds `data-parts=""` and `data-layout=""` to the 004 placeholder.
+`width` and `height` change only the default box (004: fixed 400px square); no page edit is
+needed, which constitution II allows because the parameters were ignored before.
+
+Output adds `data-parts`, `data-layout` and `data-sets` to the 004 placeholder; the `style` becomes
+`width:<width or 100%>;max-width:100%;` plus `height:<height>` or `aspect-ratio:16/9`.
 
 ## Save-time checks (FR-017)
 

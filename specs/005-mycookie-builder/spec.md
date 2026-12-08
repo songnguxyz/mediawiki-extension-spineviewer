@@ -18,6 +18,17 @@ draws nothing. This feature turns that into a builder readers enjoy using and ca
 "Part" below means one skin of a group; "combination" means the chosen part of each group (or
 none).
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: How wide is a player by default? → A: The full width of the content column, 16:9; `width=`
+  (spec 002's parameter, ignored by 004) makes it smaller, `height=` sets another height.
+- Q: How does one player show a character's several sets (default, portrait, costumes)? → A: With
+  spec 002's `sets=` parameter: a Set menu lists the main set and the extra sets; a set downloads
+  only when picked. The store keeps every set of a character, costumes included, as a set folder
+  under that character (`<game>/<type>/<name>/<set>/`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readers dress My Cookie on a builder page (Priority: P1)
@@ -91,7 +102,52 @@ see the starting outfit again.
 
 ---
 
+### User Story 4 - One player for all of a character's sets (Priority: P2)
+
+An editor writes `{{Spine|Boucheael|ingame|sets=portrait, acquire 05, costume Moonlight}}`. Readers
+get one full-width player with a Set menu; picking a set loads it in the same player, with its own
+animations and skins.
+
+**Why this priority**: character pages show costumes and portraits without one player each.
+
+**Independent Test**: on a sandbox with that call, load the player, switch through every set and
+check each plays; check the network shows a set downloaded only when picked.
+
+**Acceptance Scenarios**:
+
+1. **Given** a player with `sets=`, **When** it loads, **Then** a Set menu lists the main set then
+   the extra sets in the written order, and only the main set is downloaded.
+2. **Given** a loaded player, **When** the reader picks another set, **Then** it replaces the
+   stage in place, keeping speed, loop, zoom and background; animation and skin reset to that
+   set's defaults.
+3. **Given** sets of different Spine versions, **When** the reader switches between them, **Then**
+   each plays with its own runtime.
+4. **Given** a set in `sets=` that is missing from the store, **When** it is picked, **Then** the
+   004 "file not found" message shows in the player with the Set menu still usable.
+
+---
+
+### User Story 5 - Players use the page width (Priority: P2)
+
+A player fills the content column by default (16:9), so animations are not squeezed into 400px.
+
+**Independent Test**: a page with `{{Spine|…}}` on a wide screen and on a phone: the player spans
+the column in both, with no sideways scrolling; `width=400px` gives the old size.
+
+**Acceptance Scenarios**:
+
+1. **Given** no `width=`, **When** the page renders, **Then** the placeholder (fallback included)
+   is as wide as the content column with a 16:9 box, so the page does not jump when it loads.
+2. **Given** `width=400px` (or `60%`) and/or `height=300px`, **When** the page renders, **Then** the
+   player uses those sizes, never wider than the column.
+
+---
+
 ### Edge Cases
+
+- `sets=` repeats the main set or a set twice: duplicates are dropped.
+- Switching set while a set is still loading: the last pick wins; earlier downloads are discarded.
+- `sets=` on the builder: the Set menu shows; each set gets its own part grids and combination.
 
 - `parts=` or a link names a part that the set does not have: that entry is dropped with a
   console warning, as 004 does for unknown animations and skins; the rest still apply.
@@ -154,11 +210,23 @@ see the starting outfit again.
 - **FR-015**: "Reset" MUST restore the starting combination (from `parts=`/link, else `default`
   alone).
 
+**Size and sets**
+
+- **FR-018**: Without `width=`, a player MUST be as wide as the content column with a 16:9 box;
+  `width=` (CSS length in `px` or `%`) and `height=` (`px`) MUST override it, never exceeding the
+  column. The size MUST apply before the player loads (fallback and "Load SpineViewer" included).
+- **FR-019**: `sets=` (comma list of set folder names, folder-name rule) MUST add a Set menu
+  listing the main set then those sets; duplicates dropped. A set MUST download only when picked.
+- **FR-020**: Picking a set MUST rebuild the stage in place with that set's runtime, keeping
+  speed, loop, zoom and background; animation, skin and parts reset to the set's start values
+  (`animation=`, `skin=`, `parts=` apply to the main set only).
+- **FR-021**: A link (FR-010) and copied wikitext (FR-011) MUST name the set shown.
+
 **Kept from 004**
 
 - **FR-016**: Click-to-load, `preload=`, allowlist, retry, reduced motion, pausing off screen and
   the license link MUST behave as in 004; the builder adds no request before the reader loads.
-- **FR-017**: `parts=` and `layout=` MUST be checked on save by `Module:Spine` (each entry a valid
+- **FR-017**: `parts=`, `layout=`, `sets=`, `width=` and `height=` MUST be checked on save by `Module:Spine` (each entry a valid
   `group/name` of folder-rule names; `layout` only `builder`), putting the page in the broken
   players category otherwise.
 
@@ -166,6 +234,8 @@ see the starting outfit again.
 
 - **Part**: one skin named `group/name`; belongs to one group.
 - **Group**: the text before the last `/` of a part name; holds parts and "None".
+- **Set list**: the main set (`2`) followed by `sets=`; each set is one folder with its own
+  skeleton, atlas, textures and Spine version.
 - **Combination**: at most one part per group, merged over `default`; written as a comma list in
   group order, used by `parts=`, links and copied wikitext.
 
@@ -180,6 +250,8 @@ see the starting outfit again.
 - **SC-004**: 100% of combinations copied as a link or wikitext reopen with exactly the same parts.
 - **SC-005**: A page without a player, or with an unloaded builder, makes no store or runtime
   request (as 004).
+- **SC-007**: Switching set shows the new set within 3 seconds after its files are downloaded,
+  and a page with `sets=` downloads nothing for sets that are never picked.
 - **SC-006**: Every builder control can be operated with the keyboard alone.
 
 ## Assumptions
@@ -195,6 +267,7 @@ see the starting outfit again.
 
 ## Dependencies
 
+- The store keeps costumes as set folders of their character (to agree with store owners).
 - Spec 004 gadget (store, runtimes, group skin pickers, exports) deployed on `cookierun.wiki`.
 - `Module:Spine` and `Template:Spine` from 004.
 

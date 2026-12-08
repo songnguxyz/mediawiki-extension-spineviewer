@@ -59,3 +59,19 @@
 - **Decision**: `navigator.clipboard.writeText`; on rejection or absence, a read-only `<textarea>`
   in the builder panel with the text selected and a "Copy by hand" note.
 - **Rationale**: FR-012; no `execCommand` (deprecated).
+
+## R7. Set switching (`sets=`)
+
+- **Decision**: the Set menu calls the 004 `start()` path for the picked set inside the same
+  placeholder (stop the old player with its adapter, new stage, same controls state carried in
+  the state object). The store list, runtime and fetch caches are shared, so going back to a set
+  is instant. A pick while loading cancels the earlier one by a per-placeholder counter.
+- **Rationale**: one code path for every set and version; no runtime mixing (004 T063).
+- **Alternatives**: one hidden player per set (memory, several WebGL contexts).
+
+## R8. Default size
+
+- **Decision**: `Module:Spine` writes `width:100%;max-width:100%;aspect-ratio:16/9` unless
+  `width=`/`height=` are given (px or %, checked on save). Full screen and zoom are unchanged.
+- **Rationale**: size is known before JavaScript runs, so the page does not jump (FR-018);
+  stage fitting already follows the box.
