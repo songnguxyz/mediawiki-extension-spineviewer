@@ -136,3 +136,23 @@ not the wiki's admins'.
 
 - **Decision**: accessible name = `<name> – <set>` (`GingerBrave – default`); for full URLs, the
   skeleton file name without extension. The current animation is appended as today.
+
+## E13. Message packs (FR-014d)
+
+- **Decision**: the core holds the English text of every key (contracts/messages.md) and reads a
+  translation with `mw.messages.get(key)` first. Each language wiki has a local page
+  `MediaWiki:Gadget-spine-i18n.js` holding only `mw.messages.set({ 'spine-load': '…', … })` for its
+  language, loaded with the loader in the same gadget (`spine…|spine.js|spine-i18n.js`). The home
+  wiki needs none. A key with no translation shows the English text.
+- **Rationale**: no fetch, no JSON parsing, works on any wiki; adding a language is one local page.
+
+## E14. Click to load (FR-003, `preload=`)
+
+- **Decision**: every placeholder gets a "Load SpineViewer" button. A click starts the player at
+  once. With `data-preload="1"` (set by `Module:Spine` when `preload=` is a `{{Yesno}}` yes value)
+  the IntersectionObserver starts it when it comes near the viewport, as before. The mobile-only
+  "Load animation" button is replaced by this one.
+- **Retry (FR-014c)**: errors carry a `retry` flag; the box then shows a "Retry" button that
+  deletes the failed URLs from the fetch cache (and a failed store list or runtime load) and calls
+  `start` again.
+

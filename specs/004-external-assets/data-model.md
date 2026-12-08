@@ -38,6 +38,10 @@ Either:
 - **URL form**: `skeleton=` and `atlas=`, both absolute `https://` URLs on an allowed host; used
   together and never with `1`. `.json` at the end of the skeleton URL selects the JSON loader.
 
+Both forms: `preload` is yes when its trimmed, lower-cased value is one of `yes`, `y`, `true`,
+`t`, `on`, `1` (as `{{Yesno}}`); anything else, or absent, is no. The placeholder carries
+`data-preload="1"` for yes and `data-preload=""` otherwise.
+
 ## Texture pages
 
 - Names come from the atlas (`atlasPages`, unchanged from today).

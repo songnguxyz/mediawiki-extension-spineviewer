@@ -112,6 +112,23 @@ Pure functions in `wiki/MediaWiki/Gadget-spine-core.js`, exported through `spine
 
 ---
 
+## Phase 8: Clarifications 2026-12-08 (click to load, retry, message packs)
+
+**Goal**: players load only on click unless `preload=` is yes; temporary failures offer Retry;
+buttons and messages follow the wiki's language.
+
+**Independent test**: quickstart steps 2 (click), 4 (preload), 8 (retry), 11 (vi messages).
+
+- [ ] T039 [P] Add `preload` to `p.main` in `wiki/Module/Spine.lua` per data-model.md Set address (`preload` yes values → `data-preload="1"`), with cases in `tests/spine.check.lua` (`yes`, `Y`, ` true `, `1`, `on` → yes; `no`, `0`, `false`, empty, `maybe` → no)
+- [ ] T040 Add `msg(key, …)` in `wiki/MediaWiki/Gadget-spine-core.js`: English table of contracts/messages.md, `mw.messages.get(key)` first, `$1`/`$2` substitution; route every player string through it (research E13); pure `fillMsg(text, args)` exported with asserts in `tests/spine.check.js`
+- [ ] T041 Replace the mobile-only "Load animation" button with a "Load SpineViewer" button on every placeholder in `wiki/MediaWiki/Gadget-spine-core.js`; the IntersectionObserver starts a player only when `data-preload="1"` (research E14, FR-003); reduced-motion and pausing off-screen unchanged
+- [ ] T042 Add Retry in `wiki/MediaWiki/Gadget-spine-core.js` per FR-014c and contracts/messages.md Retry column: errors carry `retry`; `showError` adds the "Retry" button; a click drops the failed URLs from the fetch cache (and a failed store-list or runtime promise) and calls `start` again
+- [ ] T043 [P] Add the Vietnamese message pack `wiki/MediaWiki/Gadget-spine-i18n.js` (every key of contracts/messages.md) and change the `spine` line of `wiki/MediaWiki/Gadgets-definition.txt` on language wikis to `…|spine.js|spine-i18n.js` (home wiki keeps `spine.js` only)
+- [ ] T044 [P] Document `preload=`, click to load, Retry and the message pack in `wiki/Template/Spine/doc.wikitext`, `wiki/MediaWiki/Gadget-spine` and `README.md`; add quickstart step 11 (vi messages) and click/preload checks to steps 2 and 4 in `specs/004-external-assets/quickstart.md`
+- [ ] T045 Run quickstart steps 2, 4, 8, 11 on the live wikis and record results in `specs/004-external-assets/checklists/quickstart.md`
+
+---
+
 ## Dependencies & Execution Order
 
 - Phase 1 → Phase 2 → US1 (MVP) → US2, US3, US4 in any order (all edit `Gadget-spine-core.js`, so run them one after another) → Polish.
@@ -124,6 +141,7 @@ Pure functions in `wiki/MediaWiki/Gadget-spine-core.js`, exported through `spine
 - Phase 2: T004–T009 touch the same file; write them in sequence, but T010 can be written alongside.
 - US1: T016, T017, T018, T022, T023 in parallel with T019–T021.
 - US2: T025 with T026. US3: T029, T030 with T031. US4: T034 with T033.
+- Phase 8: T039, T043, T044 in parallel with T040 → T041 → T042 (same file).
 
 ## Implementation Strategy
 

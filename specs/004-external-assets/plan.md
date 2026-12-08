@@ -82,6 +82,7 @@ wiki/
 │   ├── Gadget-spine-core.js          # was Gadget-spine.js: viewer, now store-based
 │   ├── Gadget-spine-core.css         # was Gadget-spine.css
 │   ├── Gadget-spine-sources.json     # example store list (no real hosts, owners or credentials)
+│   ├── Gadget-spine-i18n.js          # message pack, one per language wiki (vi example; research E13)
 │   └── Spine-runtimes-license-*.wikitext
 ├── Module/
 │   └── Spine.lua                     # NEW: name/URL checks, placeholder, category

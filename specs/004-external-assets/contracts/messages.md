@@ -1,21 +1,30 @@
-# Contract: player messages (FR-021)
+# Contract: player messages (FR-021, FR-014c, FR-014d)
 
-One line in the player box, English (the gadget is not localised today).
+One line in the player box. Each message has a key; English is built into the core, and a
+wiki's message pack (`MediaWiki:Gadget-spine-i18n.js`, research E13) may translate any key.
+`$1` is the value in angle brackets. **Retry** = the box also shows the "Retry" button (FR-014c).
 
-| Cause | Message |
-|---|---|
-| store list missing or invalid | `Spine viewer: the store list is broken.` |
-| home wiki unreachable (language wikis) | `Spine viewer is unavailable right now.` |
-| name, set or type breaks the rule | `Bad Spine name: <value>` |
-| `game=` not on the store list | `Unknown game: <code>` |
-| no `game=` and no usable default | `No default game is set.` |
-| URL not HTTPS or host not listed | `Host not allowed: <host>` |
-| HTTP 404 | `File not found: <file name>` |
-| other HTTP error | `Store error <status>: <file name>` |
-| fetch rejected (CORS or network) | `Store refused cross-site access or is unreachable: <host>` |
-| redirect | `Store redirected the request: <file name>` |
-| over 20 s | `Timed out loading <file name>` |
-| bad texture name in atlas | `Bad texture name in atlas: <name>` |
-| version not 3.8/4.1/4.2 | `Unsupported Spine version <version>` |
-| skeleton has no readable version | `Not a Spine skeleton` |
-| player error | the player's own message |
+| Key | Cause | English | Retry |
+|---|---|---|---|
+| `spine-load` | button on every player (FR-003) | `Load SpineViewer` | |
+| `spine-retry` | retry button | `Retry` | |
+| `spine-loading` | while loading | `Loading…` | |
+| `spine-sources-broken` | store list missing or invalid | `Spine viewer: the store list is broken.` | |
+| `spine-unavailable` | home wiki, store list or runtime unreachable | `Spine viewer is unavailable right now.` | yes |
+| `spine-bad-name` | name, set or type breaks the rule | `Bad Spine name: $1` | |
+| `spine-unknown-game` | `game=` not on the store list | `Unknown game: $1` | |
+| `spine-no-default` | no `game=` and no usable default | `No default game is set.` | |
+| `spine-host` | URL not HTTPS or host not listed | `Host not allowed: $1` | |
+| `spine-not-found` | HTTP 404 | `File not found: $1` | |
+| `spine-store-error` | other HTTP error (`$1` status, `$2` file) | `Store error $1: $2` | 5xx only |
+| `spine-cors` | fetch rejected (CORS or network) | `Store refused cross-site access or is unreachable: $1` | yes |
+| `spine-redirect` | redirect | `Store redirected the request: $1` | |
+| `spine-timeout` | over 20 s | `Timed out loading $1` | yes |
+| `spine-bad-texture` | bad texture name in atlas | `Bad texture name in atlas: $1` | |
+| `spine-version` | version not 3.8/4.1/4.2 | `Unsupported Spine version $1` | |
+| `spine-not-spine` | skeleton has no readable version | `Not a Spine skeleton` | |
+| — | player error | the player's own message | |
+
+Other control labels (Play, Pause, Animation, Skin, Open files from computer, Spine Runtimes
+License) also go through the same lookup with keys `spine-play`, `spine-pause`,
+`spine-animation`, `spine-skin`, `spine-open-local`, `spine-license`.
