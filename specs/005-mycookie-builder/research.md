@@ -34,8 +34,9 @@
 
 - **Decision**: URL fragment `#spine-<n>=<set>:<parts>` where `<n>` is the 1-based index of the
   player on the page, `<set>` the set folder and `<parts>` the comma list, each part
-  `encodeURIComponent`-ed. The core reads it on start of player `<n>`; when the set differs from
-  the placeholder's, the link is ignored with a console warning (no set switching in 004/005).
+  `encodeURIComponent`-ed. The core reads it on start of player `<n>`; when the set is in the
+  player's set list (main set and `sets=`), that set is opened with the parts; otherwise the link is
+  ignored with a console warning.
 - **Rationale**: a fragment never reaches the server or CDN cache (no Varnish variant, no parser
   cache split) and needs no wiki change; the index lets several builders share a page.
 - **Alternatives**: query parameter (bypasses or splits page cache); `Special:` page (needs an
