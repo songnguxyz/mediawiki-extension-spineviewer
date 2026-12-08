@@ -1058,6 +1058,11 @@ if ( typeof mw !== 'undefined' ) {
 				backgroundColor: '#00000000',
 				premultipliedAlpha: pma,
 				success( player ) {
+					// Straight-alpha sets blend with (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) for alpha too, which leaves a²
+					// in the canvas; the page composites it as premultiplied, so soft edges turn into a light halo.
+					// Blend alpha with (ONE, ONE_MINUS_SRC_ALPHA) in every mode: right for straight and PMA sets alike.
+					const gl = player.context.gl;
+					gl.blendFunc = ( src, dst ) => gl.blendFuncSeparate( src, dst, gl.ONE, gl.ONE_MINUS_SRC_ALPHA );
 					const s = { el, stage, player, branch, entry, label, pma, loop: true, speed: 1, view: FITTED,
 						inView: seen.get( el ) !== false, userPaused: false, sysPaused: false };
 					const data = player.skeleton.data;
