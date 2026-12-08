@@ -61,11 +61,11 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 
 **Independent test**: copy link → private window → same parts; copy wikitext → preview → same parts in a normal player.
 
-- [ ] T018 [P] [US2] Add asserts to `tests/spine.check.js` for `parseLink(hash)` → `[{ n, set, parts }]` and `linkFor(n, set, partsText)` round-trip, per data-model.md Builder link
-- [ ] T019 [US2] Implement `parseLink` and `linkFor` in `spineHelpers` of `wiki/MediaWiki/Gadget-spine-core.js`; on start of player `n` apply a matching fragment over everything else (precedence of FR-016), open the linked set when it is in the set list (main + `sets=`), else warn and ignore (research R3)
-- [ ] T020 [US2] "Copy link" and "Copy wikitext" buttons (contracts/template.md Copied wikitext; FR-010, FR-011, FR-020) with `navigator.clipboard.writeText`, fallback read-only selected textarea (FR-012, research R6), confirmation `spine-builder-copied`, in `wiki/MediaWiki/Gadget-spine-builder.js`
-- [ ] T021 [P] [US2] Add `spine-builder-copy-link`, `spine-builder-copy-wikitext`, `spine-builder-copied`, `spine-builder-copy-manual` to the EN table and `wiki/MediaWiki/Gadget-spine-i18n.js`
-- [ ] T022 [P] [US2] Document `parts` and `layout` (with an example builder call) in `wiki/Template/Spine/doc.wikitext`
+- [X] T018 [P] [US2] Add asserts to `tests/spine.check.js` for `parseLink(hash)` → `[{ n, set, parts }]` and `linkFor(n, set, partsText)` round-trip, per data-model.md Builder link
+- [X] T019 [US2] Implement `parseLink` and `linkFor` in `spineHelpers` of `wiki/MediaWiki/Gadget-spine-core.js`; on start of player `n` apply a matching fragment over everything else (precedence of FR-016), open the linked set when it is in the set list (main + `sets=`), else warn and ignore (research R3)
+- [X] T020 [US2] "Copy link" and "Copy wikitext" buttons (contracts/template.md Copied wikitext; FR-010, FR-011, FR-020) with `navigator.clipboard.writeText`, fallback read-only selected textarea (FR-012, research R6), confirmation `spine-builder-copied`, in `wiki/MediaWiki/Gadget-spine-builder.js`
+- [X] T021 [P] [US2] Add `spine-builder-copy-link`, `spine-builder-copy-wikitext`, `spine-builder-copied`, `spine-builder-copy-manual` to the EN table and `wiki/MediaWiki/Gadget-spine-i18n.js`
+- [X] T022 [P] [US2] Document `parts` and `layout` (with an example builder call) in `wiki/Template/Spine/doc.wikitext`
 
 ---
 

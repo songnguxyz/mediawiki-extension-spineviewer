@@ -483,3 +483,20 @@
 	overflow: hidden;
 	clip-path: inset( 50% );
 }
+
+.spine-builder__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	margin-block-end: 12px;
+}
+
+.spine-builder__manual {
+	margin-block-end: 12px;
+}
+
+.spine-builder__manual textarea {
+	box-sizing: border-box;
+	width: 100%;
+}

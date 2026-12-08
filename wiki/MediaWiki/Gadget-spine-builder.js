@@ -96,9 +96,56 @@
 			} );
 		}
 
+		// Copy link / Copy wikitext (FR-010 to FR-012, FR-020): the clipboard, else the text shown selected for hand copying.
+		const status = make( 'span', 'spine-builder__status' );
+		status.setAttribute( 'role', 'status' );
+		const manual = make( 'div', 'spine-builder__manual' );
+		manual.hidden = true;
+		let timer = 0;
+		function copy( text ) {
+			const say = ( words ) => {
+				status.textContent = words;
+				clearTimeout( timer );
+				timer = setTimeout( () => { status.textContent = ''; }, 3000 );
+			};
+			const byHand = () => {
+				const box = make( 'textarea', 'cdx-text-input__input' );
+				const label = make( 'label', '', msg( 'spine-builder-copy-manual' ) );
+				box.readOnly = true;
+				box.rows = 3;
+				box.value = text;
+				box.id = `spine-builder-manual-${ s.n }`;
+				label.htmlFor = box.id;
+				manual.replaceChildren( label, box );
+				manual.hidden = false;
+				box.focus();
+				box.select();
+			};
+			manual.hidden = true;
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				navigator.clipboard.writeText( text ).then( () => say( msg( 'spine-builder-copied' ) ), byHand );
+			} else {
+				byHand();
+			}
+		}
+		const partsText = () => helpers.serialiseParts( s.groups, s.picks );
+		const d = el.dataset;
+		const linkText = () => location.href.split( '#' )[ 0 ] + helpers.linkFor( s.n, s.set || 'default', partsText() );
+		const wikiText = () => `{{Spine|${ [ d.name, s.set || 'default', d.game && `game=${ d.game }`, d.type && `type=${ d.type }`,
+			partsText() && `parts=${ partsText() }` ].filter( Boolean ).join( '|' ) }}}`;
+		const bar = make( 'div', 'spine-builder__bar' );
+		const button = ( key, onclick ) => {
+			const b = make( 'button', 'cdx-button', msg( key ) );
+			b.type = 'button';
+			b.addEventListener( 'click', onclick );
+			return b;
+		};
+		bar.append( button( 'spine-builder-copy-link', () => copy( linkText() ) ),
+			button( 'spine-builder-copy-wikitext', () => copy( wikiText() ) ), status );
+
 		const sections = new Map(); // section -> grid, for the observer
 		const heading = make( 'h2', 'spine-builder__title', msg( 'spine-builder-groups' ) );
-		side.append( heading );
+		side.append( heading, bar, manual );
 		for ( const group of s.groups ) {
 			// "default" is the base under every combination: no tile of its own
 			const skins = group.skins.filter( ( k ) => k.value !== 'default' );

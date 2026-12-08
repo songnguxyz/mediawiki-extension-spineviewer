@@ -20,6 +20,10 @@ Plays a Spine animation stored in an external store listed on the wiki. The play
 |-
 | <code>skin</code> || No || Skin on load.
 |-
+| <code>parts</code> || No || Comma-separated <code>group/name</code> skins of a dress-up character such as My Cookie, worn over <code>default</code> (at most 32; one per group, the last wins; <code>skin</code> is applied first). Unknown names are ignored.
+|-
+| <code>layout</code> || No || <code>builder</code>: a large stage on the left and the part groups on the right (stacked on narrow screens), with a picture for each part, Random, Reset, Copy link and Copy wikitext. Needs a character with <code>group/name</code> skins.
+|-
 | <code>width</code> || No || Width of the player: <code>&lt;n&gt;px</code> or <code>&lt;n&gt;%</code>. Default <code>100%</code> (the full width of the column), never wider than the column.
 |-
 | <code>height</code> || No || Height of the player: <code>&lt;n&gt;px</code>. Default: 16:9 of the width.
@@ -39,6 +43,8 @@ Name, set and type: letters, digits, space, <code>_</code>, <code>-</code> and <
 {{Spine|GingerBrave|acquire 05|type=cookies|animation=idle}}
 {{Spine|GingerBrave|game=Crob}}
 {{Spine|GingerBrave|width=400px}}
+{{Spine|My Cookie|lobby|game=Crob|type=mycookie|parts=hair/hair_0016,eye/eye_0002}}
+{{Spine|My Cookie|lobby|game=Crob|type=mycookie|layout=builder}}
 {{Spine|skeleton=https://assets.example.org/x/x.skel|atlas=https://assets.example.org/x/x.atlas}}
 </pre>
 

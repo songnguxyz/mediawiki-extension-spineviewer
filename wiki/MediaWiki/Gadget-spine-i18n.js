@@ -63,5 +63,11 @@ mw.messages.set( {
 	'spine-set': 'Bộ',
 	'spine-builder-groups': 'Bộ phận',
 	'spine-builder-none': 'Không có',
-	'spine-builder-unavailable': 'Không tải được trình dựng.'
+	'spine-builder-unavailable': 'Không tải được trình dựng.',
+	'spine-builder-copy-link': 'Sao chép liên kết',
+	'spine-builder-copy-wikitext': 'Sao chép mã wiki',
+	'spine-builder-copied': 'Đã sao chép.',
+	'spine-builder-copy-manual': 'Hãy tự sao chép đoạn này:',
+	'spine-builder-random': 'Ngẫu nhiên',
+	'spine-builder-reset': 'Đặt lại'
 } );
