@@ -14,6 +14,7 @@ between the gadget and the extension (constitution II). The template calls `Modu
 | `animations` | comma list: the clips offered, in this order |
 | `skin` | skin to start with |
 | `fallback` | an image on the wiki shown without JavaScript or WebGL |
+| `preload` | default `false`: the reader clicks "Load SpineViewer"; a `{{Yesno}}` yes value (`yes`, `y`, `true`, `t`, `on`, `1`, any case) loads near the viewport |
 
 No parameter states a Spine version. Parameters of spec 002 that the gadget does not use
 (`sets`, `controls`, `width`, `height`, `background`, `version`) are accepted and ignored.
@@ -23,7 +24,7 @@ No parameter states a Spine version. Parameters of spec 002 that the gadget does
 ```html
 <div class="spine-player-placeholder" data-name="GingerBrave" data-set="default" data-game=""
      data-type="cookies" data-skeleton="" data-atlas="" data-animation="" data-animations=""
-     data-skin="" style="width:400px;max-width:100%;aspect-ratio:1/1">[fallback image or notice]</div>
+     data-skin="" data-preload="" style="width:400px;max-width:100%;aspect-ratio:1/1">[fallback image or notice]</div>
 ```
 
 ## Save-time checks (FR-022)

@@ -38,6 +38,21 @@
   Owners and contacts are not in the store list; they go on the template's documentation page.
 - Q: Which language subdomains are supported? → A: Only `vi.cookierun.wiki` exists today, but
   every subdomain of `cookierun.wiki` must work without a code change.
+- Q: How many players load on their own? → A: None by default. Every player shows a "Load
+  SpineViewer" button and loads only when clicked. A new optional parameter `preload=` (default
+  `false`) makes a block load on its own when it comes near the viewport; any value that
+  `{{Yesno}}` reads as yes (`yes`, `y`, `true`, `t`, `on`, `1`) turns it on. Typical pages hold one
+  or two players; collection and help pages may hold many, still click-to-load unless set.
+- Q: Exports come named like `cookie0679_acquire_05.skel`; how are they named in the store? → A:
+  The skeleton and atlas are renamed to `<set>.skel` (or `<set>.json`) and `<set>.atlas` when put
+  in the store; texture images keep the names the atlas gives them.
+- Q: Can a reader retry after a temporary failure? → A: Yes. A timeout, a network or CORS
+  failure, a store error (5xx) or "viewer unavailable" shows a "Retry" button; it forgets the
+  failed downloads and loads again. Permanent errors (bad name, host not allowed, file not found,
+  unsupported version, bad texture name) show no button.
+- Q: In which language are the player's buttons and messages? → A: The wiki's content language.
+  English is built into the core; each language wiki carries its own message pack (English plus
+  its language) as a local page next to the loader. A missing translation falls back to English.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -143,13 +158,19 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 - `game=` names a code that is not on the store list: "Unknown game" in the player box.
 - An atlas names a texture page whose URL would leave the set's folder or host: refused.
 - The skeleton exists but the atlas or a texture returns 404: the player names the missing file.
+- A set was put in the store without renaming (`cookie0679_acquire_05.skel` instead of
+  `<set>.skel`): "File not found" names the expected `<set>.skel`/`<set>.json`, so the store owner
+  sees what to rename.
 - A redirect sends a request to a host that is not listed: the player treats it as a failure.
 - The wiki's Content Security Policy blocks the store: nothing can be fixed in the gadget; this is
   checked before building (see Dependencies).
 - The store is slow or down: the player shows a loading state, then a timeout message; the rest
-  of the page is unaffected.
+  of the page is unaffected. The message has a "Retry" button (FR-014c).
 - The same set appears several times on one page: its files are downloaded once.
 - Mobile and reduced motion behave as in the current gadget (no autoplay with reduced motion).
+- A page with many players (a collection or help page): nothing loads until a reader clicks, so
+  the browser's limit on live WebGL canvases is reached only by readers who load many players
+  themselves.
 - The skeleton was exported with a version other than 3.8, 4.1 or 4.2: "Unsupported Spine version
   <version>"; no other runtime is tried.
 - Neither `<set>.skel` nor `<set>.json` exists: the player names the missing file.
@@ -175,7 +196,9 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
   without opting in through Preferences.
 - **FR-002**: A page without a player MUST cause no runtime download and no request to any
   external store.
-- **FR-003**: A player MUST request external files only when it comes near the viewport.
+- **FR-003**: A player MUST request external files only after the reader clicks its "Load
+  SpineViewer" button, or, with `preload=` set to a yes value, when it comes near the viewport.
+  Without `preload=` (or with a value that is not yes), nothing loads on its own.
 - **FR-004**: Readers without JavaScript or WebGL MUST see the fallback image (if given) or a
   short text notice.
 
@@ -213,12 +236,18 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 
 - **FR-014**: The runtimes for Spine 3.8, 4.1 and 4.2 and the viewer code MUST be served by
   `cookierun.wiki`; language wikis load them from there. No external CDN.
-- **FR-014a**: A language wiki MUST hold only a loader, the template, its module and its
+- **FR-014a**: A language wiki MUST hold only a loader, its message pack (FR-014d), the template, its module and its
   documentation; editing the viewer,
   runtimes or store list on `cookierun.wiki` MUST take effect on every language wiki with no edit
   on the language wiki.
 - **FR-014b**: If `cookierun.wiki` cannot be reached, players on a language wiki MUST show a
   one-line "viewer unavailable" message; the rest of the page is unaffected.
+- **FR-014c**: Temporary failures (timeout, network or CORS failure, store 5xx, runtime or store
+  list unreachable) MUST show a "Retry" button that discards those failed downloads and starts
+  the player again; permanent failures MUST NOT show it.
+- **FR-014d**: The player's buttons and messages MUST use the wiki's content language, from a
+  message pack kept on that wiki (English plus its language); any message without a translation
+  MUST be shown in English. Adding a language wiki MUST need no change to the core.
 - **FR-015**: Each player MUST pick the runtime from the version recorded in the skeleton. Editors
   never state a version (constitution II).
 - **FR-016**: A page MUST download only the runtimes its players need, each at most once.
@@ -229,7 +258,7 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 **Behaviour kept from the current gadget**
 
 - **FR-019**: `animation=`, `animations=`, `skin=` and `fallback=` MUST keep their current meaning.
-- **FR-020**: The play/pause controls, pausing off-screen, the mobile "Load animation" button,
+- **FR-020**: The play/pause controls, pausing off-screen, the "Load SpineViewer" button (now on every device),
   "Open files from computer" and the reduced-motion rule MUST work as they do now.
 
 **Failures**
@@ -272,7 +301,8 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 ### Measurable Outcomes
 
 - **SC-001**: A logged-out reader sees the first frame of an animation within 3 seconds of
-  scrolling to it on a normal broadband connection.
+  clicking "Load SpineViewer" (or of scrolling to a `preload=yes` player) on a normal broadband
+  connection.
 - **SC-002**: A page without a player sends 0 requests to any external store and loads 0 bytes of
   runtime code.
 - **SC-003**: 100% of test URLs on hosts that are not listed are refused with no network request
