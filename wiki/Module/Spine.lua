@@ -1,0 +1,74 @@
+-- Module:Spine: checks the arguments of {{Spine}} and emits the player placeholder.
+-- Folder name rule and cases: specs/004-external-assets/contracts/template.md
+local p = {}
+
+local function trim( s )
+	return ( tostring( s or '' ):gsub( '^%s+', '' ):gsub( '%s+$', '' ) )
+end
+
+-- ponytail: Lua patterns have no alternation, so the rule is two classes (first char, rest).
+local function folderOk( s )
+	return s:match( '^[A-Za-z0-9_%- ][A-Za-z0-9_%-%. ]*$' ) ~= nil
+end
+
+-- Returns nil when the arguments are fine, else an error message.
+function p._check( args )
+	local name, set, typ, game = trim( args[1] ), trim( args[2] ), trim( args.type ), trim( args.game )
+	local skel, atlas = trim( args.skeleton ), trim( args.atlas )
+	if name == '' then
+		if skel == '' or atlas == '' then
+			return 'give a name, or both skeleton= and atlas='
+		end
+	elseif skel ~= '' or atlas ~= '' then
+		return 'a name cannot be combined with skeleton= or atlas='
+	elseif not folderOk( name ) then
+		return 'bad name: ' .. name
+	end
+	if set ~= '' and not folderOk( set ) then
+		return 'bad set: ' .. set
+	end
+	if typ ~= '' and not folderOk( typ ) then
+		return 'bad type: ' .. typ
+	end
+	if game ~= '' and not game:match( '^[A-Z][a-z]+$' ) then
+		return 'bad game: ' .. game
+	end
+	if ( skel ~= '' and skel:sub( 1, 8 ) ~= 'https://' ) or ( atlas ~= '' and atlas:sub( 1, 8 ) ~= 'https://' ) then
+		return 'skeleton and atlas must start with https://'
+	end
+	return nil
+end
+
+local function esc( s )
+	return ( s:gsub( '&', '&amp;' ):gsub( '<', '&lt;' ):gsub( '>', '&gt;' ):gsub( '"', '&quot;' ) )
+end
+
+function p.main( frame )
+	local args = frame:getParent().args
+	local err = p._check( args )
+	if err then
+		return '<strong class="error">Spine: ' .. esc( err ) .. '</strong>[[Category:Pages with broken Spine players]]'
+	end
+	local set = trim( args[2] )
+	if set == '' then
+		set = 'default'
+	end
+	local inner = 'Animated preview needs JavaScript and WebGL.'
+	local fb = trim( args.fallback )
+	if fb ~= '' and not fb:find( '[%[%]|{}<>]' ) then
+		inner = '[[File:' .. fb .. '|link=|frameless]]'
+	end
+	local out = {}
+	for _, kv in ipairs( {
+		{ 'name', trim( args[1] ) }, { 'set', set }, { 'game', trim( args.game ) },
+		{ 'type', trim( args.type ) }, { 'skeleton', trim( args.skeleton ) },
+		{ 'atlas', trim( args.atlas ) }, { 'animation', trim( args.animation ) },
+		{ 'animations', trim( args.animations ) }, { 'skin', trim( args.skin ) },
+	} ) do
+		out[#out + 1] = 'data-' .. kv[1] .. '="' .. esc( kv[2] ) .. '"'
+	end
+	return '<div class="spine-player-placeholder" ' .. table.concat( out, ' ' ) ..
+		' style="width:400px;max-width:100%;aspect-ratio:1/1">' .. inner .. '</div>'
+end
+
+return p

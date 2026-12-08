@@ -1,0 +1,1 @@
+Loader of the Spine viewer, enabled for all readers on every wiki. It does nothing on pages without a Spine player; otherwise it loads the viewer ([[MediaWiki:Gadget-spine-core.js]]) from cookierun.wiki. The same file is used on every wiki.

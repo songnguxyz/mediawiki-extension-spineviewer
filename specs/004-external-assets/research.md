@@ -40,17 +40,14 @@ not the wiki's admins'.
 
 ## E4. Several runtimes on one page (FR-016, FR-017)
 
-- **Decision**: one hidden gadget per branch (`spine-runtime-38`, `-41`, `-42`). Each runtime page,
-  written by the license holder, ends with
-  `(window.spineRuntimes = window.spineRuntimes || {})['4.2'] = spine;` and the whole page is wrapped
-  in a function so its `var spine` never becomes a global. The gadget reads only
-  `window.spineRuntimes[branch]` (constitution I: one registry entry).
-- **3.8 stays as it is**: the 3.8 page already on the wiki ends with `window.spine = spine` and is
-  not edited. The gadget reads 3.8 from `window.spineRuntimes['3.8'] || window.spine`. This is safe
-  because only the 4.1 and 4.2 pages (new pages) use the wrapper and the registry, so nothing else
-  writes `window.spine`. Loaded as `action=raw` on a language wiki, the 3.8 page also leaks its
-  helper globals (`spine`, `__extends`); harmless, since the 4.x pages keep theirs inside the
-  wrapper.
+- **Decision** (matches the pages already on the wiki): one plain page per branch,
+  `MediaWiki:Spine-runtime-3.8.js`, `-4.1.js`, `-4.2.js`, written by the license holder. Each ends
+  with `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<release>' };`
+  (releases today: `3.8-8b4844b`, `4.1.55`, `4.2.120`). The core creates `mw.spine.runtimes` before
+  loading a page and reads only `mw.spine.runtimes[branch]` (constitution I: one registry entry).
+  The pages are not gadgets; the core loads them with `action=raw` on every wiki, home included.
+- **Globals**: each page also leaves a global `spine` (and 3.8 its helpers); the last loaded wins,
+  which is harmless because the core keeps the reference from the registry entry.
 - **Runtime CSS**: not loaded. The gadget sets `showControls: false`, so the player's own CSS is
   not needed; this avoids clashes between the branches' `.spine-player` rules.
 
@@ -78,7 +75,7 @@ not the wiki's admins'.
   - on `cookierun.wiki` it calls `mw.loader.using('ext.gadget.spine-core')`;
   - elsewhere it loads `https://cookierun.wiki/mw/index.php?title=MediaWiki:Gadget-spine-core.js&action=raw&ctype=text/javascript`
     (and the matching `.css` with `ctype=text/css`) with `mw.loader.getScript` / `mw.loader.load`.
-  Runtimes follow the same rule (`ext.gadget.spine-runtime-NN` at home, `action=raw` elsewhere).
+  Runtimes are always loaded with `action=raw` from the home wiki (research E4).
 - **Rationale**: script and style tags need no CORS; `action=raw` of `MediaWiki:` pages is a
   long-standing way to share scripts between wikis. One loader file, one `HOME` constant.
 - **Ceiling**: `action=raw` is not minified or versioned like ResourceLoader; language wikis get

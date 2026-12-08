@@ -1,0 +1,5 @@
+Spine 4.1 runtime, release <code>4.1.55</code> (npm package <code>@esotericsoftware/spine-player@4.1.55</code>), used on [[MediaWiki:Spine-runtime-4.1.js]].
+
+<!-- The licence holder pastes here the Spine Runtimes License Agreement exactly as in the header of the runtime page. -->
+
+Licence holder's confirmation (constitution I): <i>&lt;written confirmation that the licence covers the language wikis, or "not yet confirmed"&gt;</i>

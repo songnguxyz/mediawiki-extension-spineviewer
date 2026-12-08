@@ -1,0 +1,8 @@
+{
+	"default": "Crk",
+	"games": {
+		"Crk": { "base": "https://assets.example.org/cookierun/" },
+		"Crob": { "base": "https://assets.example.org/ovenbreak/" },
+		"Test": { "base": "https://test-bucket.example.org/cookierun/" }
+	}
+}

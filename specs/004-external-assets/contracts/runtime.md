@@ -1,36 +1,25 @@
 # Contract: runtime pages (license holder only)
 
-On `cookierun.wiki` only. Never committed to this repository (constitution I).
+On `cookierun.wiki` only. Never committed to this repository (constitution I). These pages
+already exist; this contract records their shape so the gadget can rely on it.
 
-| Page | Built from (EsotericSoftware/spine-runtimes) |
-|---|---|
-| `MediaWiki:Gadget-spine-runtime-38.js` | branch `3.8`, `spine-ts/build/spine-player.js` (pinned commit in `runtime/README.md`) |
-| `MediaWiki:Gadget-spine-runtime-41.js` | branch `4.1`, `spine-ts/spine-player/dist/iife/spine-player.js` (commit pinned when added) |
-| `MediaWiki:Gadget-spine-runtime-42.js` | branch `4.2`, same path (commit pinned when added) |
+| Page | Built from | Release | Notice page |
+|---|---|---|---|
+| `MediaWiki:Spine-runtime-3.8.js` | EsotericSoftware/spine-runtimes `3.8` @ `8b4844b` | `3.8-8b4844b` | `MediaWiki:Spine-runtimes-license-3.8-8b4844b` |
+| `MediaWiki:Spine-runtime-4.1.js` | npm `@esotericsoftware/spine-player@4.1.55` (IIFE) | `4.1.55` | `MediaWiki:Spine-runtimes-license-4.1.55` |
+| `MediaWiki:Spine-runtime-4.2.js` | npm `@esotericsoftware/spine-player@4.2.120` (IIFE) | `4.2.120` | `MediaWiki:Spine-runtimes-license-4.2.120` |
 
-The 3.8 page already on the wiki is kept unchanged (`window.spine`, research E4). Each new page
-(4.1, 4.2), in this order:
+Each page, in this order:
 
 1. a comment saying the wiki's content license does not apply to this page;
 2. the Spine Runtimes License header;
-3. `(function () {`
-4. `var SPINE_LICENSE_NOTICE = "…";`
-5. the built file, unchanged;
-6. `spine.LICENSE_NOTICE = SPINE_LICENSE_NOTICE;`
-   `(window.spineRuntimes = window.spineRuntimes || {})['<branch>'] = spine;`
-7. `}());`
+3. `var SPINE_LICENSE_NOTICE = "…";` and the built file, unchanged;
+4. `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<release>' };`
 
-The wrapper in step 3/7 keeps `spine` out of the global scope, so several branches can share a
-page whether the page is loaded by ResourceLoader (home wiki) or as `action=raw` (language wikis).
+The page does not create `mw.spine.runtimes`; the gadget core does, before loading it with
+`https://cookierun.wiki/mw/index.php?title=MediaWiki:Spine-runtime-<branch>.js&action=raw&ctype=text/javascript`
+(on every wiki). The notice page is `MediaWiki:Spine-runtimes-license-<release>`. A new release
+means a new notice page. Before any language wiki loads a runtime, the license holder writes on
+the notice page that the license covers the language wikis (constitution I).
 
-A notice page per branch: `MediaWiki:Spine-runtimes-license-<branch>-<short commit>`. Before any
-language wiki loads a runtime, the license holder writes on that page that the license covers the
-language wikis (constitution I).
-
-Gadget definitions on `cookierun.wiki` (no `.css`: the gadget uses `showControls: false`):
-
-```
-* spine-runtime-38[ResourceLoader|hidden]|spine-runtime-38.js
-* spine-runtime-41[ResourceLoader|hidden]|spine-runtime-41.js
-* spine-runtime-42[ResourceLoader|hidden]|spine-runtime-42.js
-```
+No gadget definition is needed for the runtimes.

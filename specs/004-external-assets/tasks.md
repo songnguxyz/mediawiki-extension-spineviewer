@@ -38,9 +38,9 @@ Pure functions in `wiki/MediaWiki/Gadget-spine-core.js`, exported through `spine
 - [ ] T010 Add assert cases for T004–T009 to `tests/spine.check.js`: every row of the case tables in contracts/template.md, synthetic 3.8 / 4.x binary headers and JSON `skeleton.spine`, atlases with and without `pma: true`; remove cases for `filesFor`, `textureCandidates`, `characterFrom`; `node tests/spine.check.js` prints `ok`
 - [ ] T011 Implement `fetchFile(url, hosts)` in `wiki/MediaWiki/Gadget-spine-core.js`: `hostAllowed` before the request, `fetch` with `redirect: 'error'`, `credentials: 'omit'`, 20 s `AbortController`, promise cache by URL, errors mapped to contracts/messages.md; resolves to a Blob
 - [ ] T012 Implement `loadSources()` in `wiki/MediaWiki/Gadget-spine-core.js`: read `MediaWiki:Gadget-spine-sources.json` from the home API with `origin=*&maxage=300&smaxage=300` (contracts/sources.md), once per page view, through `parseSources`
-- [ ] T013 Implement `loadRuntime(branch)` in `wiki/MediaWiki/Gadget-spine-core.js`: at home `mw.loader.using('ext.gadget.spine-runtime-NN')`, elsewhere `mw.loader.getScript(<home raw URL>&maxage=3600)`; resolve to `window.spineRuntimes[branch]` (for 3.8 falling back to `window.spine`); one load per branch; on failure "Spine viewer is unavailable right now." (research E4, E6)
+- [ ] T013 Implement `loadRuntime(branch)` in `wiki/MediaWiki/Gadget-spine-core.js`: create `mw.spine.runtimes`, then on every wiki `mw.loader.getScript(<home raw URL of MediaWiki:Spine-runtime-<branch>.js>&maxage=3600)`; resolve to `mw.spine.runtimes[branch]` (contracts/runtime.md); one load per branch; on failure "Spine viewer is unavailable right now." (research E4, E6)
 - [ ] T014 Write the loader `wiki/MediaWiki/Gadget-spine.js` (new content): `HOME = 'cookierun.wiki'`, home when `location.hostname === HOME`, any other host loads from home (research E12); return early when there is no `.spine-player-placeholder`; at home `mw.loader.using('ext.gadget.spine-core')`; elsewhere first `mw.loader.using(['mediawiki.util','codex-styles'])`, then `mw.loader.getScript` of the raw core JS and `mw.loader.load(…, 'text/css')` of the raw core CSS; on failure put "Spine viewer is unavailable right now." in each placeholder (FR-014b)
-- [ ] T015 Update `wiki/MediaWiki/Gadgets-definition.txt`: `spine[ResourceLoader|default|dependencies=mediawiki.util]|spine.js` on every wiki; at home also `spine-core[ResourceLoader|hidden|dependencies=mediawiki.util,codex-styles]|spine-core.js|spine-core.css` and the runtimes of contracts/runtime.md; drop `rights=delete`; a plain-text line above the home-only entries says language wikis keep only the `spine` line
+- [ ] T015 Update `wiki/MediaWiki/Gadgets-definition.txt`: `spine[ResourceLoader|default|dependencies=mediawiki.util]|spine.js` on every wiki; at home also `spine-core[ResourceLoader|hidden|dependencies=mediawiki.util,codex-styles]|spine-core.js|spine-core.css` and no runtime gadgets (contracts/runtime.md); drop `rights=delete`; a plain-text line above the home-only entries says language wikis keep only the `spine` line
 
 **Checkpoint**: `node tests/spine.check.js` prints `ok`.
 
@@ -57,9 +57,9 @@ Pure functions in `wiki/MediaWiki/Gadget-spine-core.js`, exported through `spine
 - [ ] T018 [P] [US1] Replace `wiki/Template/Spine.wikitext` with `{{#invoke:Spine|main}}` (+ `<noinclude>{{Spine/doc}}</noinclude>`)
 - [ ] T019 [US1] Rewrite `start(el)` in `wiki/MediaWiki/Gadget-spine-core.js`, still started only when the IntersectionObserver sees the placeholder near the viewport (FR-003): check WebGL first and keep the placeholder content (fallback) if missing (FR-004); show "Loading…"; `loadSources` → game lookup (`Unknown game`, `No default game is set.`) → `checkName`/`setUrls` → `fetchFile` skeleton (`.skel`, then `.json` on 404) → `skeletonVersion`/`branchFor` → `loadRuntime` → `fetchFile` atlas → `atlasPages`/`textureUrl` → `fetchFile` textures → `play()` with `premultipliedAlpha` from `atlasPma` and `blob:` URLs in `rawDataURIs` keyed by the remote URLs; delete `lookup`, `norm`, `filesFor`, `textureCandidates`, `characterFrom`
 - [ ] T020 [US1] Add the per-branch adapter table (research E5) and use it in `play()` and in "Open files from computer" (`openLocal`, which now also detects the version) in `wiki/MediaWiki/Gadget-spine-core.js`; 3.8 row first
-- [ ] T021 [US1] Make the license link use the notice page of the branch the player uses (`licenseLink(bar, branch)`) in `wiki/MediaWiki/Gadget-spine-core.js` (FR-018)
-- [ ] T022 [P] [US1] Update `runtime/README.md`: the existing 3.8 page stays unchanged (`window.spine`); the 4.x pages use the wrapper and registry of contracts/runtime.md; no `.css` page needed
-- [ ] T023 [P] [US1] Update description pages `wiki/MediaWiki/Gadget-spine` (loader, all readers), `wiki/MediaWiki/Gadget-spine-core` and `wiki/MediaWiki/Gadget-spine-runtime-38` (registry, notice link)
+- [ ] T021 [US1] Make the license link use `MediaWiki:Spine-runtimes-license-<release>` of the runtime the player uses in `wiki/MediaWiki/Gadget-spine-core.js` (FR-018)
+- [ ] T022 [P] [US1] Update `runtime/README.md`: document the existing pages, registry line and notice pages of contracts/runtime.md; no `.css` page needed
+- [ ] T023 [P] [US1] Update description pages `wiki/MediaWiki/Gadget-spine` (loader, all readers), and `wiki/MediaWiki/Gadget-spine-core`; delete `wiki/MediaWiki/Gadget-spine-runtime-38` (no runtime gadget)
 - [ ] T024 [US1] Run quickstart steps 1, 2 (including the SC-001 timing), 6, 7 on the dev wikis with a 3.8 set and record results in `specs/004-external-assets/checklists/quickstart.md`
 
 **Checkpoint**: MVP: name-addressed 3.8 sets play for every reader on home and language wikis.
@@ -86,7 +86,7 @@ Pure functions in `wiki/MediaWiki/Gadget-spine-core.js`, exported through `spine
 **Independent test**: quickstart step 3.
 
 - [ ] T029 [P] [US3] Add 4.1 and 4.2 sections to `runtime/README.md` (build path, wrapper, notice page, pin the commit when added) per contracts/runtime.md
-- [ ] T030 [P] [US3] Add `wiki/MediaWiki/Gadget-spine-runtime-41` and `wiki/MediaWiki/Gadget-spine-runtime-42` description pages and notice templates `wiki/MediaWiki/Spine-runtimes-license-4.1.wikitext`, `wiki/MediaWiki/Spine-runtimes-license-4.2.wikitext`
+- [ ] T030 [P] [US3] Rename the notice template to `wiki/MediaWiki/Spine-runtimes-license-3.8-8b4844b.wikitext` and add `-4.1.55.wikitext`, `-4.2.120.wikitext`
 - [ ] T031 [US3] Add the 4.1 and 4.2 rows to the adapter table in `wiki/MediaWiki/Gadget-spine-core.js` and show "Unsupported Spine version" for any other branch (constitution III: no fallback)
 - [ ] T032 [US3] Run quickstart step 3, correct the adapter rows and research.md E5 if a key or method differs, record results in `specs/004-external-assets/checklists/quickstart.md`
 
@@ -115,7 +115,7 @@ Pure functions in `wiki/MediaWiki/Gadget-spine-core.js`, exported through `spine
 ## Dependencies & Execution Order
 
 - Phase 1 → Phase 2 → US1 (MVP) → US2, US3, US4 in any order (all edit `Gadget-spine-core.js`, so run them one after another) → Polish.
-- Manual, outside the repo: the license holder installs/updates runtime pages (needed for T024, T032); a test bucket with CORS (needed for T024+).
+- Runtime pages 3.8/4.1/4.2 already exist on the home wiki (contracts/runtime.md). Manual, outside the repo: a test bucket with CORS (needed for T024+). Quickstart steps run on the live wikis.
 - Constitution I gate (done before this spec): the license holder's written confirmation that the license covers the language wikis is on the runtime notice pages. Re-check it exists before T024 on a language wiki.
 
 ## Parallel Opportunities

@@ -1,48 +1,31 @@
-# Spine runtime page (licence holder only)
+# Spine runtime pages (licence holder only)
 
-The runtime is **never committed to this repository**. Only the Spine licence holder creates or edits
-`MediaWiki:Gadget-spine-runtime-38.js` and `.css`, on every wiki (constitution Principle I).
+Runtimes are **never committed to this repository** (constitution I). Only the Spine licence holder
+creates or edits the pages below on `cookierun.wiki`. They are plain script pages, not gadgets; the
+gadget core creates `mw.spine.runtimes` and loads each page with `action=raw` on every wiki.
 
-Pinned build: `EsotericSoftware/spine-runtimes`, branch `3.8`, commit
-`8b4844bd4b193ba9e54487ed397a777993cbad56` (research.md R2).
+| Branch | Page | Source |
+|---|---|---|
+| 3.8 | `MediaWiki:Spine-runtime-3.8.js` | git `EsotericSoftware/spine-runtimes`, branch `3.8`, commit `8b4844bd4b193ba9e54487ed397a777993cbad56` |
+| 4.1 | `MediaWiki:Spine-runtime-4.1.js` | npm `@esotericsoftware/spine-player@4.1.55` |
+| 4.2 | `MediaWiki:Spine-runtime-4.2.js` | npm `@esotericsoftware/spine-player@4.2.120` |
 
-## Build `MediaWiki:Gadget-spine-runtime-38.js`
+## Page layout
 
-1. Download `spine-ts/build/spine-player.js` (already built and committed at that commit; no build step)
-   and `spine-ts/player/css/spine-player.css` at the commit above.
-2. Create the page with, in this order:
-   1. a comment saying the wiki's content licence does not apply to this page;
-   2. the Spine Runtimes License header (the leading comment block of `spine-ts/player/src/Player.ts`) at that commit;
-   3. `var SPINE_LICENSE_NOTICE = "…";` (the same notice as a JS string);
-   4. the downloaded `spine-player.js`, unchanged.
-3. Make sure the page ends with `window.spine = spine; spine.LICENSE_NOTICE = SPINE_LICENSE_NOTICE;`
-   (ResourceLoader wraps the page in a function, so only what is put on `window` is visible to the gadget;
-   the gadget shows `spine.LICENSE_NOTICE` in the console and the licence dialog, FR-023).
-4. Create `MediaWiki:Gadget-spine-runtime-38.css` from `spine-player.css`.
-5. Create `MediaWiki:Spine-runtimes-license-3.8-8b4844b` from `wiki/MediaWiki/Spine-runtimes-license-3.8.wikitext`.
+1. a comment saying the wiki's content licence does not apply to this page;
+2. the Spine Runtimes License header;
+3. `var SPINE_LICENSE_NOTICE = "…";` and the built player file, unchanged;
+4. last line:
+   `mw.spine.runtimes[ '<branch>' ] = { spine: spine, notice: SPINE_LICENSE_NOTICE, release: '<release>' };`
 
-Check: `mw.loader.using('ext.gadget.spine-runtime-38').then(() => console.log(window.spine.SpinePlayer))`.
+## Notice pages
 
-## Dev wiki
+`MediaWiki:Spine-runtimes-license-<release>` where release is `3.8-8b4844b`, `4.1.55` or `4.2.120`.
+Templates: `wiki/MediaWiki/Spine-runtimes-license-<release>.wikitext`. Each holds the licence text and the
+licence holder's written confirmation for the language wikis.
 
-A private MediaWiki 1.45 where we control the config (phases 1-6 of tasks.md).
+## Updating a release
 
-1. Install MediaWiki 1.45 (Docker `mediawiki:1.45` or a plain LAMP install).
-2. Enable the extensions Gadgets, ParserFunctions (for `#ifexist`) and MobileFrontend; enable the Vector
-   and Timeless skins. Gadgets, ParserFunctions, Vector and Timeless ship in the 1.45 tarball;
-   MobileFrontend (REL1_45) does not. Timeless is the mobile skin, like Cookie Run Wiki:
-   `$wgDefaultMobileSkin = 'timeless';`.
-3. In `LocalSettings.php`:
-   ```php
-   $wgEnableUploads = true;
-   $wgFileExtensions[] = 'skel';
-   $wgFileExtensions[] = 'atlas';
-   $wgFileExtensions[] = 'json';
-   // .atlas is plain text and is otherwise refused as filetype-mime-mismatch (research.md R4)
-   $wgHooks['MimeMagicInit'][] = static function ( $mime ) { $mime->addExtraTypes( 'text/plain atlas' ); };
-   ```
-   Raise PHP `upload_max_filesize` and `post_max_size` above 2 MB (textures are ~3 MB).
-4. If `.skel` is refused with a MIME error, record the exact message in research.md R4.
-   Upload through Special:Upload, the API or the bot; `importImages` in 1.45 has no `--prefix`.
-5. Install `wiki/MediaWiki/Gadgets-definition.txt` as `MediaWiki:Gadgets-definition`, and copy the files in
-   `wiki/` to the pages named in plan.md.
+Rebuild the page from the new source, change `release` in the last line, pin the new version in the table
+above, and create a new notice page named after the new release (add its template file here). Verify on the
+dev wiki before the live wiki (constitution III).

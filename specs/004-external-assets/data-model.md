@@ -60,6 +60,6 @@ Either:
 
 | Branch | Detected from version | Gadget (home wiki) | Registry entry |
 |---|---|---|---|
-| 3.8 | `3.8.*` | `spine-runtime-38` | `window.spineRuntimes['3.8']`, else `window.spine` (existing page, unchanged) |
-| 4.1 | `4.1.*` | `spine-runtime-41` | `window.spineRuntimes['4.1']` |
-| 4.2 | `4.2.*` | `spine-runtime-42` | `window.spineRuntimes['4.2']` |
+| 3.8 | `3.8.*` | `MediaWiki:Spine-runtime-3.8.js` | `mw.spine.runtimes['3.8']` |
+| 4.1 | `4.1.*` | `MediaWiki:Spine-runtime-4.1.js` | `mw.spine.runtimes['4.1']` |
+| 4.2 | `4.2.*` | `MediaWiki:Spine-runtime-4.2.js` | `mw.spine.runtimes['4.2']` |

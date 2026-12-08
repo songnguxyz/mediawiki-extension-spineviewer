@@ -43,7 +43,7 @@ allowlist; no redirects; 20 s timeout per file.
 
 | Principle | Check | Result |
 |---|---|---|
-| I. License boundary | Runtime pages only by the license holder, wrapped and registered in `window.spineRuntimes` (contracts/runtime.md); gadget reaches runtimes only there; nothing committed; language wikis load runtimes only after the written confirmation on the notice page | Pass |
+| I. License boundary | Runtime pages only by the license holder, registered in `mw.spine.runtimes` (contracts/runtime.md); gadget reaches runtimes only there; nothing committed; language wikis load runtimes only after the written confirmation on the notice page | Pass |
 | II. Frozen wikitext | Same parameters and meanings as spec 002's template (`1` name, `2` set, `game`), plus optional `type`; no version parameter; moving between gadget and extension needs no page edit (research E11) | Pass |
 | III. Pinned runtimes | Each branch pinned to one commit in `runtime/README.md` and its notice page; unsupported version → error, no fallback to another branch; config keys/stop call verified on the dev wiki (research E5, quickstart 3) | Pass |
 | IV. Readers first | Loader does nothing without a placeholder; IntersectionObserver gates fetches; reduced motion, keyboard, accessible name, visible error messages kept | Pass |
@@ -77,7 +77,7 @@ specs/004-external-assets/
 ```text
 wiki/
 ├── MediaWiki/
-│   ├── Gadgets-definition.txt        # spine (default, loader), spine-core (hidden), runtimes 38/41/42 (hidden)
+│   ├── Gadgets-definition.txt        # spine (default, loader), spine-core (hidden)
 │   ├── Gadget-spine.js               # NEW content: loader (same file on every wiki, HOME constant)
 │   ├── Gadget-spine-core.js          # was Gadget-spine.js: viewer, now store-based
 │   ├── Gadget-spine-core.css         # was Gadget-spine.css

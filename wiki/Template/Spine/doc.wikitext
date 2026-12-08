@@ -1,33 +1,53 @@
-Plays a Cookie Run: Kingdom Spine animation. The player is only visible to administrators who turned on the Spine gadget (Preferences → Gadgets); everyone else sees a short notice. Never state a Spine version: the system chooses it.
+Plays a Spine animation stored in an external store listed on the wiki. The player works for all readers (needs WebGL; on the mobile site it starts with a "Load animation" button). Never state a Spine version: the system detects it.
 
 == Parameters ==
 {| class="wikitable"
 ! Parameter !! Required !! Meaning
 |-
-| <code>1</code> || Yes, unless both <code>skeleton</code> and <code>atlas</code> are given (or nothing at all is given, see below) || The game's file ID, e.g. <code>cookie0679</code>, <code>cookie0679_portrait</code>, <code>cookie0679_acquire_05</code>. Files <code>Crk_&lt;ID&gt;.skel</code> and <code>Crk_&lt;ID&gt;.atlas</code> are used.
+| <code>1</code> || Yes, unless both <code>skeleton</code> and <code>atlas</code> are given || Name (character), e.g. <code>GingerBrave</code>.
 |-
-| <code>skeleton</code> || No || File name without <code>File:</code>; overrides <code>Crk_&lt;ID&gt;.skel</code> (must start with <code>Crk_</code>)
+| <code>2</code> || No || Set, default <code>default</code>.
 |-
-| <code>atlas</code> || No || File name without <code>File:</code>; overrides <code>Crk_&lt;ID&gt;.atlas</code> (must start with <code>Crk_</code>)
+| <code>game</code> || No || Short game code (<code>Crk</code>, <code>Crob</code>, <code>Crwc</code>). Default: the store list's default game.
 |-
-| <code>animation</code> || No || Clip played on load. Default: <code>idle</code> if it exists, else the first clip.
+| <code>type</code> || No || Folder between game and name, e.g. <code>cookies</code>.
 |-
-| <code>animations</code> || No || Comma-separated clips to offer, in order. Default: all clips.
+| <code>skeleton</code>, <code>atlas</code> || No || Full <code>https://</code> URLs on a listed host; used together, instead of <code>1</code>.
 |-
-| <code>skin</code> || No || Skin on load. Default: <code>default</code>.
+| <code>animation</code> || No || Clip played on load.
+|-
+| <code>animations</code> || No || Comma-separated clips to offer, in order.
+|-
+| <code>skin</code> || No || Skin on load.
+|-
+| <code>fallback</code> || No || An image on the wiki shown without JavaScript or WebGL.
 |}
 
-The background is transparent. An unknown clip or skin shows an error box instead of the player. If the skeleton or atlas file does not exist, the page is added to [[:Category:Pages with broken Spine players]].
+<code>sets</code>, <code>controls</code>, <code>width</code>, <code>height</code>, <code>background</code> and <code>version</code> are accepted and ignored.
+
+Name, set and type: letters, digits, space, <code>_</code>, <code>-</code> and <code>.</code>, not starting with a dot, no <code>/</code>. Game: one capital letter then lowercase letters. A page that breaks a rule shows an error and is added to [[:Category:Pages with broken Spine players]].
 
 == Examples ==
 <pre>
-{{Spine|cookie0679}}
-{{Spine|cookie0679|animation=walk|skin=cookie0679tr01}}
-{{Spine|cookie0679|animations=idle,walk,skill1}}
-{{Spine|cookie0679_portrait}}
-{{Spine|skeleton=Crk_cookie0679.json|atlas=Crk_cookie0679.atlas}}
-{{Spine}}
+{{Spine|GingerBrave}}
+{{Spine|GingerBrave|acquire 05|type=cookies|animation=idle}}
+{{Spine|GingerBrave|game=Crob}}
+{{Spine|skeleton=https://assets.example.org/x/x.skel|atlas=https://assets.example.org/x/x.atlas}}
 </pre>
 
-== Empty player, for files from your computer ==
-<code><nowiki>{{Spine}}</nowiki></code> with no file ID, <code>skeleton</code> or <code>atlas</code> shows an empty player with only an "Open files from computer" button (administrators with the gadget on). Pick the <code>.skel</code> or <code>.json</code>, the <code>.atlas</code> and every texture the atlas names; the set plays in that player only. Nothing is uploaded, nobody else sees it, and a reload empties the player again. Use it to test exports; articles still need uploaded files. Giving only one of <code>skeleton</code> or <code>atlas</code> without a file ID is an error.
+== Folder layout ==
+<code>&lt;base&gt;[&lt;type&gt;/]&lt;name&gt;/&lt;set&gt;/&lt;set&gt;.skel</code> (or <code>.json</code>), <code>&lt;set&gt;.atlas</code> and the textures the atlas names, in the same folder. <code>&lt;base&gt;</code> is the game's folder in a store.
+
+== Store list ==
+Interface admins edit [[MediaWiki:Gadget-spine-sources.json]] on cookierun.wiki: a default game and one <code>base</code> URL per game. The hosts of those URLs are the only hosts the player contacts. The page holds no owners, contacts or credentials.
+
+== Stores ==
+{| class="wikitable"
+! Game !! Store owner !! Contact
+|-
+| <code>Crk</code> || <i>(owner)</i> || <i>(how to reach them)</i>
+|-
+| <code>Crob</code> || <i>(owner)</i> || <i>(how to reach them)</i>
+|}
+
+What a store owner must set: HTTPS on the public host, no redirects for object URLs, and a CORS rule allowing <code>GET</code> from the wiki's origins, for example <code>[{"AllowedOrigins":["*"],"AllowedMethods":["GET"],"MaxAgeSeconds":86400}]</code> (objects are public and the player sends no credentials).
