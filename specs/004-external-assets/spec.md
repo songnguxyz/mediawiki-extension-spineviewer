@@ -57,8 +57,8 @@
   folder (`dough/`, `eye/`, `hair/`, …). Does 004 support that? → A: Yes, through the group skin
   pickers of spec 002 FR-004a (FR-020a); this replaces the earlier "out of scope" answer.
 - Q: Should the player look like spec 002's (SKeyDB-style) player? → A: Yes (Pisces): 004 takes
-  over spec 002's control layout, already built in `resources/ext.spineViewer.player/`, minus the
-  loop exports (FR-020a).
+  over spec 002's control layout, already built in `resources/ext.spineViewer.player/`, including
+  "Save PNG" and the loop exports (FR-020a, FR-020b).
 - Q: Does cookierun.wiki need the loader? → A: No (Pisces): there the `spine` gadget is the viewer
   itself; only language wikis keep the loader (FR-014e).
 
@@ -280,8 +280,13 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
   "Open files from computer" and the license link (FR-018). Zoom and pan 0.5–8× with wheel,
   drag, pinch and keys; keyboard operable; the bar wraps on narrow screens. Skins named
   `group/name` get one picker per group plus "Other", merged over `default`; an empty
-  combination shows a hint. Clips are grouped by the text before the first `/`. "Save loop"
-  (APNG, WebP, GIF, WebM) is not part of 004.
+  combination shows a hint. Clips are grouped by the text before the first `/`. The "⋯" menu also
+  holds "Save loop" (FR-020b).
+- **FR-020b**: "Save PNG" and "Save loop" MUST work as spec 002 FR-027: APNG, WebP, GIF and WebM;
+  native size by default (long edge ≤ 2048 px), 12/24/30 fps, current speed, clips ≤ 30 s,
+  output ≤ 96 MB; the combined skin is rendered and the view is ignored. The export code MUST
+  load only when a reader opens an export, from its own page on `cookierun.wiki`, and keep the
+  MIT notices of the SKeyDB-derived muxers and `gifenc`.
 
 **Failures**
 
@@ -372,4 +377,4 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 ## Out of Scope
 
 - Playing sets uploaded as wiki files (removed by this feature).
-- Uploading or syncing to the store; loop exports (GIF, APNG, WebP, WebM). "Save PNG" is in scope.
+- Uploading or syncing to the store.

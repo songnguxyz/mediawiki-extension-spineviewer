@@ -13,7 +13,7 @@ allowlist check, detects the Spine version from the skeleton, loads only the mat
 `cookierun.wiki` the `spine` gadget is the viewer itself; language wikis keep a small loader and
 the template; code, runtimes and the store list live on `cookierun.wiki`. The player takes over
 spec 002's SKeyDB-style controls (`resources/ext.spineViewer.player/` on `main`), ported into the
-gadget without loop exports.
+gadget; exports (PNG and loops) sit in `Gadget-spine-export.js`, loaded on demand.
 
 ## Technical Context
 
@@ -82,6 +82,7 @@ wiki/
 ├── MediaWiki/
 │   ├── Gadgets-definition.txt        # home: spine = core; language wikis: spine = loader + i18n
 │   ├── Gadget-spine.js               # loader, language wikis only
+│   ├── Gadget-spine-export.js        # Save PNG / Save loop, loaded on demand (MIT parts noted)
 │   ├── Gadget-spine-core.js          # was Gadget-spine.js: viewer, now store-based
 │   ├── Gadget-spine-core.css         # was Gadget-spine.css
 │   ├── Gadget-spine-sources.json     # example store list (no real hosts, owners or credentials)
