@@ -321,15 +321,15 @@ if ( typeof mw !== 'undefined' ) {
 			return sel;
 		}
 
-		function buildControls( el, s, label, entry, forcePlay ) {
+		// opts: { animation, animations, skin }, already checked against the skeleton (see play()).
+		function buildControls( el, s, label, entry, forcePlay, opts ) {
 			var player = s.player,
 				data = player.skeleton.data,
-				clips = spineHelpers.parseList( el.dataset.animations ),
-				current = el.dataset.animation || ( data.findAnimation( 'idle' ) ? 'idle' : data.animations[ 0 ].name ),
+				clips = opts.animations,
+				current = opts.animation,
 				bar = document.createElement( 'div' ),
 				name = function ( x ) { return [ x.name, x.name ]; };
 
-			if ( clips.length && clips.indexOf( current ) < 0 ) { current = clips[ 0 ]; }
 			bar.className = 'spine-controls';
 			s.playBtn = document.createElement( 'button' );
 			s.playBtn.type = 'button';
@@ -344,7 +344,7 @@ if ( typeof mw !== 'undefined' ) {
 				player.setAnimation( v, true );
 				el.setAttribute( 'aria-label', label + ' – ' + v );
 			} ) );
-			bar.appendChild( select( 'Skin', data.skins.map( name ), el.dataset.skin || 'default', function ( v ) {
+			bar.appendChild( select( 'Skin', data.skins.map( name ), opts.skin, function ( v ) {
 				player.skeleton.setSkinByName( v );
 				player.skeleton.setSlotsToSetupPose();
 			} ) );
@@ -374,7 +374,8 @@ if ( typeof mw !== 'undefined' ) {
 		// Version -> adapter branch; unknown versions are an error, never another branch (constitution III).
 		function branchOf( version ) {
 			var branch = spineHelpers.branchFor( version );
-			return branch && ADAPTERS[ branch ] ? Promise.resolve( branch ) : fail( 'Unsupported Spine version ' + ( version || 'unknown' ) );
+			if ( !version ) { return fail( 'Not a Spine skeleton' ); }
+			return branch && ADAPTERS[ branch ] ? Promise.resolve( branch ) : fail( 'Unsupported Spine version ' + version );
 		}
 
 		// Where the set lives: { skels: [ urls to try in order ], atlas } or throws the message to show.
@@ -455,20 +456,28 @@ if ( typeof mw !== 'undefined' ) {
 					var s = { player: player, branch: branch, inView: true, userPaused: false, sysPaused: false };
 					states.set( el, s );
 					stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
-					var list = spineHelpers.parseList( el.dataset.animations );
-					if ( !el.dataset.animation && player.skeleton.data.findAnimation( 'idle' ) && ( !list.length || list.indexOf( 'idle' ) >= 0 ) ) {
-						player.setAnimation( 'idle', true );
+					// Names not in the skeleton are dropped with a console warning; the set still plays.
+					var data = player.skeleton.data, bad = [],
+						list = spineHelpers.parseList( el.dataset.animations ).filter( function ( a ) {
+							return data.findAnimation( a ) ? true : ( bad.push( 'animation ' + a ), false );
+						} ),
+						anim = el.dataset.animation, skin = el.dataset.skin;
+					if ( anim && !data.findAnimation( anim ) ) { bad.push( 'animation ' + anim ); anim = ''; }
+					if ( skin && !data.findSkin( skin ) ) { bad.push( 'skin ' + skin ); skin = ''; }
+					if ( bad.length ) { mw.log.warn( 'Spine: not in skeleton: ' + bad.join( ', ' ) ); }
+					if ( !anim ) {
+						anim = data.findAnimation( 'idle' ) && ( !list.length || list.indexOf( 'idle' ) >= 0 ) ? 'idle' :
+							( list[ 0 ] || ( data.animations[ 0 ] && data.animations[ 0 ].name ) );
 					}
-					buildControls( el, s, label, entry, forcePlay );
+					if ( skin ) { player.skeleton.setSkinByName( skin ); player.skeleton.setSlotsToSetupPose(); }
+					if ( anim ) { player.setAnimation( anim, true ); }
+					buildControls( el, s, label, entry, forcePlay, { animation: anim, animations: list, skin: skin || 'default' } );
 				},
 				error: function ( p, msg ) { showError( el, msg ); }
 			};
 			stage.textContent = '';
 			cfg[ ad.atlas ] = urls.atlas;
 			cfg[ /\.json$/i.test( urls.skel ) ? ad.json : ad.skel ] = urls.skel;
-			if ( el.dataset.animation ) { cfg.animation = el.dataset.animation; }
-			if ( el.dataset.animations ) { cfg.animations = spineHelpers.parseList( el.dataset.animations ); }
-			if ( el.dataset.skin ) { cfg.skin = el.dataset.skin; }
 			new entry.spine.SpinePlayer( stage, cfg );
 		}
 

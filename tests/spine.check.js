@@ -43,7 +43,7 @@ assert.strictEqual( h.setUrls( 'https://s.example/', { name: 'A', type: 'x?y' } 
 
 // textureUrl: stays in the atlas folder; bad names refused
 assert.strictEqual( h.textureUrl( 'https://s.example/a/b/default.atlas', 'cookie 1.png' ), 'https://s.example/a/b/cookie%201.png' );
-[ '../x.png', 'a/b.png', 'http:', '' ].forEach( ( n ) => assert.strictEqual( h.textureUrl( 'https://s.example/a.atlas', n ), null, n ) );
+[ '../x.png', 'a/b.png', 'http:', '', 'bánh.png', '쿠키.png' ].forEach( ( n ) => assert.strictEqual( h.textureUrl( 'https://s.example/a.atlas', n ), null, n ) );
 
 // atlasPma
 assert.strictEqual( h.atlasPma( 'a.png\nsize: 1,1\nformat: RGBA8888\npma: true\nx\n  rotate: false\n' ), true );

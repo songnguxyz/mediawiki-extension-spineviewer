@@ -17,4 +17,5 @@ One line in the player box, English (the gadget is not localised today).
 | over 20 s | `Timed out loading <file name>` |
 | bad texture name in atlas | `Bad texture name in atlas: <name>` |
 | version not 3.8/4.1/4.2 | `Unsupported Spine version <version>` |
+| skeleton has no readable version | `Not a Spine skeleton` |
 | player error | the player's own message |

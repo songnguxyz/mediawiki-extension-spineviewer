@@ -150,6 +150,20 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
   of the page is unaffected.
 - The same set appears several times on one page: its files are downloaded once.
 - Mobile and reduced motion behave as in the current gadget (no autoplay with reduced motion).
+- The skeleton was exported with a version other than 3.8, 4.1 or 4.2: "Unsupported Spine version
+  <version>"; no other runtime is tried.
+- Neither `<set>.skel` nor `<set>.json` exists: the player names the missing file.
+- The skeleton file is not a Spine skeleton (for example the store returns an HTML page with
+  status 200): "Not a Spine skeleton".
+- The store list page is missing, broken or cannot be read: every player shows its message and no
+  store request is sent.
+- A runtime page fails to load or does not register itself: "Spine viewer is unavailable right
+  now."
+- One page has sets of different branches: each player uses its own runtime.
+- `animation=`, `animations=` or `skin=` names something the skeleton does not have: that name is
+  dropped with a console warning and the set plays its default animation and skin.
+- A texture page name outside the folder name rule (for example non-ASCII letters): "Bad texture
+  name in atlas"; spaces are allowed and percent-encoded.
 
 ## Requirements *(mandatory)*
 
