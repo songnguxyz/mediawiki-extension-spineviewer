@@ -172,6 +172,26 @@ const spineHelpers = {
 		}
 		return out;
 	},
+	// "group/name,..." -> { picks: group name -> skin, dropped: entries ignored }. Unknown, badly named, over 32 or
+	// "default" entries are dropped (default is always the base, so it is dropped silently); the last of a group wins.
+	parseParts( text, skinNames, groups ) {
+		const picks = {};
+		const dropped = [];
+		spineHelpers.parseList( text ).forEach( ( part, i ) => {
+			if ( part === 'default' ) { return; }
+			const group = groups.find( ( g ) => g.skins.some( ( k ) => k.value === part ) );
+			if ( i >= 32 || !skinNames.includes( part ) || !part.split( '/' ).every( ( x ) => spineHelpers.checkName( x ) ) || !group ) {
+				dropped.push( part );
+			} else {
+				picks[ group.name ] = part;
+			}
+		} );
+		return { picks, dropped };
+	},
+	// Combination -> "a/b,c/d" in group order; empty groups and "default" left out.
+	serialiseParts( groups, picks ) {
+		return groups.map( ( g ) => picks[ g.name ] ).filter( ( v ) => v && v !== 'default' ).join( ',' );
+	},
 	clampZoom( zoom ) { return Math.min( 8, Math.max( 0.5, zoom ) ); },
 	// Zoom by a factor while a point of the stage follows the pointer (wheel, pinch, drag). Points are pixels from the centre.
 	transformView( view, multiplier, from, to ) {

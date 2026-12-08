@@ -12,7 +12,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the 004 baseline on this branch: `node tests/spine.check.js` and `lua tests/spine.check.lua` print `ok`; note the current exports of `spineHelpers` in `wiki/MediaWiki/Gadget-spine-core.js` (`groupSkins`, `skinCombo`, `parseList`, `checkName`) that 005 reuses
+- [X] T001 Confirm the 004 baseline on this branch: `node tests/spine.check.js` and `lua tests/spine.check.lua` print `ok`; note the current exports of `spineHelpers` in `wiki/MediaWiki/Gadget-spine-core.js` (`groupSkins`, `skinCombo`, `parseList`, `checkName`) that 005 reuses
 
 ---
 
@@ -20,10 +20,10 @@
 
 Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gadget-spine-core.js`.
 
-- [ ] T002 Add asserts to `tests/spine.check.js` for `parseParts(text, skinNames, groups)` → `{ picks, dropped }` (unknown dropped, last of a group wins, `default` ignored) and `serialiseParts(groups, picks)` (group order, empty groups omitted), per data-model.md Combination.picks and Combination serialised form
-- [ ] T003 Implement `parseParts` and `serialiseParts` in `wiki/MediaWiki/Gadget-spine-core.js` per data-model.md Combination (≤ 32 entries, Part.name folder rule on each `/` piece via `checkName`)
-- [ ] T004 [P] Add the `parts`, `layout`, `sets`, `width`, `height` cases of contracts/template.md to `tests/spine.check.lua` (and the shared parts cases to `tests/spine.check.js`)
-- [ ] T005 Extend `p._check` and `p.main` in `wiki/Module/Spine.lua`: validate `parts` (data-model.md Part.name, ≤ 32), `layout` (only `builder`), `sets` (folder rule each), `width` (`<n>px`/`<n>%`), `height` (`<n>px`); emit `data-parts`, `data-layout`, `data-sets`; broken-players category on failure (FR-022)
+- [X] T002 Add asserts to `tests/spine.check.js` for `parseParts(text, skinNames, groups)` → `{ picks, dropped }` (unknown dropped, last of a group wins, `default` ignored) and `serialiseParts(groups, picks)` (group order, empty groups omitted), per data-model.md Combination.picks and Combination serialised form
+- [X] T003 Implement `parseParts` and `serialiseParts` in `wiki/MediaWiki/Gadget-spine-core.js` per data-model.md Combination (≤ 32 entries, Part.name folder rule on each `/` piece via `checkName`)
+- [X] T004 [P] Add the `parts`, `layout`, `sets`, `width`, `height` cases of contracts/template.md to `tests/spine.check.lua` (and the shared parts cases to `tests/spine.check.js`)
+- [X] T005 Extend `p._check` and `p.main` in `wiki/Module/Spine.lua`: validate `parts` (data-model.md Part.name, ≤ 32), `layout` (only `builder`), `sets` (folder rule each), `width` (`<n>px`/`<n>%`), `height` (`<n>px`); emit `data-parts`, `data-layout`, `data-sets`; broken-players category on failure (FR-022)
 
 **Checkpoint**: both test files print `ok`.
 

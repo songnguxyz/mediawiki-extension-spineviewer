@@ -121,6 +121,19 @@ assert.deepStrictEqual( h.skinCombo( names, groups, { eye: 'eye/blue', hair: 'ha
 assert.deepStrictEqual( h.skinCombo( names, groups, { eye: 'nope', hair: '' } ), [ 'default' ] );
 assert.deepStrictEqual( h.skinCombo( [ 'a/x' ], h.groupSkins( [ 'a/x' ] ), { a: 'a/x' } ), [ 'a/x' ] );
 
+// parseParts / serialiseParts (005 data-model Combination): unknown dropped, last of a group wins, default ignored
+const pn = [ 'default', 'eye/blue', 'eye/green', 'hair/red', 'hair/black', 'extra', 'x/hair 03' ];
+const pg = h.groupSkins( pn );
+assert.deepStrictEqual( h.parseParts( 'hair/red, eye/blue,hair/black,nope/x,default', pn, pg ),
+	{ picks: { hair: 'hair/black', eye: 'eye/blue' }, dropped: [ 'nope/x' ] } );
+assert.deepStrictEqual( h.parseParts( 'extra,x/hair 03', pn, pg ), { picks: { '': 'extra', x: 'x/hair 03' }, dropped: [] } );
+assert.deepStrictEqual( h.parseParts( '', pn, pg ), { picks: {}, dropped: [] } );
+assert.deepStrictEqual( h.parseParts( 'hair//x,eye/../blue', [ 'hair//x', 'eye/../blue' ], [] ).dropped, [ 'hair//x', 'eye/../blue' ] );
+assert.strictEqual( h.parseParts( Array.from( { length: 33 }, ( _, i ) => `eye/b${ i }` ).join( ',' ), pn, pg ).dropped.length, 33 );
+assert.strictEqual( h.serialiseParts( pg, { hair: 'hair/black', eye: 'eye/blue', '': 'default' } ), 'eye/blue,hair/black' );
+assert.strictEqual( h.serialiseParts( pg, { eye: '', hair: 'hair/red', '': 'extra' } ), 'extra,hair/red' );
+assert.strictEqual( h.serialiseParts( pg, {} ), '' );
+
 // zoom, Save PNG size (export page) and loop timing
 assert.strictEqual( h.clampZoom( 100 ), 8 );
 assert.strictEqual( h.clampZoom( 0.01 ), 0.5 );

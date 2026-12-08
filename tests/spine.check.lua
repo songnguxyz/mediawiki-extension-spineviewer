@@ -51,4 +51,29 @@ for _, v in ipairs( { 'no', '0', 'false', '', 'maybe' } ) do
 end
 check( run{ 'x' }:find( 'data-preload=""', 1, true ), 'preload absent' )
 
+-- 005: parts, layout, sets, width, height (contracts/template.md)
+for _, v in ipairs( { 'hair/hair_03,eye/eye_12', 'hair/hair 03', 'extra', ' a/b , c/d ' } ) do
+	check( ok{ 'x', parts = v }, 'parts ok: ' .. v )
+end
+for _, v in ipairs( { 'hair//x', '/x', 'x/', 'hair/../x', 'hair/.x', 'hair/x?y', 'a/b,,c//d' } ) do
+	check( not ok{ 'x', parts = v }, 'parts bad: ' .. v )
+end
+local many = {}
+for i = 1, 33 do many[#many + 1] = 'g/p' .. i end
+check( ok{ 'x', parts = table.concat( many, ',', 1, 32 ) }, '32 parts ok' )
+check( not ok{ 'x', parts = table.concat( many, ',' ) }, '33 parts bad' )
+for _, v in ipairs( { '', 'builder' } ) do check( ok{ 'x', layout = v }, 'layout ok: ' .. v ) end
+for _, v in ipairs( { 'Builder', 'grid' } ) do check( not ok{ 'x', layout = v }, 'layout bad: ' .. v ) end
+check( ok{ 'x', sets = 'portrait, acquire 05,costume Moonlight' }, 'sets ok' )
+for _, v in ipairs( { 'a/b', '..', 'x?y' } ) do check( not ok{ 'x', sets = v }, 'sets bad: ' .. v ) end
+for _, v in ipairs( { '400px', '60%', '100%' } ) do check( ok{ 'x', width = v }, 'width ok: ' .. v ) end
+for _, v in ipairs( { '400', 'px', '40em', '-5px', '50% ; color:red', 'calc(1px)' } ) do check( not ok{ 'x', width = v }, 'width bad: ' .. v ) end
+check( ok{ 'x', height = '300px' }, 'height ok' )
+for _, v in ipairs( { '300', '30%', '3em', '300px;x' } ) do check( not ok{ 'x', height = v }, 'height bad: ' .. v ) end
+
+local o = run{ 'x', parts = 'hair/a, eye/b', layout = 'builder', sets = 'portrait' }
+check( o:find( 'data-parts="hair/a, eye/b"', 1, true ) and o:find( 'data-layout="builder"', 1, true ) and o:find( 'data-sets="portrait"', 1, true ), 'new attrs' )
+check( run{ 'x', parts = 'a//b' }:find( 'Category:Pages with broken Spine players', 1, true ), 'bad parts category' )
+check( run{ 'x', layout = 'grid' }:find( 'Category:Pages with broken Spine players', 1, true ), 'bad layout category' )
+
 print( 'ok' )

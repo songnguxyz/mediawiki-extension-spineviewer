@@ -11,6 +11,16 @@ local function folderOk( s )
 	return s:match( '^[A-Za-z0-9_%- ][A-Za-z0-9_%-%. ]*$' ) ~= nil
 end
 
+-- Comma list -> trimmed non-empty entries.
+local function list( s )
+	local out = {}
+	for item in ( s .. ',' ):gmatch( '([^,]*),' ) do
+		item = trim( item )
+		if item ~= '' then out[#out + 1] = item end
+	end
+	return out
+end
+
 -- Returns nil when the arguments are fine, else an error message.
 function p._check( args )
 	local name, set, typ, game = trim( args[1] ), trim( args[2] ), trim( args.type ), trim( args.game )
@@ -35,6 +45,33 @@ function p._check( args )
 	end
 	if ( skel ~= '' and skel:sub( 1, 8 ) ~= 'https://' ) or ( atlas ~= '' and atlas:sub( 1, 8 ) ~= 'https://' ) then
 		return 'skeleton and atlas must start with https://'
+	end
+	local layout, width, height = trim( args.layout ), trim( args.width ), trim( args.height )
+	if layout ~= '' and layout ~= 'builder' then
+		return 'bad layout: ' .. layout
+	end
+	if width ~= '' and not ( width:match( '^%d+px$' ) or width:match( '^%d+%%$' ) ) then
+		return 'bad width: ' .. width
+	end
+	if height ~= '' and not height:match( '^%d+px$' ) then
+		return 'bad height: ' .. height
+	end
+	for _, s in ipairs( list( trim( args.sets ) ) ) do
+		if not folderOk( s ) then
+			return 'bad set: ' .. s
+		end
+	end
+	local parts = list( trim( args.parts ) )
+	if #parts > 32 then
+		return 'too many parts (32 at most)'
+	end
+	for _, part in ipairs( parts ) do
+		-- every "/" piece follows the folder rule (so "//", a leading or trailing "/" fail)
+		for piece in ( part .. '/' ):gmatch( '([^/]*)/' ) do
+			if not folderOk( piece ) then
+				return 'bad part: ' .. part
+			end
+		end
 	end
 	return nil
 end
@@ -70,7 +107,8 @@ function p.main( frame )
 		{ 'type', trim( args.type ) }, { 'skeleton', trim( args.skeleton ) },
 		{ 'atlas', trim( args.atlas ) }, { 'animation', trim( args.animation ) },
 		{ 'animations', trim( args.animations ) }, { 'skin', trim( args.skin ) },
-		{ 'preload', p._yes( args.preload ) and '1' or '' },
+		{ 'preload', p._yes( args.preload ) and '1' or '' }, { 'parts', trim( args.parts ) },
+		{ 'layout', trim( args.layout ) }, { 'sets', trim( args.sets ) },
 	} ) do
 		out[#out + 1] = 'data-' .. kv[1] .. '="' .. esc( kv[2] ) .. '"'
 	end
