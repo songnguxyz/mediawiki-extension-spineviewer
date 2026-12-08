@@ -178,3 +178,4 @@ buttons and messages follow the wiki's language.
 
 - [X] T063 Load runtime pages one at a time on a cleared `window.spine`: every page declares a global `var spine` and 3.8 extends an existing one, so a 3.8 set after a 4.x set on one page failed with "Couldn't load binary … status 400", in `wiki/MediaWiki/Gadget-spine-core.js` per FR-017
 - [X] T064 Give the 4.1 runtime the skeleton and atlas as `data:` URIs (4.1 reads every `rawDataURIs` entry as one; textures stay `blob:`), in `wiki/MediaWiki/Gadget-spine-core.js` per FR-017 / research E5
+- [X] T065 Blend alpha with (ONE, ONE_MINUS_SRC_ALPHA) in every blend mode (`gl.blendFunc` → `blendFuncSeparate` on the player's context): straight-alpha sets (no `pma: true`, e.g. Milky Way 3.8) left a² in the canvas and showed a light halo on every soft edge, in `wiki/MediaWiki/Gadget-spine-core.js` per Constitution IV (alpha mode) (contradicts)
