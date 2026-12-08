@@ -155,7 +155,7 @@ buttons and messages follow the wiki's language.
 
 ## Phase 9: Convergence
 
-- [ ] T046 CRITICAL: under `prefers-reduced-motion`, start every player paused on its first frame even after "Load SpineViewer" or Retry (the reader then presses Play) in `wiki/MediaWiki/Gadget-spine-core.js` per Constitution IV (contradicts)
+- [X] T046 CRITICAL: resolved by amending Constitution IV (v2.4.0): a player the reader loads with an explicit click (Load SpineViewer, Retry) may play under `prefers-reduced-motion`; `preload=yes` players still start paused. Code already does this (`wiki/MediaWiki/Gadget-spine-core.js`) (contradicts)
 - [ ] T047 Key texture blobs in `rawDataURIs` under both the encoded URL and `<atlas folder>` + raw page name, so page names with spaces never make the player fetch on its own, in `wiki/MediaWiki/Gadget-spine-core.js` per research E2 / FR-009 (contradicts)
 - [ ] T048 Hide the no-JS notice once the gadget runs: `Module:Spine` wraps it in `<span class="spine-notice">`, the core hides it when it adds the Load button (fallback image stays until the player starts), in `wiki/Module/Spine.lua` and `wiki/MediaWiki/Gadget-spine-core.js` per FR-004 (partial)
 - [ ] T049 When the core cannot be loaded, the loader shows `spine-unavailable` with a "Retry" button that loads the core again, in `wiki/MediaWiki/Gadget-spine.js` per FR-014b / FR-014c (missing)

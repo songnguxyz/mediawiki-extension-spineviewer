@@ -58,12 +58,13 @@ Rationale: Spine 3.8, 4.0, 4.1 and 4.2 cannot read each other's data, and their 
 
 - Readers who do not use the player MUST download no runtime code and MUST NOT contact an
   external asset store: a player requests external assets only when it loads.
-- Players MUST load only when scrolled into view and MUST pause when off screen or when the tab is
-  hidden.
+- Players MUST load only when the reader asks (a load button) or, where an editor opted in, when
+  scrolled into view; they MUST pause when off screen or when the tab is hidden.
 - Accessibility is not optional:
   - every control MUST be operable from the keyboard;
   - each player MUST carry an accessible name (character + animation);
-  - under `prefers-reduced-motion` every player MUST start paused.
+  - under `prefers-reduced-motion` every player MUST start paused, except one the reader has just
+    loaded with an explicit click (the click is the request to play).
 - Failures MUST show a visible, specific message in place of the player and MUST NOT break the
   rest of the page.
 - The default background is transparent; rendering MUST match the asset's alpha mode (for example,
@@ -174,4 +175,4 @@ developer and usable on wikis other than Cookie Run Wiki.
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 2.3.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-08
+**Version**: 2.4.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-08

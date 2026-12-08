@@ -39,7 +39,7 @@ allowlist; no redirects; 20 s timeout per file.
 
 ## Constitution Check
 
-*Gate before Phase 0 and after Phase 1. Constitution v2.3.1.*
+*Gate before Phase 0 and after Phase 1. Constitution v2.4.0.*
 
 | Principle | Check | Result |
 |---|---|---|
