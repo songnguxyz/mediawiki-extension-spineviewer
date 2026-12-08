@@ -53,6 +53,9 @@
 - Q: In which language are the player's buttons and messages? → A: The wiki's content language.
   English is built into the core; each language wiki carries its own message pack (English plus
   its language) as a local page next to the loader. A missing translation falls back to English.
+- Q: Some skeletons (OvenBreak's My Cookie) build a character by combining one skin per part
+  folder (`dough/`, `eye/`, `hair/`, …). Does 004 support that? → A: No. Out of scope; a later
+  spec covers combined skins. In 004 such a set plays with a single skin and may lack parts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -168,6 +171,8 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
   of the page is unaffected. The message has a "Retry" button (FR-014c).
 - The same set appears several times on one page: its files are downloaded once.
 - Mobile and reduced motion behave as in the current gadget (no autoplay with reduced motion).
+- A skeleton that needs several skins combined (one per part folder, e.g. My Cookie): 004
+  applies one skin only, so parts may be missing; combined skins are left to a later spec.
 - A page with many players (a collection or help page): nothing loads until a reader clicks, so
   the browser's limit on live WebGL canvases is reached only by readers who load many players
   themselves.
