@@ -1,5 +1,5 @@
 const assert = require( 'assert' );
-const h = require( '../wiki/MediaWiki/Gadget-spine.js' );
+const h = require( '../wiki/MediaWiki/Gadget-spine-core.js' );
 
 // filesFor: names pass through; non-Crk_ is rejected (FR-002)
 assert.deepStrictEqual( h.filesFor( { skeleton: 'Crk_cookie0679.skel', atlas: 'Crk_cookie0679.atlas' } ),

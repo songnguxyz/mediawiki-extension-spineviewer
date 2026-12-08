@@ -1,12 +1,80 @@
 /* Spine gadget wrapper (wiki content licence). Reaches the Spine runtime only through window.spine. */
 var spineHelpers = {
-	// Names come from the template's data- attributes; both must start with Crk_ (FR-002).
-	filesFor: function ( d ) {
-		var bad = [ d.skeleton, d.atlas ].filter( function ( n ) { return !/^Crk_/.test( n || '' ); } );
-		if ( bad.length ) {
-			return { error: 'Spine files must be named Crk_…: ' + bad.map( function ( n ) { return n || '(empty)'; } ).join( ', ' ) };
+	// Folder name rule (data-model.md): same as Module:Spine. optional: empty is fine (type).
+	checkName: function ( value, optional ) {
+		if ( !value ) { return !!optional; }
+		return /^[A-Za-z0-9_\- ][A-Za-z0-9_\-. ]*$/.test( value );
+	},
+	checkGame: function ( code ) { return /^[A-Z][a-z]+$/.test( code || '' ); },
+	// Store list text -> { default, games: { code: base }, hosts } or { error } (FR-011, FR-012).
+	parseSources: function ( text ) {
+		var data, games = {}, hosts = [];
+		try { data = JSON.parse( text ); } catch ( e ) { return { error: 'invalid JSON' }; }
+		if ( !data || typeof data !== 'object' || Array.isArray( data ) ) { return { error: 'not an object' }; }
+		Object.keys( data.games && typeof data.games === 'object' ? data.games : {} ).forEach( function ( code ) {
+			var base = data.games[ code ] && data.games[ code ].base, u;
+			if ( !spineHelpers.checkGame( code ) || typeof base !== 'string' || !/\/$/.test( base ) ) { return; }
+			try { u = new URL( base ); } catch ( e ) { return; }
+			if ( u.protocol !== 'https:' || u.port || u.username || u.password ) { return; }
+			games[ code ] = base;
+			if ( hosts.indexOf( u.hostname ) < 0 ) { hosts.push( u.hostname ); }
+		} );
+		return { default: games[ data.default ] ? data.default : '', games: games, hosts: hosts };
+	},
+	// HTTPS, port 443 only, exact case-insensitive host on the list, no credentials in the URL.
+	hostAllowed: function ( url, hosts ) {
+		var u;
+		try { u = new URL( url ); } catch ( e ) { return false; }
+		return u.protocol === 'https:' && !u.port && !u.username && !u.password &&
+			hosts.map( function ( h ) { return h.toLowerCase(); } ).indexOf( u.hostname ) >= 0;
+	},
+	// Name form -> { skel, json, atlas } or { error }. base ends in '/'.
+	setUrls: function ( base, a ) {
+		var set = a.set || 'default', bad = [ [ a.name ], [ set ], [ a.type, true ] ].filter( function ( p, i ) {
+			return !spineHelpers.checkName( p[ 0 ], p[ 1 ] );
+		} )[ 0 ], enc = encodeURIComponent, folder;
+		if ( bad ) { return { error: 'Bad Spine name: ' + ( bad[ 0 ] || '(empty)' ) }; }
+		folder = base + ( a.type ? enc( a.type ) + '/' : '' ) + enc( a.name ) + '/' + enc( set ) + '/';
+		return { skel: folder + enc( set ) + '.skel', json: folder + enc( set ) + '.json', atlas: folder + enc( set ) + '.atlas' };
+	},
+	// Texture next to the atlas (FR-008); null when the page name breaks the rule.
+	textureUrl: function ( atlasUrl, page ) {
+		return spineHelpers.checkName( page ) ? atlasUrl.slice( 0, atlasUrl.lastIndexOf( '/' ) + 1 ) + encodeURIComponent( page ) : null;
+	},
+	// A `pma: true` header line means premultiplied alpha; anything else is straight alpha (research E5a).
+	atlasPma: function ( text ) { return /^pma:\s*true\s*$/m.test( text || '' ); },
+	// Spine version string from a skeleton file, or null (research E3).
+	skeletonVersion: function ( bytes, isJson ) {
+		function str( pos ) { // varint length n (0 = null), then n-1 UTF-8 bytes
+			var n = 0, shift = 0, b;
+			do {
+				if ( pos >= bytes.length ) { return null; }
+				b = bytes[ pos++ ];
+				n |= ( b & 0x7f ) << shift;
+				shift += 7;
+			} while ( b & 0x80 && shift < 35 );
+			if ( n < 1 || pos + n - 1 > bytes.length ) { return null; }
+			return { s: new TextDecoder().decode( bytes.subarray( pos, pos + n - 1 ) ), pos: pos + n - 1 };
 		}
-		return { skeleton: d.skeleton, atlas: d.atlas };
+		var ok = function ( r ) { return r && /^\d+\.\d+/.test( r.s ) ? r.s : null; }, hash;
+		if ( isJson ) {
+			try { return JSON.parse( new TextDecoder().decode( bytes ) ).skeleton.spine || null; } catch ( e ) { return null; }
+		}
+		hash = str( 0 ); // 3.8: hash string, then version string
+		return ( hash && ok( str( hash.pos ) ) ) || ok( str( 8 ) ); // 4.x: two int32, then version
+	},
+	branchFor: function ( version ) {
+		var m = /^(3\.8|4\.1|4\.2)(\.|$)/.exec( version || '' );
+		return m ? m[ 1 ] : null;
+	},
+	// Accessible name base: "<name> – <set>", or the skeleton file name for the URL form (research E10).
+	labelFor: function ( d ) {
+		if ( d.skeleton ) {
+			var file = d.skeleton.split( /[?#]/ )[ 0 ].split( '/' ).pop();
+			try { file = decodeURIComponent( file ); } catch ( e ) { /* keep raw */ }
+			return file.replace( /\.[^.]+$/, '' );
+		}
+		return d.name + ' – ' + ( d.set || 'default' );
 	},
 	// Atlas pages: the first non-blank line and every non-blank line after a blank line.
 	atlasPages: function ( text ) {
@@ -15,11 +83,6 @@ var spineHelpers = {
 			if ( !line.trim() ) { first = true; } else if ( first ) { pages.push( line.trim() ); first = false; }
 		} );
 		return pages;
-	},
-	textureCandidates: function ( page ) { return [ 'Crk_' + page, page ]; },
-	characterFrom: function ( wikitext, fallback ) {
-		var m = /\|\s*character\s*=\s*([^|}]*)/.exec( wikitext || '' );
-		return ( m && m[ 1 ].trim() ) || fallback;
 	},
 	// Local files (FR-020/021): skeleton and atlas by extension; textures are the atlas page names, matched exactly.
 	// atlasText may be left out to find the atlas first.
