@@ -101,4 +101,36 @@ assert.strictEqual( h.fillMsg( 'Retry' , [ 'x' ] ), 'Retry' );
 assert.strictEqual( h.fillMsg( 'Bad: $1', [ '$&' ] ), 'Bad: $&' );
 assert.strictEqual( h.fillMsg( '$1 $2', [ 'a' ] ), 'a $2' );
 
+// groupClips: ungrouped first, then prefixes in first-seen order
+assert.deepStrictEqual( h.groupClips( [ 'skill/a', 'idle', 'win/b', 'skill/c', '/odd', 'run' ] ), [
+	{ label: null, clips: [ 'idle', '/odd', 'run' ] }, { label: 'skill', clips: [ 'skill/a', 'skill/c' ] }, { label: 'win', clips: [ 'win/b' ] } ] );
+assert.deepStrictEqual( h.groupClips( [] ), [] );
+assert.deepStrictEqual( h.groupClips( [ 'a/b/c' ] ), [ { label: 'a', clips: [ 'a/b/c' ] } ] );
+
+// groupSkins / skinCombo: group = text before the last "/"; plain skins first; no groups -> plain picker
+assert.deepStrictEqual( h.groupSkins( [ 'default', 'eye/blue', 'hair/red', 'eye/green', 'extra' ] ), [
+	{ name: '', skins: [ { value: 'default', label: 'default' }, { value: 'extra', label: 'extra' } ] },
+	{ name: 'eye', skins: [ { value: 'eye/blue', label: 'blue' }, { value: 'eye/green', label: 'green' } ] },
+	{ name: 'hair', skins: [ { value: 'hair/red', label: 'red' } ] } ] );
+assert.deepStrictEqual( h.groupSkins( [ 'default', 'b' ] ), [] );
+assert.strictEqual( h.groupSkins( [ 'a/b/c' ] )[ 0 ].name, 'a/b' );
+const names = [ 'default', 'eye/blue', 'hair/red', 'hair/black' ];
+const groups = h.groupSkins( names );
+assert.deepStrictEqual( h.skinCombo( names, groups, {} ), [ 'default' ] );
+assert.deepStrictEqual( h.skinCombo( names, groups, { eye: 'eye/blue', hair: 'hair/black', '': 'default' } ), [ 'default', 'eye/blue', 'hair/black' ] );
+assert.deepStrictEqual( h.skinCombo( names, groups, { eye: 'nope', hair: '' } ), [ 'default' ] );
+assert.deepStrictEqual( h.skinCombo( [ 'a/x' ], h.groupSkins( [ 'a/x' ] ), { a: 'a/x' } ), [ 'a/x' ] );
+
+// zoom, Save PNG size (export page) and loop timing
+assert.strictEqual( h.clampZoom( 100 ), 8 );
+assert.strictEqual( h.clampZoom( 0.01 ), 0.5 );
+const v1 = h.transformView( { zoom: 1, x: 0, y: 0 }, 2, { x: 10, y: 0 }, { x: 10, y: 0 } );
+assert.deepStrictEqual( v1, { zoom: 2, x: -10, y: 0 } ); // the point under the pointer stays put
+assert.strictEqual( h.transformView( { zoom: 8, x: 0, y: 0 }, 2, { x: 0, y: 0 }, { x: 0, y: 0 } ).zoom, 8 );
+const ex = require( '../wiki/MediaWiki/Gadget-spine-export.js' );
+assert.deepStrictEqual( ex.density.nativeSize( 100, 50, 2, 2048 ), { width: 200, height: 100 } );
+assert.deepStrictEqual( ex.density.nativeSize( 1000, 500, 4, 2048 ), { width: 2048, height: 1024 } );
+assert.strictEqual( ex.timing.frameCount( 1.0, 30 ), 30 );
+assert.strictEqual( [ 0, 1, 2 ].map( ( i ) => ex.timing.frameDelayCs( i, 3, 30, 0.1 ) ).reduce( ( x, y ) => x + y ), 10 );
+
 console.log( 'ok' );

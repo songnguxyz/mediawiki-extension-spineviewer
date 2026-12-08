@@ -1,4 +1,30 @@
-/* Spine gadget core (wiki content licence). Reaches a Spine runtime only through mw.spine.runtimes[branch]. */
+/* Spine gadget core (wiki content licence). Reaches a Spine runtime only through mw.spine.runtimes[branch].
+ *
+ * The zoom, pan and Save PNG code is adapted from SKeyDB (https://github.com/dansa/SKeyDB),
+ * src/features/database/sprite/, ported from React and TypeScript to plain DOM and ES2017.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 dansa and SKeyDB contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 // Wrapped so a second load (Retry over action=raw) does not redeclare top-level consts.
 ( () => {
 const spineHelpers = {
@@ -108,6 +134,50 @@ const spineHelpers = {
 	},
 	parseList( str ) {
 		return ( str || '' ).split( ',' ).map( ( s ) => s.trim() ).filter( Boolean );
+	},
+	// Background choices of the picker; null is transparent. Custom takes the picked colour.
+	BACKGROUNDS: { transparent: null, light: '#ffffff', dark: '#202122' },
+	// Clips grouped by the text before the first "/": ungrouped first, groups in first-seen order (FR-020a).
+	groupClips( clips ) {
+		const ungrouped = [];
+		const groups = new Map();
+		for ( const name of clips ) {
+			const slash = name.indexOf( '/' );
+			if ( slash <= 0 ) { ungrouped.push( name ); continue; }
+			const label = name.slice( 0, slash );
+			if ( !groups.has( label ) ) { groups.set( label, { label, clips: [] } ); }
+			groups.get( label ).clips.push( name );
+		}
+		return ( ungrouped.length ? [ { label: null, clips: ungrouped } ] : [] ).concat( Array.from( groups.values() ) );
+	},
+	// "group/name" skins grouped by what comes before the last "/"; plain skins form the group "" and come first.
+	// Empty when no skin has a group, so such skeletons keep a plain picker.
+	groupSkins( names ) {
+		const groups = new Map();
+		for ( const value of names ) {
+			const slash = value.lastIndexOf( '/' );
+			const name = slash > 0 ? value.slice( 0, slash ) : '';
+			if ( !groups.has( name ) ) { groups.set( name, { name, skins: [] } ); }
+			groups.get( name ).skins.push( { value, label: slash > 0 ? value.slice( slash + 1 ) : value } );
+		}
+		const list = Array.from( groups.values() ).sort( ( a, b ) => ( a.name === '' ? 0 : 1 ) - ( b.name === '' ? 0 : 1 ) );
+		return list.some( ( g ) => g.name !== '' ) ? list : [];
+	},
+	// Skins to merge in order: "default" if present, then each group's pick (later wins). picks: group name -> skin name.
+	skinCombo( names, groups, picks ) {
+		const out = names.includes( 'default' ) ? [ 'default' ] : [];
+		for ( const g of groups ) {
+			const pick = picks[ g.name ];
+			if ( pick && names.includes( pick ) && !out.includes( pick ) ) { out.push( pick ); }
+		}
+		return out;
+	},
+	clampZoom( zoom ) { return Math.min( 8, Math.max( 0.5, zoom ) ); },
+	// Zoom by a factor while a point of the stage follows the pointer (wheel, pinch, drag). Points are pixels from the centre.
+	transformView( view, multiplier, from, to ) {
+		const zoom = spineHelpers.clampZoom( view.zoom * multiplier );
+		const ratio = zoom / view.zoom;
+		return { zoom, x: to.x - ( from.x - view.x ) * ratio, y: to.y - ( from.y - view.y ) * ratio };
 	}
 };
 
@@ -136,7 +206,24 @@ if ( typeof mw !== 'undefined' ) {
 			'spine-not-spine': 'This file is not a Spine skeleton', 'spine-play': 'Play', 'spine-pause': 'Pause',
 			'spine-animation': 'Animation', 'spine-skin': 'Skin', 'spine-speed': 'Speed', 'spine-close': 'Close',
 			'spine-open-local': 'Open files from computer', 'spine-license': 'Spine Runtimes License',
-			'spine-local-missing': 'Can\'t open these files. Missing: $1'
+			'spine-local-missing': 'Can\'t open these files. Missing: $1',
+			'spine-zoom-in': 'Zoom in', 'spine-zoom-out': 'Zoom out', 'spine-zoom-reset': 'Reset zoom',
+			'spine-background': 'Background', 'spine-background-transparent': 'Transparent',
+			'spine-background-light': 'Light', 'spine-background-dark': 'Dark', 'spine-background-custom': 'Custom color',
+			'spine-fullscreen': 'Full screen', 'spine-loop': 'Loop', 'spine-more': 'More', 'spine-save-png': 'Save PNG',
+			'spine-ungrouped': 'Other', 'spine-skin-none': 'None', 'spine-control-current': '$1: $2',
+			'spine-skin-empty': 'Nothing to show yet. Pick skins to dress the character.',
+			'spine-stage-hint': 'Animation view. Press the pointer on it, then scroll to zoom and drag to move. Double-click to reset.',
+			'spine-save-loop': 'Save loop', 'spine-export-title': 'Save animation', 'spine-export-format': 'Format',
+			'spine-export-size': 'Size', 'spine-export-size-native': 'Native ($1 × $2 px)', 'spine-export-fps': 'Frames per second',
+			'spine-export-background': 'Background', 'spine-export-start': 'Save', 'spine-export-cancel': 'Cancel',
+			'spine-export-progress': 'Saving… $1%', 'spine-export-failed': 'Saving failed: $1',
+			'spine-export-webp-browser': 'This browser cannot save WebP. Use APNG instead.',
+			'spine-export-webm-browser': 'This browser cannot record WebM. Use APNG instead.',
+			'spine-export-webm-background': 'WebM needs a background that is not transparent. Pick a light, dark, or custom background to save WebM.',
+			'spine-export-too-long': 'The animation is too long to save (30 seconds at most).',
+			'spine-export-too-large': 'The result would be too large to save. Pick a smaller size.',
+			'spine-export-hidden-tab': 'Saving stopped because the tab was hidden.'
 		};
 		// Per-branch player differences (research E5); one row per supported branch (constitution III).
 		const ADAPTERS = {
@@ -150,7 +237,8 @@ if ( typeof mw !== 'undefined' ) {
 		const files = new Map(); // URL -> promise of Blob
 		const runtimes = {}; // branch -> promise of { spine, notice, release }
 		const seen = new Map(); // placeholder -> last isIntersecting
-		let sources, dialog, observer;
+		const FITTED = { zoom: 1, x: 0, y: 0 };
+		let sources, dialog, observer, exporter;
 
 		function msg( key, args ) {
 			const t = mw.messages.get( key );
@@ -240,12 +328,12 @@ if ( typeof mw !== 'undefined' ) {
 			return runtimes[ branch ];
 		}
 
-		// FR-023/FR-018: licence link on the control bar of the player's branch; one shared <dialog>, made on first click.
-		function licenseLink( bar, entry ) {
+		// FR-023/FR-018: licence link in the "⋯" menu of the player's branch; one shared <dialog>, made on first click.
+		function licenseLink( entry ) {
 			const a = document.createElement( 'a' );
 			const page = `MediaWiki:Spine-runtimes-license-${ entry.release }`;
 			const url = home ? mw.util.getUrl( page ) : `https://${ HOME }/wiki/${ page }`;
-			a.className = 'spine-license-link';
+			a.className = 'cdx-button cdx-button--weight-quiet spine-menu__item spine-license-link';
 			a.textContent = msg( 'spine-license' );
 			if ( entry.notice ) {
 				a.href = '#';
@@ -283,13 +371,13 @@ if ( typeof mw !== 'undefined' ) {
 					full.href = url;
 					full.textContent = page;
 					dialog.querySelector( '.cdx-dialog__body' ).replaceChildren( pre, full );
-					dialog.opener = a;
+					dialog.opener = a.closest( 'details' ).querySelector( 'summary' ); // the menu closes, so focus returns to its button
 					dialog.showModal();
 				} );
 			} else {
 				a.href = url;
 			}
-			bar.appendChild( a );
+			return a;
 		}
 
 		function errorBox( message ) {
@@ -307,7 +395,7 @@ if ( typeof mw !== 'undefined' ) {
 		}
 
 		// "Open files from computer": hidden file input + button (FR-020). Returns both, to append to a bar.
-		function openButton( el ) {
+		function openButton( el, className ) {
 			const frag = document.createDocumentFragment();
 			const input = document.createElement( 'input' );
 			const btn = document.createElement( 'button' );
@@ -320,7 +408,7 @@ if ( typeof mw !== 'undefined' ) {
 				input.value = '';
 			} );
 			btn.type = 'button';
-			btn.className = 'cdx-button';
+			btn.className = className || 'cdx-button';
 			btn.textContent = msg( 'spine-open-local' );
 			btn.addEventListener( 'click', () => input.click() );
 			frag.appendChild( btn );
@@ -339,6 +427,7 @@ if ( typeof mw !== 'undefined' ) {
 		function showError( el, e ) {
 			const bar = openBar( el );
 			el.textContent = '';
+			el.classList.remove( 'spine-ready' );
 			el.appendChild( errorBox( e.message || String( e ) ) );
 			if ( e.retry ) {
 				const btn = document.createElement( 'button' );
@@ -364,10 +453,56 @@ if ( typeof mw !== 'undefined' ) {
 			return stage;
 		}
 
+		function make( tag, className, text ) {
+			const node = document.createElement( tag );
+			if ( className ) { node.className = className; }
+			if ( text !== undefined ) { node.textContent = text; }
+			return node;
+		}
+
+		// Plain 20x20 icons (paths drawn here, no icon library on the wiki).
+		const ICONS = {
+			play: 'M5 3l12 7-12 7z', pause: 'M4 3h4v14H4zM12 3h4v14h-4z', expand: 'M16 7l-6 6-6-6z',
+			zoomOut: 'M4 9h12v2H4z', zoomIn: 'M9 4h2v5h5v2h-5v5H9v-5H4V9h5z',
+			full: 'M3 3h6v2H5v4H3zM11 3h6v6h-2V5h-4zM3 11h2v4h4v2H3zM15 11h2v6h-6v-2h4z',
+			exitFull: 'M7 3h2v6H3V7h4zM11 3h2v4h4v2h-6zM3 11h6v6H7v-4H3zM11 11h6v2h-4v4h-2z',
+			more: 'M2 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0'
+		};
+
+		function icon( name ) {
+			const svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
+			const path = document.createElementNS( 'http://www.w3.org/2000/svg', 'path' );
+			svg.setAttribute( 'class', 'spine-icon' );
+			svg.setAttribute( 'viewBox', '0 0 20 20' );
+			svg.setAttribute( 'aria-hidden', 'true' );
+			path.setAttribute( 'd', ICONS[ name ] );
+			svg.appendChild( path );
+			return svg;
+		}
+
+		function setIcon( btn, name ) { btn.querySelector( 'svg' ).replaceWith( icon( name ) ); }
+
+		function iconButton( name, label, onclick ) {
+			const btn = make( 'button', 'cdx-button cdx-button--icon-only' );
+			btn.type = 'button';
+			btn.setAttribute( 'aria-label', label );
+			btn.title = label;
+			btn.appendChild( icon( name ) );
+			btn.addEventListener( 'click', onclick );
+			return btn;
+		}
+
+		function showPlaying( s, playing ) {
+			const label = msg( playing ? 'spine-pause' : 'spine-play' );
+			setIcon( s.playBtn, playing ? 'pause' : 'play' );
+			s.playBtn.setAttribute( 'aria-label', label );
+			s.playBtn.title = label;
+		}
+
 		function setPlaying( s, playing ) {
 			s.playing = playing;
 			if ( playing ) { s.player.play(); } else { s.player.pause(); }
-			s.playBtn.textContent = msg( playing ? 'spine-pause' : 'spine-play' );
+			showPlaying( s, playing );
 		}
 
 		function systemPause( s ) {
@@ -378,60 +513,426 @@ if ( typeof mw !== 'undefined' ) {
 			if ( s.sysPaused ) { s.sysPaused = false; setPlaying( s, true ); }
 		}
 
-		function select( label, options, value, onchange ) {
-			const sel = document.createElement( 'select' );
-			sel.className = 'cdx-select';
-			sel.setAttribute( 'aria-label', label );
-			for ( const [ val, text ] of options ) {
-				const opt = document.createElement( 'option' );
-				opt.value = val;
-				opt.textContent = text;
-				sel.appendChild( opt );
-			}
-			sel.value = value;
-			sel.addEventListener( 'change', () => onchange( sel.value ) );
-			return sel;
+		// Stop the render loop and show the failure (the open button stays, FR-021).
+		function stopWith( s, text ) {
+			ADAPTERS[ s.branch ].stop( s.player );
+			states.delete( s.el );
+			showError( s.el, new Error( text ) );
 		}
 
-		// opts: { animation, animations, skin }, already checked against the skeleton (see play()).
-		function buildControls( el, s, label, entry, forcePlay, opts ) {
-			const player = s.player;
-			const data = player.skeleton.data;
-			const clips = opts.animations;
-			const current = opts.animation;
-			const bar = document.createElement( 'div' );
-			const name = ( x ) => [ x.name, x.name ];
+		// Pose the skeleton at a time of the current clip. A paused player does not redraw by itself.
+		function poseAt( s, time ) {
+			const p = s.player;
+			p.skeleton.setToSetupPose();
+			p.animationState.getCurrent( 0 ).trackTime = time;
+			p.animationState.update( 0 );
+			p.animationState.apply( p.skeleton );
+			p.skeleton.updateWorldTransform( s.entry.spine.Physics ? s.entry.spine.Physics.pose : undefined );
+		}
 
-			bar.className = 'spine-controls';
-			s.playBtn = document.createElement( 'button' );
-			s.playBtn.type = 'button';
-			s.playBtn.className = 'cdx-button';
-			s.playBtn.addEventListener( 'click', () => {
+		// Play a clip and fit the stage to it. SpinePlayer measures the clip's bounds on every setAnimation. A skin
+		// that draws nothing (a dress-up rig before any pick) has infinite bounds: 4.x calls showError, which throws,
+		// and 3.8 returns nonsense. So the call runs with showError muted, and when the viewport is unusable the clip
+		// is set again with the skeleton's own box as an explicit viewport, which none of the three builds measures.
+		function showClip( s, clip, keepTime ) {
+			const p = s.player;
+			const view = p.config.viewport;
+			const cur = p.animationState.getCurrent( 0 );
+			const time = cur ? cur.trackTime : 0;
+			const run = () => {
+				p.showError = () => {};
+				try { p.setAnimation( clip, s.loop ); } finally { delete p.showError; }
+			};
+			const usable = ( v ) => [ v.x, v.y, v.width, v.height ].every( Number.isFinite ) && v.width > 0 && v.height > 0;
+			run();
+			s.empty = !usable( p.currentViewport );
+			if ( s.empty ) {
+				if ( p.skeleton.data.skins.length < 2 ) { stopWith( s, `Animation bounds are invalid: ${ clip }` ); return; }
+				const d = p.skeleton.data;
+				const box = d.width > 0 && d.height > 0 ? d : { x: -256, y: -256, width: 512, height: 512 };
+				Object.assign( view, { x: box.x, y: box.y, width: box.width, height: box.height } );
+				run();
+				[ 'x', 'y', 'width', 'height' ].forEach( ( k ) => delete view[ k ] );
+			}
+			s.hint.hidden = !s.empty;
+			if ( keepTime ) { poseAt( s, time ); }
+		}
+
+		// Wear the merge of the named skins (Skin.addSkin: later ones win) and refit the stage.
+		function setSkin( s, names, refit ) {
+			const skeleton = s.player.skeleton;
+			let skin;
+			if ( names.length === 1 ) {
+				skin = skeleton.data.findSkin( names[ 0 ] );
+			} else {
+				skin = new s.entry.spine.Skin( 'combined' );
+				names.forEach( ( name ) => skin.addSkin( skeleton.data.findSkin( name ) ) );
+			}
+			skeleton.setSkin( skin );
+			skeleton.setSlotsToSetupPose();
+			if ( refit ) { showClip( s, s.clip, true ); }
+		}
+
+		// Zoom and pan go through the scene camera, so the picture stays sharp. Every frame the player fits the
+		// camera to the skeleton and calls begin(), so the view is applied there. Save PNG sets s.exporting.
+		function installView( s ) {
+			const renderer = s.player.sceneRenderer;
+			const begin = renderer.begin;
+			renderer.begin = function () {
+				if ( !s.exporting ) {
+					const canvas = s.player.canvas;
+					const k = canvas.width / ( canvas.clientWidth || 1 ); // canvas pixels per CSS pixel
+					const height = canvas.clientHeight || 1;
+					const pad = s.pad || { top: 0, bottom: 0 }; // at 100% the skeleton fits between the control rows
+					this.camera.zoom /= s.view.zoom * Math.max( 0.3, ( height - pad.top - pad.bottom ) / height );
+					this.camera.position.x -= s.view.x * k * this.camera.zoom;
+					this.camera.position.y += ( s.view.y + ( pad.top - pad.bottom ) / 2 ) * k * this.camera.zoom;
+				}
+				return begin.apply( this, arguments );
+			};
+		}
+
+		function showZoom( s ) {
+			const text = `${ Math.round( s.view.zoom * 100 ) }%`;
+			s.zoomReset.textContent = text;
+			s.zoomReset.setAttribute( 'aria-label', msg( 'spine-control-current', [ msg( 'spine-zoom-reset' ), text ] ) );
+			s.stage.toggleAttribute( 'data-zoomed', s.view.zoom !== 1 || !!s.view.x || !!s.view.y );
+		}
+
+		// Wheel (only once the stage has focus, so the page still scrolls), mouse drag, touch, double click and keys.
+		function bindView( s ) {
+			const stage = s.stage;
+			let drag = null;
+			let touch;
+			const set = ( view ) => { s.view = view; showZoom( s ); };
+			const center = () => {
+				const b = stage.getBoundingClientRect();
+				return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+			};
+			const gesture = ( e ) => {
+				const [ a, b ] = Array.from( e.touches );
+				if ( !a ) { return undefined; }
+				if ( !b ) { return { ids: String( a.identifier ), x: a.clientX, y: a.clientY, distance: 0 }; }
+				return { ids: `${ a.identifier },${ b.identifier }`, x: ( a.clientX + b.clientX ) / 2, y: ( a.clientY + b.clientY ) / 2,
+					distance: Math.hypot( a.clientX - b.clientX, a.clientY - b.clientY ) };
+			};
+			const track = ( e ) => { touch = gesture( e ); };
+			const end = ( e ) => { if ( drag && drag.id === e.pointerId ) { drag = null; } };
+			stage.addEventListener( 'pointerdown', ( e ) => {
+				if ( e.pointerType === 'touch' || e.button !== 0 || !e.isPrimary ) { return; }
+				drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+				stage.setPointerCapture( e.pointerId );
+			} );
+			stage.addEventListener( 'pointermove', ( e ) => {
+				if ( drag && drag.id === e.pointerId ) {
+					set( { zoom: s.view.zoom, x: s.view.x + e.clientX - drag.x, y: s.view.y + e.clientY - drag.y } );
+					drag.x = e.clientX;
+					drag.y = e.clientY;
+				}
+			} );
+			stage.addEventListener( 'pointerup', end );
+			stage.addEventListener( 'pointercancel', end );
+			stage.addEventListener( 'dblclick', () => set( FITTED ) );
+			stage.addEventListener( 'wheel', ( e ) => {
+				if ( document.activeElement !== stage || e.ctrlKey || e.metaKey || e.shiftKey ||
+					!e.deltaY || Math.abs( e.deltaX ) > Math.abs( e.deltaY ) ) { return; }
+				e.preventDefault();
+				const c = center();
+				const at = { x: e.clientX - c.x, y: e.clientY - c.y };
+				const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+				set( spineHelpers.transformView( s.view, Math.exp( -e.deltaY * unit * 0.0015 ), at, at ) );
+			}, { passive: false } );
+			// One finger scrolls the page while the view is fitted; two fingers always zoom and move.
+			stage.addEventListener( 'touchstart', track, { passive: true } );
+			stage.addEventListener( 'touchend', track, { passive: true } );
+			stage.addEventListener( 'touchcancel', track, { passive: true } );
+			stage.addEventListener( 'touchmove', ( e ) => {
+				const prev = touch;
+				const next = gesture( e );
+				touch = next;
+				if ( !prev || !next || prev.ids !== next.ids || !e.cancelable ) { return; }
+				const pinch = prev.distance > 0 && next.distance > 0;
+				if ( !pinch && s.view.zoom <= 1 ) { return; }
+				e.preventDefault();
+				const c = center();
+				set( spineHelpers.transformView( s.view, pinch ? next.distance / prev.distance : 1,
+					{ x: prev.x - c.x, y: prev.y - c.y }, { x: next.x - c.x, y: next.y - c.y } ) );
+			}, { passive: false } );
+			stage.addEventListener( 'keydown', ( e ) => {
+				if ( e.target !== stage || e.ctrlKey || e.metaKey || e.altKey ) { return; }
+				const pan = { ArrowLeft: [ 24, 0 ], ArrowRight: [ -24, 0 ], ArrowUp: [ 0, 24 ], ArrowDown: [ 0, -24 ] }[ e.key ];
+				if ( pan ) {
+					set( { zoom: s.view.zoom, x: s.view.x + pan[ 0 ], y: s.view.y + pan[ 1 ] } );
+				} else if ( e.key === '+' || e.key === '=' || e.key === '-' ) {
+					set( Object.assign( {}, s.view, { zoom: spineHelpers.clampZoom( s.view.zoom * ( e.key === '-' ? 0.8 : 1.25 ) ) } ) );
+				} else if ( e.key === '0' ) {
+					set( FITTED );
+				} else {
+					return;
+				}
+				e.preventDefault();
+			} );
+		}
+
+		function closeMenu( details ) {
+			details.querySelector( 'summary' ).focus();
+			details.open = false;
+		}
+
+		// o: title, current (text), items [ { value, label, heading, keepOpen } ], selected, onPick, caption, panel,
+		// noChevron, icon (menu of actions: just an icon), swatch( value ) (colour chip), extra (node appended to the list).
+		// Returns { node, update( selected, current ) }. A <details>, so it opens without script.
+		function menu( o ) {
+			const details = make( 'details', 'spine-menu' );
+			const summary = make( 'summary', 'cdx-button spine-menu__summary' );
+			const value = make( 'span', 'spine-menu__value' );
+			const list = make( 'div', 'spine-menu__list' );
+			const buttons = [];
+			summary.title = o.title;
+			if ( o.panel ) { details.classList.add( 'spine-menu--panel' ); }
+			if ( o.icon ) {
+				summary.className = 'cdx-button cdx-button--icon-only spine-menu__summary';
+				summary.setAttribute( 'aria-label', o.title );
+				summary.appendChild( icon( o.icon ) );
+			} else if ( o.caption ) { // a small caption over the value tells the menus apart without hovering
+				const text = make( 'span', 'spine-menu__text' );
+				text.append( make( 'span', 'spine-menu__caption', o.title ), value );
+				summary.append( text, icon( 'expand' ) );
+			} else {
+				summary.appendChild( value );
+				if ( !o.noChevron ) { summary.appendChild( icon( 'expand' ) ); }
+			}
+			list.setAttribute( 'role', 'group' );
+			list.setAttribute( 'aria-label', o.title );
+			list.appendChild( make( 'div', 'spine-menu__title', o.title ) );
+			for ( const item of o.items || [] ) {
+				if ( item.heading ) { list.appendChild( make( 'div', 'spine-menu__heading', item.heading ) ); continue; }
+				const btn = make( 'button', 'cdx-button cdx-button--weight-quiet spine-menu__item' );
+				btn.type = 'button';
+				if ( o.swatch ) { btn.appendChild( o.swatch( item.value ) ); }
+				btn.appendChild( make( 'span', '', item.label ) );
+				btn.dataset.value = item.value;
+				btn.addEventListener( 'click', () => {
+					if ( !item.keepOpen ) { closeMenu( details ); }
+					o.onPick( item.value );
+				} );
+				buttons.push( btn );
+				list.appendChild( btn );
+			}
+			if ( o.extra ) { list.appendChild( o.extra ); }
+			function update( selected, current ) {
+				if ( o.icon ) { return; }
+				buttons.forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.value === selected ) ) );
+				summary.setAttribute( 'aria-label', msg( 'spine-control-current', [ o.title, current ] ) );
+				if ( o.swatch ) { value.replaceChildren( o.swatch( selected ) ); } else { value.textContent = current; }
+			}
+			details.append( summary, list );
+			details.addEventListener( 'keydown', ( e ) => {
+				if ( e.key === 'Escape' && details.open ) {
+					e.preventDefault();
+					e.stopPropagation();
+					closeMenu( details );
+				}
+			} );
+			details.addEventListener( 'focusout', ( e ) => {
+				if ( e.relatedTarget && !details.contains( e.relatedTarget ) ) { details.open = false; }
+			} );
+			details.addEventListener( 'toggle', () => { // one menu at a time within a player
+				if ( details.open ) {
+					details.closest( '.spine-player-placeholder' ).querySelectorAll( '.spine-menu[open]' ).forEach( ( d ) => {
+						if ( d !== details ) { d.open = false; }
+					} );
+				}
+			} );
+			update( o.selected, o.current );
+			return { node: details, update };
+		}
+
+		let fieldId = 0;
+
+		// Skin picker of a dress-up rig: one select per group, at most one skin each, in a panel.
+		function skinPanel( s ) {
+			const panel = make( 'div', 'spine-skin-panel' );
+			const combo = () => spineHelpers.skinCombo( s.skinNames, s.groups, s.picks );
+			const current = () => combo().map( ( n ) => n.slice( n.lastIndexOf( '/' ) + 1 ) ).join( ', ' ) || msg( 'spine-skin-none' );
+			const m = menu( { title: msg( 'spine-skin' ), caption: true, panel: true, extra: panel, current: current() } );
+			const hasDefault = s.skinNames.includes( 'default' );
+			for ( const g of s.groups ) {
+				// "default" is always worn first, so it is the empty choice of the ungrouped skins
+				const skins = g.name === '' ? g.skins.filter( ( k ) => k.value !== 'default' ) : g.skins;
+				if ( !skins.length ) { continue; }
+				const field = make( 'div', 'spine-skin-field' );
+				const label = make( 'label', 'cdx-label__label__text', g.name || msg( 'spine-ungrouped' ) );
+				const select = make( 'select', 'cdx-select' );
+				const none = make( 'option', '', g.name === '' && hasDefault ? 'default' : msg( 'spine-skin-none' ) );
+				none.value = '';
+				select.appendChild( none );
+				for ( const k of skins ) {
+					const opt = make( 'option', '', k.label );
+					opt.value = k.value;
+					select.appendChild( opt );
+				}
+				select.id = `spine-skin-${ ++fieldId }`;
+				label.htmlFor = select.id;
+				select.value = s.picks[ g.name ] || '';
+				select.addEventListener( 'change', () => {
+					s.picks[ g.name ] = select.value;
+					setSkin( s, combo(), true );
+					m.update( undefined, current() );
+				} );
+				field.append( label, select );
+				panel.appendChild( field );
+			}
+			return m.node;
+		}
+
+		function swatch( color ) {
+			const chip = make( 'span', 'spine-chip' );
+			chip.setAttribute( 'aria-hidden', 'true' );
+			if ( color ) { chip.style.backgroundColor = color; } else { chip.dataset.transparent = ''; }
+			return chip;
+		}
+
+		function backgroundMenu( s ) {
+			const color = make( 'input', 'spine-color' );
+			let pick = 'transparent';
+			const colorOf = ( k ) => ( k === 'custom' ? color.value : spineHelpers.BACKGROUNDS[ k ] );
+			const label = ( k ) => msg( `spine-background-${ k }` );
+			const m = menu( {
+				title: msg( 'spine-background' ), noChevron: true,
+				items: [ 'transparent', 'light', 'dark', 'custom' ].map( ( k ) => ( { value: k, label: label( k ), keepOpen: k === 'custom' } ) ),
+				selected: pick, current: label( pick ), swatch: ( k ) => swatch( colorOf( k ) ), extra: color,
+				onPick: ( k ) => apply( k )
+			} );
+			function apply( k ) {
+				pick = k;
+				s.bg = colorOf( k ) || null;
+				s.stage.style.backgroundColor = s.bg || '';
+				color.hidden = k !== 'custom';
+				m.update( k, label( k ) );
+			}
+			color.type = 'color';
+			color.value = '#ffffff';
+			color.setAttribute( 'aria-label', label( 'custom' ) );
+			color.addEventListener( 'input', () => apply( 'custom' ) );
+			apply( pick );
+			return m.node;
+		}
+
+		// Menu of clips, with a heading per clip prefix (FR-004b).
+		function clipMenu( s ) {
+			const groups = spineHelpers.groupClips( s.clips );
+			const items = [];
+			for ( const g of groups ) {
+				if ( groups.length > 1 ) { items.push( { heading: g.label === null ? msg( 'spine-ungrouped' ) : g.label } ); }
+				g.clips.forEach( ( name ) => items.push( { value: name, label: name } ) );
+			}
+			const m = menu( { title: msg( 'spine-animation' ), caption: true, items, selected: s.clip, current: s.clip,
+				onPick: ( v ) => {
+					const restart = s.ended; // a clip that played once and stopped starts again
+					s.clip = v;
+					s.ended = false;
+					showClip( s, v );
+					s.el.setAttribute( 'aria-label', `${ s.label } – ${ v }` );
+					m.update( v, v );
+					if ( restart ) { s.userPaused = false; setPlaying( s, true ); }
+				} } );
+			return m.node;
+		}
+
+		// Loop, Save PNG, Open files from computer and the license: the actions not needed while watching.
+		function moreMenu( s ) {
+			const box = make( 'div', 'spine-menu__actions' );
+			const m = menu( { title: msg( 'spine-more' ), icon: 'more', extra: box } );
+			const item = ( text ) => make( 'button', 'cdx-button cdx-button--weight-quiet spine-menu__item', text );
+			const loop = item( msg( 'spine-loop' ) );
+			const png = item( msg( 'spine-save-png' ) );
+			const gif = item( msg( 'spine-save-loop' ) );
+			const link = licenseLink( s.entry );
+			loop.type = png.type = gif.type = 'button';
+			loop.setAttribute( 'aria-pressed', 'true' );
+			loop.addEventListener( 'click', () => {
+				s.loop = !s.loop;
+				s.ended = false;
+				loop.setAttribute( 'aria-pressed', String( s.loop ) );
+				s.player.animationState.getCurrent( 0 ).loop = s.loop;
+			} );
+			png.addEventListener( 'click', () => { closeMenu( m.node ); openExport( s, 'png' ); } );
+			gif.addEventListener( 'click', () => { closeMenu( m.node ); openExport( s, 'loop' ); } );
+			link.addEventListener( 'click', () => closeMenu( m.node ) );
+			box.append( loop, png, gif, openButton( s.el, 'cdx-button cdx-button--weight-quiet spine-menu__item' ), link );
+			return m.node;
+		}
+
+		// Two rows floating over the stage: Animation and Skin on top; play, speed | zoom, background, full screen, more below.
+		function buildControls( s ) {
+			const tools = make( 'div', 'spine-tools' );
+			const top = make( 'div', 'spine-tools__row' );
+			const bottom = make( 'div', 'spine-tools__row' );
+			const left = make( 'div', 'spine-tools__group' );
+			const right = make( 'div', 'spine-tools__group' );
+			const skins = s.skinNames;
+			const zoomBy = ( k ) => { s.view = Object.assign( {}, s.view, { zoom: spineHelpers.clampZoom( s.view.zoom * k ) } ); showZoom( s ); };
+
+			s.playBtn = iconButton( 'pause', '', () => {
 				s.sysPaused = false;
 				s.userPaused = s.playing; // pressed while playing = pause
+				if ( !s.userPaused && s.ended ) { s.ended = false; showClip( s, s.clip ); } // after a clip played once, play restarts it
 				setPlaying( s, !s.userPaused );
 			} );
-			bar.appendChild( s.playBtn );
-			bar.appendChild( select( msg( 'spine-animation' ), clips.length ? clips.map( ( c ) => [ c, c ] ) : data.animations.map( name ), current, ( v ) => {
-				player.setAnimation( v, true );
-				el.setAttribute( 'aria-label', `${ label } – ${ v }` );
-			} ) );
-			bar.appendChild( select( msg( 'spine-skin' ), data.skins.map( name ), opts.skin, ( v ) => {
-				player.skeleton.setSkinByName( v );
-				player.skeleton.setSlotsToSetupPose();
-			} ) );
-			bar.appendChild( select( msg( 'spine-speed' ), [ [ '0.25', '0.25×' ], [ '0.5', '0.5×' ], [ '1', '1×' ], [ '2', '2×' ] ], '1', ( v ) => {
-				player.speed = parseFloat( v ); // private in TypeScript, plain property in the built player
-			} ) );
-			bar.appendChild( openButton( el ) );
-			licenseLink( bar, entry );
-			el.appendChild( bar );
-			el.setAttribute( 'role', 'region' );
-			el.setAttribute( 'aria-label', `${ label } – ${ current }` );
-			// Reduced motion: start paused on frame 0, unless the reader pressed "Load SpineViewer".
-			s.userPaused = reduced && !forcePlay;
-			setPlaying( s, !s.userPaused );
-			if ( s.userPaused ) { player.skeleton.setToSetupPose(); }
+			top.appendChild( clipMenu( s ) );
+			if ( s.groups.length ) {
+				top.appendChild( skinPanel( s ) );
+			} else if ( skins.length > 1 ) {
+				const m = menu( { title: msg( 'spine-skin' ), caption: true, items: skins.map( ( n ) => ( { value: n, label: n } ) ),
+					selected: s.skin, current: s.skin,
+					onPick: ( v ) => { setSkin( s, [ v ], true ); m.update( v, v ); } } );
+				top.appendChild( m.node );
+			}
+			s.zoomReset = make( 'button', 'cdx-button spine-zoom-reset' );
+			s.zoomReset.type = 'button';
+			s.zoomReset.title = msg( 'spine-zoom-reset' );
+			s.zoomReset.addEventListener( 'click', () => { s.view = FITTED; showZoom( s ); } );
+			const speed = menu( { title: msg( 'spine-speed' ), noChevron: true,
+				items: [ '0.25', '0.5', '1', '2' ].map( ( v ) => ( { value: v, label: `${ v }×` } ) ), selected: '1', current: '1×',
+				onPick: ( v ) => {
+					s.player.speed = parseFloat( v ); // private in TypeScript, plain property in the built player
+					speed.update( v, `${ v }×` );
+				} } );
+			left.append( s.playBtn, speed.node );
+			right.append( iconButton( 'zoomOut', msg( 'spine-zoom-out' ), () => zoomBy( 0.8 ) ), s.zoomReset,
+				iconButton( 'zoomIn', msg( 'spine-zoom-in' ), () => zoomBy( 1.25 ) ), backgroundMenu( s ) );
+			if ( document.fullscreenEnabled ) {
+				s.fullBtn = iconButton( 'full', msg( 'spine-fullscreen' ), () => {
+					if ( document.fullscreenElement === s.el ) { document.exitFullscreen(); } else { s.el.requestFullscreen(); }
+				} );
+				right.appendChild( s.fullBtn );
+			}
+			right.appendChild( moreMenu( s ) );
+			bottom.append( left, right );
+			tools.append( top, bottom );
+			s.el.appendChild( tools );
+			showZoom( s );
+			// The skeleton fits between the two rows; the skin panel and the empty-stage hint stay between them too.
+			new ResizeObserver( () => {
+				s.pad = { top: top.offsetHeight, bottom: bottom.offsetHeight };
+				s.el.style.setProperty( '--spine-pad-top', `${ s.pad.top }px` );
+				s.el.style.setProperty( '--spine-pad-bottom', `${ s.pad.bottom }px` );
+			} ).observe( tools );
+		}
+
+		// Save PNG / Save loop: the export page (APNG, WebP, GIF, WebM muxers) is loaded when first needed, once.
+		function openExport( s, kind ) {
+			exporter = exporter || Promise.race( [ mw.loader.getScript( `${ RAW }MediaWiki:Gadget-spine-export.js` ),
+				new Promise( ( ok, no ) => { setTimeout( no, TIMEOUT ); } ) ] ).then( () => {
+				if ( !mw.spine.exporter ) { throw new Error( 'no export page' ); }
+				return mw.spine.exporter;
+			} ).catch( ( e ) => { exporter = null; throw e; } );
+			exporter.then( ( ex ) => ex.open( {
+				msg, kind, player: s.player, spine: s.entry.spine, branch: s.branch, clip: s.clip, speed: s.player.speed || 1,
+				background: s.bg, backgrounds: spineHelpers.BACKGROUNDS, premultipliedAlpha: s.pma, name: `${ s.label } ${ s.clip }`,
+				suspendView: ( on ) => { s.exporting = on; } // the export draws on the player's renderer without the stage's zoom and pan
+			} ), () => mw.notify( msg( 'spine-unavailable' ), { type: 'error' } ) );
 		}
 
 		function hasWebGL() {
@@ -530,10 +1031,8 @@ if ( typeof mw !== 'undefined' ) {
 				backgroundColor: '#00000000',
 				premultipliedAlpha: pma,
 				success( player ) {
-					const s = { player, branch, inView: seen.get( el ) !== false, userPaused: false, sysPaused: false };
-					states.set( el, s );
-					stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
-					// Names not in the skeleton are dropped with a console warning; the set still plays.
+					const s = { el, stage, player, branch, entry, label, pma, loop: true, speed: 1, view: FITTED,
+						inView: seen.get( el ) !== false, userPaused: false, sysPaused: false };
 					const data = player.skeleton.data;
 					const bad = [];
 					const list = spineHelpers.parseList( el.dataset.animations ).filter( ( a ) => {
@@ -543,6 +1042,9 @@ if ( typeof mw !== 'undefined' ) {
 					} );
 					let anim = el.dataset.animation;
 					let skin = el.dataset.skin;
+					states.set( el, s );
+					stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
+					// Names not in the skeleton are dropped with a console warning; the set still plays.
 					if ( anim && !data.findAnimation( anim ) ) { bad.push( `animation ${ anim }` ); anim = ''; }
 					if ( skin && !data.findSkin( skin ) ) { bad.push( `skin ${ skin }` ); skin = ''; }
 					if ( bad.length ) { mw.log.warn( `Spine: not in skeleton: ${ bad.join( ', ' ) }` ); }
@@ -550,9 +1052,45 @@ if ( typeof mw !== 'undefined' ) {
 						anim = data.findAnimation( 'idle' ) && ( !list.length || list.includes( 'idle' ) ) ? 'idle' :
 							( list[ 0 ] || ( data.animations[ 0 ] && data.animations[ 0 ].name ) );
 					}
-					if ( skin ) { player.skeleton.setSkinByName( skin ); player.skeleton.setSlotsToSetupPose(); }
-					if ( anim ) { player.setAnimation( anim, true ); }
-					buildControls( el, s, label, entry, forcePlay, { animation: anim, animations: list, skin: skin || 'default' } );
+					s.clips = list.length ? list : data.animations.map( ( a ) => a.name );
+					s.clip = anim;
+					s.skinNames = data.skins.map( ( x ) => x.name );
+					s.groups = spineHelpers.groupSkins( s.skinNames );
+					s.picks = {};
+					skin = skin || 'default';
+					let names;
+					if ( s.groups.length ) { // dress-up rig: skin= is the pick of its group, otherwise "default" alone
+						const group = s.groups.find( ( g ) => g.skins.some( ( k ) => k.value === skin ) );
+						if ( group && skin !== 'default' ) { s.picks[ group.name ] = skin; }
+						names = spineHelpers.skinCombo( s.skinNames, s.groups, s.picks );
+					} else {
+						names = s.skinNames.length ? [ data.findSkin( skin ) ? skin : s.skinNames[ 0 ] ] : [];
+					}
+					s.skin = names[ 0 ];
+					s.hint = make( 'div', 'spine-hint', msg( 'spine-skin-empty' ) );
+					s.hint.setAttribute( 'role', 'status' );
+					s.hint.hidden = true;
+					stage.appendChild( s.hint );
+					stage.tabIndex = 0;
+					stage.setAttribute( 'role', 'group' );
+					stage.setAttribute( 'aria-label', msg( 'spine-stage-hint' ) );
+					if ( !anim ) { return stopWith( s, 'Spine: the skeleton has no animation' ); }
+					setSkin( s, names );
+					showClip( s, anim );
+					if ( !states.has( el ) ) { return; } // showClip gave up
+					player.animationState.addListener( { complete: () => {
+						if ( !s.loop ) { s.ended = true; s.userPaused = true; setPlaying( s, false ); }
+					} } );
+					el.classList.add( 'spine-ready' );
+					el.setAttribute( 'role', 'region' );
+					el.setAttribute( 'aria-label', `${ label } – ${ anim }` );
+					bindView( s );
+					buildControls( s );
+					installView( s );
+					// Reduced motion: start paused on frame 0, unless the reader pressed "Load SpineViewer".
+					s.userPaused = reduced && !forcePlay;
+					setPlaying( s, !s.userPaused );
+					if ( s.userPaused ) { poseAt( s, 0 ); }
 					if ( !s.inView || document.hidden ) { systemPause( s ); } // finished while off-screen or in a hidden tab
 				},
 				error( p, m ) { showError( el, new Error( m ) ); }
@@ -636,6 +1174,14 @@ if ( typeof mw !== 'undefined' ) {
 				}
 			}
 		}
+
+		// Close menus on a click elsewhere; full screen button shows the state of its own player.
+		document.addEventListener( 'pointerdown', ( e ) => {
+			document.querySelectorAll( '.spine-menu[open]' ).forEach( ( d ) => { if ( !d.contains( e.target ) ) { d.open = false; } } );
+		} );
+		document.addEventListener( 'fullscreenchange', () => {
+			states.forEach( ( s ) => { if ( s && s.fullBtn ) { setIcon( s.fullBtn, document.fullscreenElement === s.el ? 'exitFull' : 'full' ); } } );
+		} );
 
 		document.addEventListener( 'visibilitychange', () => {
 			states.forEach( ( s ) => {

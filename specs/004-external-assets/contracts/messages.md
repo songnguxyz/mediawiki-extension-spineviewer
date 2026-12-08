@@ -30,3 +30,38 @@ License) also go through the same lookup with keys `spine-play`, `spine-pause`,
 `spine-animation`, `spine-skin`, `spine-open-local`, `spine-license`, and, added with the core,
 `spine-speed` (`Speed`), `spine-close` (`Close`) and `spine-local-missing`
 (`Can't open these files. Missing: $1`; the list itself stays in English).
+
+Player layout labels (spec 002's control bar, FR-020a), added with the layout; all through the same lookup:
+
+| Key | English |
+|---|---|
+| `spine-zoom-in` / `spine-zoom-out` / `spine-zoom-reset` | `Zoom in` / `Zoom out` / `Reset zoom` |
+| `spine-background` | `Background` |
+| `spine-background-transparent` / `-light` / `-dark` / `-custom` | `Transparent` / `Light` / `Dark` / `Custom color` |
+| `spine-fullscreen` | `Full screen` |
+| `spine-loop` | `Loop` |
+| `spine-more` | `More` |
+| `spine-save-png` | `Save PNG` |
+| `spine-ungrouped` | `Other` (skin pickers and clip headings without a group) |
+| `spine-skin-none` | `None` |
+| `spine-control-current` | `$1: $2` (accessible name of a menu button: caption and current value) |
+| `spine-skin-empty` | `Nothing to show yet. Pick skins to dress the character.` |
+| `spine-stage-hint` | `Animation view. Press the pointer on it, then scroll to zoom and drag to move. Double-click to reset.` |
+| `spine-save-loop` | `Save loop` |
+
+Export dialog (Save PNG and Save loop; the strings of spec 002's export module, loaded with `Gadget-spine-export.js`):
+
+| Key | English |
+|---|---|
+| `spine-export-title` | `Save animation` |
+| `spine-export-format` / `-size` / `-fps` / `-background` | `Format` / `Size` / `Frames per second` / `Background` |
+| `spine-export-size-native` | `Native ($1 × $2 px)` |
+| `spine-export-start` / `-cancel` | `Save` / `Cancel` |
+| `spine-export-progress` | `Saving… $1%` |
+| `spine-export-webp-browser` | `This browser cannot save WebP. Use APNG instead.` |
+| `spine-export-webm-browser` | `This browser cannot record WebM. Use APNG instead.` |
+| `spine-export-webm-background` | `WebM needs a background that is not transparent. Pick a light, dark, or custom background to save WebM.` |
+| `spine-export-too-long` | `The animation is too long to save (30 seconds at most).` |
+| `spine-export-too-large` | `The result would be too large to save. Pick a smaller size.` |
+| `spine-export-failed` | `Saving failed: $1` |
+| `spine-export-hidden-tab` | `Saving stopped because the tab was hidden.` |
