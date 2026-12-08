@@ -44,7 +44,8 @@ Examples:
 | `animations` | no | all clips not hidden | Clips offered, in order (first set only) |
 | `skin` | no | `default` | Skin on load (first set only); unknown name falls back to `default`. On a rig with `group/name` skins it pre-selects that skin in its group (others start empty) |
 | `controls` | no | `yes` | `no` hides the control bar |
-| `width` / `height` | no | `400` / `400` | Box size in px; shrinks to the column width keeping the ratio |
+| `width` | no | `100%` | Box width, `<n>px` or `<n>%` (a bare number means px); never wider than the column |
+| `height` | no | 16:9 of the width | Box height in px (bare number means px); without it the box keeps 16:9 |
 | `background` | no | transparent | CSS colour |
 | `fallback` | no | text notice | Existing wiki image shown without JS/WebGL |
 | `version` | no | automatic | Forces a branch (`3.8`, `4.1`, `4.2`); edge cases only |
@@ -53,7 +54,7 @@ Examples:
 
 ```html
 <div class="spine-player" role="region" aria-label="<character> – <animation>"
-     style="width:400px;max-width:100%;aspect-ratio:400/400"
+     style="width:100%;max-width:100%;aspect-ratio:16/9"
      data-spine='{"sets":[…],"animation":"idle",…}'>
   <!-- fallback image or <span class="spine-notice">…</span> -->
 </div>

@@ -10,6 +10,10 @@
 
 ## Clarifications
 
+### Session 2026-12-08 (box size)
+
+- Q: What size is a player with no `width`/`height`? → A: Amended by spec 005 FR-017: it fills the content column (`width` 100%) at 16:9. `width` takes px or %, `height` takes px; `width=400px` keeps the old size.
+
 ### Session 2026-12-03 (layout, zoom, full screen)
 
 - Q: Where do the controls sit, and is there an overflow menu after all? → A: Decided 2026-12-03 (SKeyDB layout, replacing the 2026-12-02 "No overflow (⋯) menu" answer): two control rows. Top row: Set, Animation and Skin menus, each with a caption. Bottom bar: play/pause and speed on the left; zoom −, zoom %, zoom +, background, full screen and "⋯" on the right. The "⋯" menu holds Loop, Save PNG, Save loop and the "Spine Runtimes License" link.
@@ -201,7 +205,7 @@ A reader saves the current pose as a PNG, or a loop as APNG, animated WebP, anim
 
 #### Tag and template (Milestone 1)
 
-- **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width`/`height` (default 400 px each), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of `contracts/tag-and-template.md` and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
+- **FR-001**: The extension MUST provide a `<spine>` tag with the parameters `skeleton`, `atlas` (required), `animation`, `animations`, `skin`, `controls` (default `yes`), `width` (px or %, default 100% of the content column), `height` (px, default 16:9 of the width; amended by spec 005 FR-017), `background` (default transparent), `fallback` and `version` (default automatic), with the meanings and defaults of `contracts/tag-and-template.md` and of 001 FR-003 (default clip `idle` if present, else the first; default skin `default`).
 - **FR-001a**: The tag and `{{Spine}}` MUST accept an optional `sets=` parameter: a comma-separated list of extra sets for the same player (in `{{Spine}}`, set names such as `portrait`, for the same name and game; in `<spine>`, set names built into file names with `game=` and `name=`, or skeleton file names whose atlas has the same base name). The player then MUST show a set picker listing the first set and the extra ones in that order; a set MUST be downloaded only when picked, and switching set resets the clip and skin to that set's defaults (`animation=`, `animations=` and `skin=` apply to the first set only). Each set picks its own runtime branch (FR-011). On save, every listed set's skeleton and atlas are checked for FR-020.
 - **FR-001b**: `{{Spine}}` MUST take the name (the character's name minus the game's `dropSuffix` in the prefix map, ` Cookie` for the Cookie Run games) as its first unnamed parameter, the set name as its second (default `default`) and `game=` (default `Crk`), and build `<game> <name> <set> spine.skel` and `.atlas` from them; `skeleton=` and `atlas=` still override the built names one by one (e.g. for `.json` skeletons).
 - **FR-002**: `{{Spine}}` MUST output the `<spine>` tag; from the extension's first live release on, no page using it MUST need an edit (constitution II).

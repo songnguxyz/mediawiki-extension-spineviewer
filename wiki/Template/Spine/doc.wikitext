@@ -22,7 +22,9 @@ Plays a Spine animation from files on this wiki. The player runs on the page; no
 |-
 | <code>controls</code> || <code>yes</code> || <code>no</code> hides the control bar
 |-
-| <code>width</code>, <code>height</code> || <code>400</code> || Box size in pixels; shrinks to the column width, keeping the ratio
+| <code>width</code> || <code>100%</code> || Box width: <code>400px</code> or <code>50%</code>; never wider than the column
+|-
+| <code>height</code> || 16:9 || Box height in pixels; without it the box keeps 16:9
 |-
 | <code>background</code> || transparent || CSS colour, for example <code>#fff</code>
 |-
