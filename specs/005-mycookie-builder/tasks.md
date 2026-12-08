@@ -98,7 +98,7 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 - [X] T033 Exports from the builder render the current combination and set (FR-008), in `wiki/MediaWiki/Gadget-spine-export.js` if needed
 - [X] T034 Update `README.md` (new pages: `Gadget-spine-builder.js`; new parameters) and the deploy steps
 - [ ] T035 Run quickstart.md on the dev/live wiki (steps 1–9) and record results, including the time from a part pick to the stage update on a mid-range laptop and a phone (SC-002, < 1 s)
-- [ ] T036 Amend spec 002 FR-001 and its tag/template contract on `main` (`specs/002-spine-viewer-extension/`): `width`/`height` take the 005 defaults and forms (100% of the column, 16:9; `width` px or %, `height` px), per FR-017 and constitution II
+- [X] T036 Amend spec 002 FR-001 and its tag/template contract on `main` (`specs/002-spine-viewer-extension/`): `width`/`height` take the 005 defaults and forms (100% of the column, 16:9; `width` px or %, `height` px), per FR-017 and constitution II (done on branch `002-size-defaults`, commit 5ea0aac; code follow-up is 002 T104)
 
 ---
 
