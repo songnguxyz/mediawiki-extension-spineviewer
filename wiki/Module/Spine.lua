@@ -59,7 +59,7 @@ function p.main( frame )
 	if set == '' then
 		set = 'default'
 	end
-	local inner = 'Animated preview needs JavaScript and WebGL.'
+	local inner = '<span class="spine-notice">Animated preview needs JavaScript and WebGL.</span>'
 	local fb = trim( args.fallback )
 	if fb ~= '' and not fb:find( '[%[%]|{}<>]' ) then
 		inner = '[[File:' .. fb .. '|link=|frameless]]'

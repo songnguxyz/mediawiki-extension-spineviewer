@@ -156,11 +156,11 @@ buttons and messages follow the wiki's language.
 ## Phase 9: Convergence
 
 - [X] T046 CRITICAL: resolved by amending Constitution IV (v2.4.0): a player the reader loads with an explicit click (Load SpineViewer, Retry) may play under `prefers-reduced-motion`; `preload=yes` players still start paused. Code already does this (`wiki/MediaWiki/Gadget-spine-core.js`) (contradicts)
-- [ ] T047 Key texture blobs in `rawDataURIs` under both the encoded URL and `<atlas folder>` + raw page name, so page names with spaces never make the player fetch on its own, in `wiki/MediaWiki/Gadget-spine-core.js` per research E2 / FR-009 (contradicts)
-- [ ] T048 Hide the no-JS notice once the gadget runs: `Module:Spine` wraps it in `<span class="spine-notice">`, the core hides it when it adds the Load button (fallback image stays until the player starts), in `wiki/Module/Spine.lua` and `wiki/MediaWiki/Gadget-spine-core.js` per FR-004 (partial)
-- [ ] T049 When the core cannot be loaded, the loader shows `spine-unavailable` with a "Retry" button that loads the core again, in `wiki/MediaWiki/Gadget-spine.js` per FR-014b / FR-014c (missing)
-- [ ] T050 Add the 20 s timeout to the store-list fetch and the runtime load (`spine-unavailable` with Retry) in `wiki/MediaWiki/Gadget-spine-core.js` per plan: Constraints / FR-014c (partial)
-- [ ] T051 When both `<set>.skel` and `<set>.json` return 404, name `<set>.skel` in "File not found" in `wiki/MediaWiki/Gadget-spine-core.js` per spec Edge Cases (renamed sets) (partial)
-- [ ] T052 Link `MediaWiki:Spine-runtimes-license-<release>` from the license dialog even when the notice text is shown, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-018 / Constitution I (partial)
-- [ ] T053 Start `preload=yes` players slightly before they enter the viewport (`rootMargin`) and keep a player paused if it finishes loading off-screen or in a hidden tab, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-003 / Constitution IV (partial)
+- [X] T047 Key texture blobs in `rawDataURIs` under both the encoded URL and `<atlas folder>` + raw page name, so page names with spaces never make the player fetch on its own, in `wiki/MediaWiki/Gadget-spine-core.js` per research E2 / FR-009 (contradicts)
+- [X] T048 Hide the no-JS notice once the gadget runs: `Module:Spine` wraps it in `<span class="spine-notice">`, the core hides it when it adds the Load button (fallback image stays until the player starts), in `wiki/Module/Spine.lua` and `wiki/MediaWiki/Gadget-spine-core.js` per FR-004 (partial)
+- [X] T049 When the core cannot be loaded, the loader shows `spine-unavailable` with a "Retry" button that loads the core again, in `wiki/MediaWiki/Gadget-spine.js` per FR-014b / FR-014c (missing)
+- [X] T050 Add the 20 s timeout to the store-list fetch and the runtime load (`spine-unavailable` with Retry) in `wiki/MediaWiki/Gadget-spine-core.js` per plan: Constraints / FR-014c (partial)
+- [X] T051 When both `<set>.skel` and `<set>.json` return 404, name `<set>.skel` in "File not found" in `wiki/MediaWiki/Gadget-spine-core.js` per spec Edge Cases (renamed sets) (partial)
+- [X] T052 Link `MediaWiki:Spine-runtimes-license-<release>` from the license dialog even when the notice text is shown, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-018 / Constitution I (partial)
+- [X] T053 Start `preload=yes` players slightly before they enter the viewport (`rootMargin`) and keep a player paused if it finishes loading off-screen or in a hidden tab, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-003 / Constitution IV (partial)
 - [ ] T054 Fill the real store owners and contacts for every game (including `Crwc`) in `wiki/Template/Spine/doc.wikitext` per FR-011 / Content & Asset Rules (partial)

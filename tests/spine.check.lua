@@ -38,6 +38,8 @@ local out = run{ 'GingerBrave', skin = 'a"b', type = 'cookies', fallback = 'F.pn
 check( out:find( 'data-skin="a&quot;b"', 1, true ), 'escaped' )
 check( out:find( 'data-set="default"', 1, true ) and out:find( 'data-type="cookies"', 1, true ), 'attrs' )
 check( out:find( '[[File:F.png|link=|frameless]]', 1, true ), 'fallback' )
+check( run{ 'x' }:find( '<span class="spine-notice">', 1, true ), 'notice span' )
+check( not run{ 'x', fallback = 'F.png' }:find( 'spine-notice', 1, true ), 'no notice with fallback' )
 check( run{ 'a/b' }:find( '[[Category:Pages with broken Spine players]]', 1, true ), 'category' )
 
 -- preload

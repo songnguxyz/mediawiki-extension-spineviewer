@@ -1,7 +1,7 @@
 /* Spine gadget wrapper (wiki content licence). */
 .spine-player-placeholder { position: relative; display: flex; flex-direction: column; }
 .spine-stage { flex: 1; min-height: 0; }
-.spine-player-placeholder.spine-started .spine-notice { display: none; }
+.spine-notice[hidden] { display: none; }
 .spine-player-error { overflow: auto; max-height: 100%; }
 .spine-controls { display: flex; flex-wrap: wrap; gap: 0.25em; margin-top: 0.25em; }
 .spine-player-placeholder .spine-player { width: 100%; height: 100%; }
