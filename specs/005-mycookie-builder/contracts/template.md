@@ -16,7 +16,7 @@ needed, which constitution II allows because the parameters were ignored before.
 Output adds `data-parts`, `data-layout` and `data-sets` to the 004 placeholder; the `style` becomes
 `width:<width or 100%>;max-width:100%;` plus `height:<height>` or `aspect-ratio:16/9`.
 
-## Save-time checks (FR-017)
+## Save-time checks (FR-022)
 
 Broken-player category and inline error when `layout` is not empty or `builder`, or a `parts`
 entry breaks the folder rule on any piece, or there are more than 32 entries.

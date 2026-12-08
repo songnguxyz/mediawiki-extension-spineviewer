@@ -156,11 +156,11 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 - `sets=` repeats the main set or a set twice: duplicates are dropped.
 - Switching set while a set is still loading: the last pick wins; earlier downloads are discarded.
-- `sets=` on the builder: the Set menu shows; each set gets its own part grids and combination.
+- `sets=` on the builder: the Set menu shows; each set gets its own part grids and its own
+  remembered combination (FR-019).
 
-- `parts=` or a link names a part that the set does not have: that entry is dropped with a
-  console warning, as 004 does for unknown animations and skins; the rest still apply.
-- `parts=` names two parts of the same group: the last one wins.
+- `parts=` or a link names an unknown part, or two parts of one group: see FR-013; the rest still
+  apply.
 - A combination draws nothing: the 004 hint shows; Random never produces such a combination.
 - Clipboard is not available (old browser, permission refused): the text is shown selected in a
   box so the reader can copy it by hand.
@@ -179,6 +179,7 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 - **FR-001**: For a set with `group/name` skins, the builder MUST show every group with one
   picture per part plus a "None" choice, and an "Other" group for ungrouped skins (004 FR-020a).
+  `default` gets no tile: it is always the base under every combination.
 - **FR-002**: Each part picture MUST show only that part, cropped to the bounds of its own
   attachments and scaled to fill the tile, drawn in the reader's browser from the set itself; no
   picture files are added to the store or the wiki for this feature. A part that draws nothing on
@@ -192,8 +193,9 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 **Builder page**
 
-- **FR-006**: An editor MUST be able to place a builder with the existing template plus one new
-  optional parameter, `layout=builder`; without it the player keeps 004's layout.
+- **FR-006**: An editor MUST be able to place a builder with the existing template and the optional
+  parameter `layout=builder`; without it the player keeps 004's layout. (005 adds `parts`, `layout`,
+  `sets`, `width` and `height` in all; see contracts/template.md.)
 - **FR-007**: The builder layout MUST put a large stage on the left and the part groups on the
   right on wide screens, and stack them (stage first) on narrow screens.
 - **FR-008**: The builder MUST keep every 004 player control (animation, speed, zoom, background,
@@ -218,27 +220,32 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
   combinations that draw nothing.
 - **FR-015**: "Reset" MUST restore the page's starting combination (`parts=`, else `default`
   alone).
-- **FR-015a**: A builder MUST remember the reader's last combination in the reader's browser (per
+- **FR-016**: A builder MUST remember the reader's last combination in the reader's browser (per
   page, player and set) and start with it on the next visit. Precedence on start: link > remembered
   > `parts=` > `default`. If the browser refuses storage, the builder works without remembering.
 
 **Size and sets**
 
-- **FR-018**: Without `width=`, a player MUST be as wide as the content column with a 16:9 box;
+- **FR-017**: Without `width=`, a player MUST be as wide as the content column with a 16:9 box;
   `width=` (CSS length in `px` or `%`) and `height=` (`px`) MUST override it, never exceeding the
   column. The size MUST apply before the player loads (fallback and "Load SpineViewer" included).
-- **FR-019**: `sets=` (comma list of set folder names, folder-name rule) MUST add a Set menu
+  This amends spec 002 FR-001 (`width`/`height` default 400 px each): the extension MUST adopt the
+  same defaults and value forms, so moving between gadget and extension changes no player's size
+  (constitution II).
+- **FR-018**: `sets=` (comma list of set folder names, folder-name rule) MUST add a Set menu
   listing the main set then those sets; duplicates dropped. A set MUST download only when picked.
-- **FR-020**: Picking a set MUST rebuild the stage in place with that set's runtime, keeping
-  speed, loop, zoom and background; animation, skin and parts reset to the set's start values
-  (`animation=`, `skin=`, `parts=` apply to the main set only).
-- **FR-021**: A link (FR-010) and copied wikitext (FR-011) MUST name the set shown.
+- **FR-019**: Picking a set MUST rebuild the stage in place with that set's runtime, keeping
+  speed, loop, zoom and background; animation and skin reset to the set's start values
+  (`animation=`, `skin=`, `parts=` apply to the main set only). On a builder, the parts shown are
+  that set's remembered combination if any (FR-016), else its start values; a plain player always
+  uses the start values.
+- **FR-020**: A link (FR-010) and copied wikitext (FR-011) MUST name the set shown.
 
 **Kept from 004**
 
-- **FR-016**: Click-to-load, `preload=`, allowlist, retry, reduced motion, pausing off screen and
+- **FR-021**: Click-to-load, `preload=`, allowlist, retry, reduced motion, pausing off screen and
   the license link MUST behave as in 004; the builder adds no request before the reader loads.
-- **FR-017**: `parts=`, `layout=`, `sets=`, `width=` and `height=` MUST be checked on save by `Module:Spine` (each entry a valid
+- **FR-022**: `parts=`, `layout=`, `sets=`, `width=` and `height=` MUST be checked on save by `Module:Spine` (each entry a valid
   `group/name` of folder-rule names; `layout` only `builder`), putting the page in the broken
   players category otherwise.
 

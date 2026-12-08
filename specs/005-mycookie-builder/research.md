@@ -52,7 +52,7 @@
 
 - **Decision**: `Module:Spine` checks `layout` ∈ {`builder`} and each `parts=` entry with the
   folder rule on each `/`-separated piece (same pattern as names), max 32 entries.
-- **Rationale**: FR-017; same tests as 004 (`tests/spine.check.lua`, `tests/spine.check.js`).
+- **Rationale**: FR-022; same tests as 004 (`tests/spine.check.lua`, `tests/spine.check.js`).
 
 ## R6. Clipboard
 
@@ -73,5 +73,5 @@
 
 - **Decision**: `Module:Spine` writes `width:100%;max-width:100%;aspect-ratio:16/9` unless
   `width=`/`height=` are given (px or %, checked on save). Full screen and zoom are unchanged.
-- **Rationale**: size is known before JavaScript runs, so the page does not jump (FR-018);
+- **Rationale**: size is known before JavaScript runs, so the page does not jump (FR-017);
   stage fitting already follows the box.
