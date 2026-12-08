@@ -6,53 +6,53 @@ Exact format in [contracts/sources.md](contracts/sources.md).
 
 | Field | Type | Rule |
 |---|---|---|
-| `default` | string | MUST be a key of `stores` |
-| `stores` | object | key = store id (`[a-z0-9-]+`), value = Store |
+| `default` | string | game code used when `game=` is empty; MUST be a key of `games` |
+| `games` | object | key = game code (`^[A-Z][a-z]+$`, e.g. `Crk`), value = Game entry |
 
-### Store
+### Game entry
 
 | Field | Type | Rule |
 |---|---|---|
-| `base` | string | absolute `https://` URL ending in `/`; its host is the store host; its path is the game folder |
-| `owner` | string | non-empty |
-| `contact` | string | non-empty |
-| `note` | string | optional |
+| `base` | string | absolute `https://` URL ending in `/`; the game's folder in a store |
 
-- A store missing `base`, `owner` or `contact`, or with a non-HTTPS `base`, is dropped (FR-011).
-- If `default` names a dropped or missing store, path addressing is unavailable; full URLs on the
-  remaining hosts still work.
-- Allowed hosts = the hosts of the kept stores' `base`. Matching is exact and case-insensitive; no
-  wildcards, no ports other than 443.
+- An entry whose `base` is missing, not HTTPS or not ending in `/` is dropped (FR-011).
+- Allowed hosts = the hosts of the kept entries' `base`. Matching is exact and case-insensitive;
+  no wildcards, no ports other than 443.
+- If `default` names a dropped or missing game, a call without `game=` shows "No default game is
+  set."; calls with a valid `game=` and full URLs still work.
 - JSON that does not parse, or a top level that is not an object → the whole list is broken
   (FR-012).
+- No owner or contact here: they are on `Template:Spine/doc` (constitution v2.3.1).
 
 ## Set address (from the template)
 
 Either:
 
-- **Path**: 1–4 segments joined by `/`; each segment matches `^[A-Za-z0-9_\- ][A-Za-z0-9_\-. ]*$`
-  (FR-007). Resolves to
-  - skeleton: `<base><path>/<leaf>.skel`, then `<base><path>/<leaf>.json` if the `.skel` returns 404;
-  - atlas: `<base><path>/<leaf>.atlas`;
-  where `<leaf>` is the last segment; segments are percent-encoded when the URL is built.
-- **URLs**: `skeleton=` and `atlas=`, both absolute `https://` URLs on an allowed host. `.json` in the
-  skeleton URL selects the JSON loader, anything else the binary loader.
+- **Name form**: `name` (param `1`, required), `set` (param `2`, default `default`), `game`
+  (default = Store list `default`), `type` (optional).
+  - Folder name rule for `name`, `set` and `type`: `^[A-Za-z0-9_\- ][A-Za-z0-9_\-. ]*$` (FR-007).
+  - `game` must be a key of Store list `games`; else "Unknown game".
+  - Folder: `<base>[<type>/]<name>/<set>/`, each part percent-encoded.
+  - Skeleton: `<folder><set>.skel`, then `<folder><set>.json` if the `.skel` returns 404.
+  - Atlas: `<folder><set>.atlas`.
+- **URL form**: `skeleton=` and `atlas=`, both absolute `https://` URLs on an allowed host; used
+  together and never with `1`. `.json` at the end of the skeleton URL selects the JSON loader.
 
 ## Texture pages
 
 - Names come from the atlas (`atlasPages`, unchanged from today).
-- Each name MUST be one path segment matching the segment rule above (no `/`, no `..`, no scheme);
-  otherwise the set fails with "bad texture name". URL = atlas folder + encoded name, so textures
-  always stay in the atlas's folder and host (FR-008).
+- Each name MUST match the folder name rule above (so no `/`, no `..`, no scheme); otherwise
+  "Bad texture name in atlas". URL = atlas folder + encoded name, so textures stay in the atlas's
+  folder and host (FR-008).
 
 ## Player state (in the browser)
 
 `idle → fetching → (error | ready) → playing ⇄ paused`
 
-- `fetching`: allowlist check, skeleton → version → runtime, atlas → textures.
-- `error`: one message from the list in [contracts/messages.md](contracts/messages.md).
-- `playing`/`paused`: unchanged from the current gadget (user pause, system pause off-screen or in a
-  hidden tab, reduced motion starts paused).
+- `fetching`: store list, allowlist check, skeleton → version → runtime, atlas → textures. The
+  placeholder shows "Loading…" meanwhile.
+- `error`: one message from [contracts/messages.md](contracts/messages.md).
+- `playing`/`paused`: unchanged from the current gadget.
 
 ## Runtime branch
 

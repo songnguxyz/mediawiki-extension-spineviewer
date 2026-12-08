@@ -6,9 +6,9 @@
   "home" wiki and a "language" wiki on another subdomain (e.g. `dev.example` and `vi.dev.example`).
   Set `HOME` in the loader to the home wiki for the test.
 - A test bucket (R2 or S3) with HTTPS, CORS for both dev origins, and one set each of 3.8, 4.1 and
-  4.2 laid out as `<game>/<type>/<character>/<costume>/<costume>.*` (constitution v2.3.0).
+  4.2 laid out as `<game>/<type>/<name>/<set>/<set>.*` (constitution v2.3.1).
 - Runtime pages 3.8/4.1/4.2 installed by the license holder per [contracts/runtime.md](contracts/runtime.md).
-- Pure checks: `node tests/spine.check.js` prints `ok`.
+- Pure checks: `node tests/spine.check.js` and `lua tests/spine.check.lua` both print `ok`.
 
 ## Steps
 
@@ -16,9 +16,9 @@
    and look in DevTools → Network → the page's response headers. Expected: no
    `Content-Security-Policy`, or one whose `connect-src` includes the store host.
 1. **Store list**: create `MediaWiki:Gadget-spine-sources.json` on home ([contracts/sources.md](contracts/sources.md)),
-   with the test bucket as default. As a non-interface-admin, try to edit it → refused (US4/1).
-2. **US1**: logged out, open a page with `{{Spine|<type>/<character>/<costume>}}` on home and on the
-   language wiki → plays. DevTools → Network: requests go only to the wiki and the bucket.
+   with a `Test` game pointing at the test bucket as default. As a non-interface-admin, try to edit it → refused (US4/1).
+2. **US1**: logged out, open a page with `{{Spine|<name>|<set>|type=<type>}}` on home and on the
+   language wiki → plays. Measure the time from scrolling to the first frame (SC-001: ≤ 3 s). DevTools → Network: requests go only to the wiki and the bucket.
 3. **US3 / branches**: one page with the 3.8, 4.1 and 4.2 sets → all three play; Network shows the
    three runtime loads once each. A page with only the 4.2 set loads only the 4.2 runtime. Confirm
    the config keys and stop call in research.md E5 and fix the table if one differs.
@@ -35,8 +35,8 @@
    player shows the broken-list message and no bucket request; remove CORS from a test object →
    the cross-site message; delete a texture → "File not found"; add a redirect rule → redirect
    message.
-9. **Store change (US4)**: remove the test store from the list → after ≤ 5 minutes its players say
-   "Host not allowed"; add it back → they play.
+9. **Store change (US4)**: remove the `Test` game from the list → after ≤ 5 minutes its players say
+   "Unknown game" and its full URLs "Host not allowed"; add it back → they play.
 10. **Readers**: mobile view ("Load animation" button), reduced motion (starts paused), no
     JavaScript (fallback image or notice), keyboard-only use of controls, license link opens the
     notice of the branch in use.

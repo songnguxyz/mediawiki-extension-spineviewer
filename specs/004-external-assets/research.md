@@ -76,7 +76,8 @@ not the wiki's admins'.
 
 ## E7. Reading the store list (FR-010–FR-012)
 
-- **Decision**: page `MediaWiki:Gadget-spine-sources.json` on `cookierun.wiki` (JSON content model;
+- **Decision**: page `MediaWiki:Gadget-spine-sources.json` on `cookierun.wiki` (one `base` per game
+  code, see contracts/sources.md; JSON content model;
   only interface admins can edit `MediaWiki:*.json`). The gadget reads it with
   `api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=…&format=json&formatversion=2&origin=*&maxage=300&smaxage=300`.
 - **Rationale**: checked 2026-12-06: the API answers `origin=*` from `https://vi.cookierun.wiki` with
@@ -89,17 +90,36 @@ not the wiki's admins'.
 ## E8. Template and save-time checks (FR-022)
 
 - **Decision**: `{{Spine}}` calls a small `Module:Spine` (Scribunto is installed). The module checks
-  the path rules of FR-007 and the `https://` prefix of `skeleton=`/`atlas=`, emits the placeholder
+  the folder-name rules of FR-007 and the game-code shape and the `https://` prefix of `skeleton=`/`atlas=`, emits the placeholder
   `div` with `data-` attributes, and adds the broken-players category on a syntax error.
 - **Rationale**: ParserFunctions has no pattern matching; the current wikitext template is already
-  hard to read. The same path rule is a regex in the gadget; `contracts/template.md` holds the one
+  hard to read. The same folder-name rule is a regex in the gadget; `contracts/template.md` holds the one
   definition both follow.
-- **Test**: the module has a `p._check(args)` function; a parser test page on the dev wiki lists
-  the good/bad cases from the contract (quickstart step 4).
+- **Test**: the module's checks are pure Lua functions (`p._check(args)`). `tests/spine.check.lua`
+  loads `wiki/Module/Spine.lua` with a stub `mw` table and runs the case tables of
+  contracts/template.md, printing `ok` (constitution V: one runnable check per on-wiki script).
+  It runs with a local `lua` 5.1 interpreter. The dev-wiki test page (quickstart step 4) checks
+  the rendered output and the category.
+
+## E11. Template parameters follow spec 002
+
+- **Decision**: `{{Spine|<name>|<set>|game=|type=}}` with the same names and meanings as the
+  extension's template on main (`name={{{1}}}`, `set={{{2}}}`, `game=`), plus the new optional
+  `type=`. Unused 002 parameters are accepted and ignored.
+- **Rationale**: constitution II: moving between gadget and extension must not need page edits,
+  and `1` keeps its meaning (analysis findings C1, C2).
+- **Ceiling**: the extension (002) does not know `type=` or external stores yet; moving to it later
+  needs the extension to read the same store list, which is a later spec.
+
+## E12. Any subdomain
+
+- **Decision**: the loader treats `location.hostname === 'cookierun.wiki'` as home and every other
+  host as a language wiki loading from home; nothing lists subdomains. The API read uses
+  `origin=*`, so any origin works. Store CORS uses `*` (contracts/sources.md).
 
 ## E9. What is removed
 
-- File-page lookups (`mw.Api` imageinfo, `characterFrom`, `textureCandidates`, `filesFor` with the
+- File-page lookups (`mw.Api` imageinfo, `characterFrom` and the file template `{{Spine file}}`, `textureCandidates`, `filesFor` with the
   `Crk_` rule), the `#ifexist` checks in the template and the `rights=delete` restriction.
 - `bot/upload_crk.py` and `bot/README.md` (they upload to the wiki, which is no longer used).
 - Kept: "Open files from computer" (needs no upload and no store), controls, reduced motion,
@@ -107,6 +127,5 @@ not the wiki's admins'.
 
 ## E10. Accessible name without a file page
 
-- **Decision**: character = the path segment before the costume, costume = the last segment
-  (`cookies/GingerBrave/Default` → "GingerBrave – Default"); for full URLs, the skeleton file name
-  without extension.
+- **Decision**: accessible name = `<name> – <set>` (`GingerBrave – default`); for full URLs, the
+  skeleton file name without extension. The current animation is appended as today.

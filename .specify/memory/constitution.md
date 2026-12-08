@@ -74,8 +74,8 @@ Rationale: The wiki is read far more than it is edited; a broken or heavy player
 ### V. Simplest Thing On-Wiki
 
 - Spine exports MUST be stored either as ordinary wiki files (history, licensing, categories) or
-  in an external object store (for example Cloudflare R2 or S3) that the wiki's interface admins
-  list on an on-wiki allowlist page. No server-side rendering, stored frames, GIFs or videos.
+  in an external object store (for example Cloudflare R2 or S3) whose folders the wiki's interface
+  admins list on an on-wiki configuration page; the hosts of those folders are the allowlist. No server-side rendering, stored frames, GIFs or videos.
 - An external store MUST serve over HTTPS and send CORS headers that allow the wiki's origin. The
   player MUST refuse any asset URL whose host is not on the allowlist, so editors cannot make
   readers' browsers contact any other host.
@@ -144,10 +144,10 @@ developer and usable on wikis other than Cookie Run Wiki.
 - Game assets (skeletons, atlases, textures) MUST NOT be committed to this repository; test sets
   stay local, on the dev wiki or in a test bucket.
 - Sets in an external store follow the same announcement rules as wiki files. Folders replace
-  the file-name pattern: `<game>/<type>/<character>/<costume>/<costume>.<ext>`, with `<type>`
-  left out when a game does not need one; textures keep the names the atlas gives them. The
-  game folder plays the role of the game prefix. The allowlist page names each store's owner
-  and how to reach them. Store credentials (access keys,
+  the file-name pattern: `<game>/<type>/<name>/<set>/<set>.<ext>`, with `<type>` left out when a
+  game does not need one; textures keep the names the atlas gives them. The game folder plays the
+  role of the game prefix. The template's documentation page names each store's owner and how to
+  reach them. Store credentials (access keys,
   tokens) MUST NOT be committed to this repository or written on the wiki.
 - Bots MUST run as a dry run first and write only after a human reviews the result; they MUST skip
   files whose hash already matches.
@@ -174,4 +174,4 @@ developer and usable on wikis other than Cookie Run Wiki.
   or section is added or materially expanded; PATCH for wording only.
 - Compliance is checked at every plan and every review. Principle I is never waived.
 
-**Version**: 2.3.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-06
+**Version**: 2.3.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-08

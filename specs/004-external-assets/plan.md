@@ -14,16 +14,16 @@ keep a small loader and the template; code, runtimes and the store list live on 
 
 ## Technical Context
 
-**Language/Version**: ES5-style JavaScript for gadget pages (same as the current gadget; no build
-step); Lua 5.1 (Scribunto) for `Module:Spine`; wikitext.
+**Language/Version**: JavaScript (ES2017, the MediaWiki 1.45 baseline; no build step) for gadget
+pages; Lua 5.1 (Scribunto) for `Module:Spine`; wikitext.
 
 **Primary Dependencies**: MediaWiki 1.45 core modules (`mediawiki.util`, `codex-styles`), Gadgets,
 Scribunto, Spine player runtimes 3.8/4.1/4.2 (on-wiki only, license holder).
 
 **Storage**: external object store (R2/S3) for exports; one JSON page for the store list.
 
-**Testing**: `node tests/spine.check.js` (pure functions, `assert`, prints `ok`); dev-wiki
-quickstart for everything that needs a browser.
+**Testing**: `node tests/spine.check.js` and `lua tests/spine.check.lua` (pure functions, print
+`ok`); dev-wiki quickstart for everything that needs a browser.
 
 **Target Platform**: browsers supported by MediaWiki 1.45 Grade A, desktop and MobileFrontend.
 
@@ -39,20 +39,20 @@ allowlist; no redirects; 20 s timeout per file.
 
 ## Constitution Check
 
-*Gate before Phase 0 and after Phase 1. Constitution v2.3.0.*
+*Gate before Phase 0 and after Phase 1. Constitution v2.3.1.*
 
 | Principle | Check | Result |
 |---|---|---|
 | I. License boundary | Runtime pages only by the license holder, wrapped and registered in `window.spineRuntimes` (contracts/runtime.md); gadget reaches runtimes only there; nothing committed; language wikis load runtimes only after the written confirmation on the notice page | Pass |
-| II. Frozen wikitext | `{{Spine}}` gains `1` as a path and keeps `animation`, `animations`, `skin`, `fallback`; no version parameter. `1` changes meaning (file ID → store path): allowed because the wiki-file mode is removed by the spec and the template was only visible to admins (gadget limited to `rights=delete`) | Pass (noted) |
+| II. Frozen wikitext | Same parameters and meanings as spec 002's template (`1` name, `2` set, `game`), plus optional `type`; no version parameter; moving between gadget and extension needs no page edit (research E11) | Pass |
 | III. Pinned runtimes | Each branch pinned to one commit in `runtime/README.md` and its notice page; unsupported version → error, no fallback to another branch; config keys/stop call verified on the dev wiki (research E5, quickstart 3) | Pass |
 | IV. Readers first | Loader does nothing without a placeholder; IntersectionObserver gates fetches; reduced motion, keyboard, accessible name, visible error messages kept | Pass |
 | V. Simplest on-wiki | Store allowlisted and HTTPS/CORS; code from the home wiki only (v2.3.0); no new dependency or build step; pure functions tested | Pass |
 | VI. Extension practices | Not an extension change | N/A |
-| Content & Asset Rules | Folder layout from v2.3.0; no assets or credentials in the repo or on the wiki | Pass |
+| Content & Asset Rules | Folder layout `<game>/<type>/<name>/<set>/` (v2.3.1); owners/contacts on `Template:Spine/doc`; no assets or credentials in the repo or on the wiki | Pass |
 
 Re-check after Phase 1: Pass. One decision to watch: `Module:Spine` is new on-wiki code; it
-replaces a nested-`#if` template and is the only way to check paths on save (research E8).
+replaces a nested-`#if` template and is the only way to check names on save (research E8).
 
 ## Project Structure
 
@@ -81,15 +81,16 @@ wiki/
 │   ├── Gadget-spine.js               # NEW content: loader (same file on every wiki, HOME constant)
 │   ├── Gadget-spine-core.js          # was Gadget-spine.js: viewer, now store-based
 │   ├── Gadget-spine-core.css         # was Gadget-spine.css
-│   ├── Gadget-spine-sources.json     # example store list (no real hosts or credentials)
+│   ├── Gadget-spine-sources.json     # example store list (no real hosts, owners or credentials)
 │   └── Spine-runtimes-license-*.wikitext
 ├── Module/
 │   └── Spine.lua                     # NEW: path/URL checks, placeholder, category
 └── Template/
     └── Spine.wikitext                # {{#invoke:Spine|main}}
 tests/
-└── spine.check.js                    # pure functions: parseSources, checkPath, buildUrls, hostAllowed,
-                                      # skeletonVersion, atlasPages, textureUrl, parseList, localCheck
+├── spine.check.js                    # pure functions: parseSources, checkName, setUrls, hostAllowed,
+│                                     # skeletonVersion, atlasPages, textureUrl, parseList, localCheck
+└── spine.check.lua                   # Module:Spine checks, same case tables
 runtime/README.md                     # how to build and wrap the 3 runtime pages (no source)
 bot/                                  # removed (uploads to the wiki, no longer used)
 ```
@@ -102,5 +103,5 @@ almost nothing and language wikis share one copy of the core.
 
 | Item | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
-| `Module:Spine` (Lua) | Save-time path checks (FR-022) need pattern matching | ParserFunctions has no regex; string functions are off by default |
+| `Module:Spine` (Lua) | Save-time name checks (FR-022) need pattern matching | ParserFunctions has no regex; string functions are off by default |
 | Loader + core split | Language wikis load the core from home; pages without players skip the core | One gadget would load the full viewer on every page of every wiki |

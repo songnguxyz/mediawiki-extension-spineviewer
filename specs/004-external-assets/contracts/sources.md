@@ -1,23 +1,15 @@
 # Contract: store list page
 
 Page: `MediaWiki:Gadget-spine-sources.json` on `cookierun.wiki` only. Content model JSON; edited by
-interface admins. Never holds credentials (constitution, Content & Asset Rules).
+interface admins. Never holds credentials, owners or contacts (constitution v2.3.1).
 
 ```json
 {
-	"default": "crk",
-	"stores": {
-		"crk": {
-			"base": "https://assets.example.org/cookierun/",
-			"owner": "User:Example",
-			"contact": "User talk:Example",
-			"note": "Cookie Run: Kingdom exports"
-		},
-		"test": {
-			"base": "https://test-bucket.example.org/cookierun/",
-			"owner": "User:Example",
-			"contact": "User talk:Example"
-		}
+	"default": "Crk",
+	"games": {
+		"Crk": { "base": "https://assets.example.org/cookierun/" },
+		"Crob": { "base": "https://assets.example.org/ovenbreak/" },
+		"Test": { "base": "https://test-bucket.example.org/cookierun/" }
 	}
 }
 ```
@@ -33,7 +25,18 @@ Read once per page view, only when the page has a player. A change reaches reade
 
 ## What each store owner must set
 
-- HTTPS on the bucket's public host.
-- CORS: `Access-Control-Allow-Origin` for `https://cookierun.wiki` and each language subdomain in use
-  (or `*`), methods `GET`, no credentials.
-- No redirects for object URLs (the gadget refuses redirects).
+- HTTPS on the bucket's public host; no redirects for object URLs.
+- CORS rule (R2/S3 JSON). The objects are public and read-only and the gadget sends no
+  credentials, so allowing every origin is safe and covers every present and future subdomain:
+
+  ```json
+  [ { "AllowedOrigins": [ "*" ], "AllowedMethods": [ "GET" ], "MaxAgeSeconds": 86400 } ]
+  ```
+
+  A store that wants to limit origins lists `https://cookierun.wiki` plus a subdomain wildcard
+  (`https://*.cookierun.wiki`) if the provider supports one; otherwise each subdomain by hand.
+
+## Where owners and contacts go
+
+`Template:Spine/doc` has a "Stores" section: for each game code, the store's owner and how to
+reach them.

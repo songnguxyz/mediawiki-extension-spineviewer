@@ -19,8 +19,7 @@
 - Q: Should the gadget still play sets uploaded as wiki files? → A: No. External store only; the
   wiki-file mode is removed.
 - Q: How are sets named and laid out in the store? → A: By folders, no `Crk_` prefix: game →
-  type (optional) → character → costume. The game folder is the store's `base`; the editor
-  writes the rest as a path, e.g. `{{Spine|cookies/GingerBrave/Default}}`.
+  type (optional) → name → set. (Superseded on 2026-12-08 for the template syntax, see below.)
 - Q: Which failures put a page in the broken-players category on save? → A: Only syntax errors
   the template can see (missing parameters, a bad path, a URL that is not HTTPS). Hosts that are
   not listed, missing files and unsupported versions are shown only in the player box.
@@ -28,24 +27,37 @@
   gadget, runtimes and store list live only on `cookierun.wiki`; language wikis (e.g.
   `vi.cookierun.wiki`) load them from there and keep only a small loader and the template.
 
+### Session 2026-12-08
+
+- Q: What does an editor write? → A: The same parameters as spec 002's template, so pages need
+  no edit when moving between gadget and extension (constitution II):
+  `{{Spine|<name>|<set>|game=<code>|type=<type>}}`. `<set>` defaults to `default`; `game` takes
+  the short code (`Crk`, `Crob`, `Crwc`) and defaults to the store list's default game; `type` is
+  optional.
+- Q: What does the store list hold? → A: One entry per game code: the game folder's `base` URL.
+  Owners and contacts are not in the store list; they go on the template's documentation page.
+- Q: Which language subdomains are supported? → A: Only `vi.cookierun.wiki` exists today, but
+  every subdomain of `cookierun.wiki` must work without a code change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readers watch an animation stored outside the wiki (Priority: P1)
 
-An editor writes `{{Spine|cookies/GingerBrave/Default}}` on a page. Any reader, logged in or not, sees a player
+An editor writes `{{Spine|GingerBrave|default|type=cookies}}` on a page. Any reader, logged in or not, sees a player
 that loads the skeleton, atlas and textures from the wiki's external store and plays the default
 animation. Nobody had to upload anything to the wiki.
 
 **Why this priority**: This is the whole point of the change: animations work for every reader
 without the wiki's upload feature.
 
-**Independent Test**: Put one export set in the store, list the store on the allowlist page, add
+**Independent Test**: Put one export set in the store, list its game on the store list, add
 the template to a page and open it logged out. The animation plays.
 
 **Acceptance Scenarios**:
 
-1. **Given** a set at `cookies/GingerBrave/Default` in the default store, **When** a logged-out
-   reader opens a page with `{{Spine|cookies/GingerBrave/Default}}`, **Then** the player loads and plays the default animation.
+1. **Given** a set at `<Crk base>/cookies/GingerBrave/default/` and `Crk` as the default game,
+   **When** a logged-out reader opens a page with `{{Spine|GingerBrave|type=cookies}}`, **Then**
+   the player loads and plays the default animation.
 2. **Given** a page with no player, **When** a reader opens it, **Then** the browser downloads no
    runtime code and contacts no external store.
 3. **Given** a page with a player below the fold, **When** the reader has not scrolled to it,
@@ -57,12 +69,12 @@ the template to a page and open it logged out. The animation plays.
 
 ### User Story 2 - Editors point at any allowlisted URL (Priority: P2)
 
-An editor embeds a set that is not in the default store's naming layout by giving full URLs:
+An editor embeds a set that does not follow the folder layout by giving full URLs:
 `{{Spine|skeleton=https://assets.example.org/x/a.skel|atlas=https://assets.example.org/x/a.atlas}}`.
 It plays if the host is allowlisted and is refused with a clear message if not.
 
-**Why this priority**: Covers test buckets, other stores and sets with irregular paths, but the
-path form already serves most pages.
+**Why this priority**: Covers test buckets and sets with irregular folders, but the name form
+already serves most pages.
 
 **Independent Test**: Use one URL on an allowlisted host and one on a host that is not listed.
 The first plays; the second shows a refusal and makes no request to that host.
@@ -74,7 +86,7 @@ The first plays; the second shows a refusal and makes no request to that host.
    player shows "host not allowed" and the reader's browser sends no request to that host.
 3. **Given** a URL over plain HTTP, **When** the page loads, **Then** it is refused like a host
    that is not listed.
-4. **Given** a template call with a bad path, missing parameters or a URL that is not HTTPS,
+4. **Given** a template call with a bad name, set or type, missing parameters or a URL that is not HTTPS,
    **When** the page is saved, **Then** it lands in the maintenance category for broken players.
    A host that is not listed does not add the category; the player box shows the refusal.
 
@@ -102,16 +114,17 @@ All three play, and only the runtimes those sets need are downloaded.
 
 ---
 
-### User Story 4 - Interface admins manage the store allowlist (Priority: P3)
+### User Story 4 - Interface admins manage the store list (Priority: P3)
 
-An interface admin adds, changes or removes a store on one on-wiki configuration page. The page
-names each store's owner and contact. Changes take effect for readers without a code edit.
+An interface admin adds, changes or removes a game's folder on one on-wiki configuration page.
+The hosts of those folders are the allowlist. Changes take effect for readers without a code
+edit.
 
 **Why this priority**: Needed once to set up and rarely after; the first store can be added
 while building US1.
 
-**Independent Test**: Remove a store from the page; its players show "host not allowed" after the
-cache refreshes. Add it back; they play again.
+**Independent Test**: Remove a game from the page; its players show "Unknown game" and its full
+URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 
 **Acceptance Scenarios**:
 
@@ -119,14 +132,15 @@ cache refreshes. Add it back; they play again.
    edit it, **Then** the wiki refuses the edit.
 2. **Given** a configuration page with a syntax error, **When** a page with a player loads,
    **Then** every player shows "store list is broken" and none contacts any external host.
-3. **Given** a store entry with no owner or contact, **When** the page is checked, **Then** that
-   store is treated as not listed.
+3. **Given** a game entry whose `base` is missing or not HTTPS, **When** the page is read, **Then**
+   that game is treated as not listed.
 
 ### Edge Cases
 
 - The store sends no CORS header, or one that does not allow the wiki's origin: the player shows
   "store refused cross-site access" instead of a blank canvas.
-- A path contains an empty segment, `..`, `?`, `#`, `\` or a scheme: it is refused before any URL is built.
+- A name, set or type is empty, contains `/`, `..`, `?`, `#`, `\` or a scheme: it is refused before any URL is built.
+- `game=` names a code that is not on the store list: "Unknown game" in the player box.
 - An atlas names a texture page whose URL would leave the set's folder or host: refused.
 - The skeleton exists but the atlas or a texture returns 404: the player names the missing file.
 - A redirect sends a request to a host that is not listed: the player treats it as a failure.
@@ -153,14 +167,15 @@ cache refreshes. Add it back; they play again.
 
 **Addressing**
 
-- **FR-005**: `{{Spine|<path>}}` MUST resolve the path against the default store's `base` (the
-  game folder): the files are `<base>/<path>/<leaf>.skel` (or `.json`) and
-  `<base>/<path>/<leaf>.atlas`, where `<leaf>` is the last path segment (the costume). Textures
-  sit beside the atlas.
+- **FR-005**: `{{Spine|<name>|<set>|game=<code>|type=<type>}}` MUST resolve to the folder
+  `<base>/<type>/<name>/<set>/` (without `<type>/` when `type` is empty), where `<base>` is the
+  game's entry on the store list, `<set>` defaults to `default` and `game` defaults to the store
+  list's default game. The files are `<set>.skel` (or `<set>.json`), `<set>.atlas` and the
+  textures the atlas names, all in that folder.
 - **FR-006**: `skeleton=` and `atlas=` MUST accept full HTTPS URLs.
-- **FR-007**: A path MUST have 1 to 4 segments separated by `/`. Each segment MUST be non-empty,
-  use only letters, digits, space, `_`, `-` and `.`, and not start with a dot (so `..` is
-  impossible). Anything else is refused before a URL is built. No `Crk_` or other prefix is added.
+- **FR-007**: Name, set and type MUST each be one folder name: non-empty (type may be left out),
+  only letters, digits, space, `_`, `-` and `.`, not starting with a dot (so `..` is impossible).
+  Anything else is refused before a URL is built. No `Crk_` or other prefix is added.
 - **FR-008**: Texture URLs MUST be resolved relative to the atlas URL and MUST stay on the same
   host as the atlas.
 
@@ -169,10 +184,12 @@ cache refreshes. Add it back; they play again.
 - **FR-009**: Before every request (skeleton, atlas, each texture), the viewer MUST check that
   the URL is HTTPS and its host is exactly a listed host; otherwise it MUST NOT send the request
   and MUST show "host not allowed".
-- **FR-010**: The allowlist and the default store MUST live on one configuration page on
-  `cookierun.wiki` that only interface admins can edit. All language wikis use this page.
-- **FR-011**: Each store entry MUST name the host, the owner and a contact; an entry missing any
-  of these MUST be ignored.
+- **FR-010**: The store list (one `base` URL per game code, and the default game) MUST live on
+  one configuration page on `cookierun.wiki` that only interface admins can edit. All language
+  wikis use this page. The allowed hosts are the hosts of those `base` URLs.
+- **FR-011**: A game entry whose `base` is missing or not an HTTPS URL ending in `/` MUST be
+  ignored. Each store's owner and contact MUST be named on the template's documentation page
+  (`Template:Spine/doc`), not on the store list.
 - **FR-012**: If the configuration page is missing or cannot be read, every player MUST refuse to
   load and no external host is contacted.
 - **FR-013**: Store credentials MUST NOT appear in the repository, the configuration page or any
@@ -182,7 +199,8 @@ cache refreshes. Add it back; they play again.
 
 - **FR-014**: The runtimes for Spine 3.8, 4.1 and 4.2 and the viewer code MUST be served by
   `cookierun.wiki`; language wikis load them from there. No external CDN.
-- **FR-014a**: A language wiki MUST hold only a loader and the template; editing the viewer,
+- **FR-014a**: A language wiki MUST hold only a loader, the template, its module and its
+  documentation; editing the viewer,
   runtimes or store list on `cookierun.wiki` MUST take effect on every language wiki with no edit
   on the language wiki.
 - **FR-014b**: If `cookierun.wiki` cannot be reached, players on a language wiki MUST show a
@@ -203,30 +221,35 @@ cache refreshes. Add it back; they play again.
 **Failures**
 
 - **FR-021**: Every failure MUST show a one-line message in the player box naming the cause (host
-  not allowed, bad path, file missing, CORS refused, unsupported version, timeout, store list
-  broken).
+  not allowed, bad name, unknown game, file missing, CORS refused, unsupported version, timeout,
+  store list broken).
 - **FR-022**: Pages with a template call that has a syntax error visible on save (missing
-  parameters, a path breaking FR-007, a `skeleton=`/`atlas=` value that is not an HTTPS URL)
+  parameters, a name, set or type breaking FR-007, a `skeleton=`/`atlas=` value that is not an
+  HTTPS URL)
   MUST go into the maintenance category for broken players. Failures only the browser can see
-  (host not listed, missing file, CORS, unsupported version, timeout) are shown in the player box
+  (unknown game, host not listed, missing file, CORS, unsupported version, timeout) are shown in
+  the player box
   only.
 
 **No upload dependency**
 
 - **FR-023**: The viewer MUST NOT use the wiki's upload feature, the file API or file pages.
-  Sets uploaded as wiki files are no longer played; such a template call shows the "bad path" or
+  Sets uploaded as wiki files are no longer played; such a template call shows the "file missing" or
   "file missing" message like any other unresolved set.
-- **FR-024**: Every store MUST allow, through CORS, the origin of each wiki that embeds it: the
-  main domain and each language subdomain in use.
+- **FR-024**: Every store MUST allow, through CORS, `cookierun.wiki` and every subdomain of it,
+  so a new language wiki works without a store change. The viewer itself MUST work on any
+  subdomain of `cookierun.wiki` without a code change.
 
 ### Key Entities
 
-- **Store**: an external bucket that serves Spine exports. Has a host, an owner, a contact and an
-  optional note. One store is the default for path addressing; its `base` is the game folder.
-- **Store list (configuration page)**: the one page on `cookierun.wiki` holding all stores and
-  the default, shared by every language wiki. Edited only by interface admins there.
+- **Game entry**: a short game code (`Crk`, `Crob`, `Crwc`) and the `base` URL of that game's
+  folder in an external store. Its host is an allowed host.
+- **Store list (configuration page)**: the one page on `cookierun.wiki` holding the game entries
+  and the default game, shared by every language wiki. Edited only by interface admins there.
+- **Store**: an external bucket that serves Spine exports. Its owner and contact are named on
+  `Template:Spine/doc`.
 - **Export set**: one skeleton (`.skel` or `.json`), one atlas and its texture pages, addressed
-  by a path or by two URLs, exported with one Spine version.
+  by name/set/game/type or by two URLs, exported with one Spine version.
 - **Runtime**: the Spine player code for one version (3.8, 4.1, 4.2), served by
   `cookierun.wiki` to every language wiki and loaded only when a player needs it.
 
@@ -243,32 +266,31 @@ cache refreshes. Add it back; they play again.
 - **SC-004**: One test set of each of 3.8, 4.1 and 4.2 plays on a single page, and only the
   needed runtimes are downloaded.
 - **SC-005**: An editor can add a working player with a single template line and no upload.
-- **SC-006**: An interface admin can add or remove a store by editing one page, with no code
-  change.
+- **SC-006**: An interface admin can add or remove a game's folder by editing one page, with no
+  code change.
 
 ## Assumptions
 
-- Recommended store layout: `<game>/<type>/<character>/<costume>/<costume>.skel|.atlas|.png`,
-  with `<type>` left out when a game does not need it (e.g. `cookierun/cookies/GingerBrave/Default/`).
-  The gadget only checks the path rules in FR-007; the layout itself is a convention for store
-  owners. Sets that do not fit it use full URLs.
+- Store layout: `<game folder>/<type>/<name>/<set>/<set>.skel|.atlas` plus textures, with
+  `<type>` left out when a game does not need it (e.g. `cookierun/cookies/GingerBrave/default/`).
+  Sets that do not fit it use full URLs.
 - Folders replace the `Crk_` prefix in the store: the game folder plays the role the prefix plays
   for wiki files (constitution v2.3.0, Content & Asset Rules).
 - The configuration page is a JSON page in the MediaWiki namespace, protected by the namespace's
   interface-admin rule.
-- Store owners set CORS to allow the wiki's origin and serve over HTTPS; the viewer cannot fix a
-  store that does not.
+- Store owners set CORS to allow `cookierun.wiki` and its subdomains and serve over HTTPS; the
+  viewer cannot fix a store that does not.
 - The 4.1 and 4.2 runtimes are added on-wiki by someone who holds a Spine license, like the 3.8
   runtime today. Runtime source is never committed to this repository.
 - Uploading files to the store is out of scope; owners use their own tools.
 - Pages that use wiki-file sets today keep working only once their sets are copied to the store
-  under the matching path; copying is a one-time manual step outside this feature.
-- Readers' IP addresses become visible to the store's operator when a player loads; the allowlist
-  page's owner and contact fields make that operator known.
+  under the matching folders; copying is a one-time manual step outside this feature.
+- Readers' IP addresses become visible to the store's operator when a player loads; the owner and
+  contact on `Template:Spine/doc` make that operator known.
 
 ## Dependencies
 
-- **Constitution v2.3.0**: principle V lets language wikis load code and the store list from
+- **Constitution v2.3.1**: principle V lets language wikis load code and the store list from
   one home wiki (`cookierun.wiki`); principle I requires the license holder to confirm in writing,
   on the runtime notice page, that the license covers the language wikis before they load it.
 - Language wikis read the store list through the home wiki's API with anonymous cross-site
