@@ -1519,6 +1519,63 @@
 	}
 
 	/**
+	 * Picture of one part for the builder: only the attachments the part brings, in the setup pose, fitted to
+	 * their own bounds. A second skeleton on the same data, so the stage's skin and pose are never touched.
+	 *
+	 * @param {Object} ctx From the player: player, spine, premultipliedAlpha, suspendView, wear( skeleton, skins )
+	 * @param {string[]} skinNames Skins worn together: "default" first, then the part
+	 * @param {number} size Edge in pixels
+	 * @return {HTMLCanvasElement|null} null when the part draws nothing
+	 */
+	function snapshot( ctx, skinNames, size ) {
+		const { player, spine } = ctx;
+		const gl = player.context.gl;
+		const skeleton = new spine.Skeleton( player.skeleton.data );
+		skeleton.setToSetupPose();
+		ctx.wear( skeleton, skinNames.slice( 0, 1 ) );
+		const before = skeleton.slots.map( ( slot ) => slot.getAttachment() );
+		ctx.wear( skeleton, skinNames );
+		skeleton.slots.forEach( ( slot, i ) => {
+			if ( slot.getAttachment() === before[ i ] ) {
+				slot.setAttachment( null );
+			}
+		} );
+		skeleton.updateWorldTransform( spine.Physics ? spine.Physics.pose : undefined );
+		const offset = new spine.Vector2();
+		const extent = new spine.Vector2();
+		skeleton.getBounds( offset, extent, [] );
+		if ( ![ offset.x, offset.y, extent.x, extent.y ].every( isFinite ) || extent.x <= 0 || extent.y <= 0 ) {
+			return null;
+		}
+		const renderer = player.sceneRenderer;
+		const camera = renderer.camera;
+		const output = createOutput( gl, size, size, null );
+		try {
+			output.paint( () => {
+				camera.viewportWidth = size;
+				camera.viewportHeight = size;
+				camera.position.x = offset.x + extent.x / 2;
+				camera.position.y = offset.y + extent.y / 2;
+				camera.zoom = Math.max( extent.x, extent.y ) / ( size * 0.92 );
+				camera.update();
+				gl.clearColor( 0, 0, 0, 0 );
+				gl.clear( gl.COLOR_BUFFER_BIT );
+				ctx.suspendView( true );
+				try {
+					renderer.begin();
+				} finally {
+					ctx.suspendView( false );
+				}
+				renderer.drawSkeleton( skeleton, !!ctx.premultipliedAlpha );
+				renderer.end();
+			} );
+		} finally {
+			output.dispose();
+		}
+		return output.canvas;
+	}
+
+	/**
 	 * Off-screen target: a framebuffer on the player's GL context and a 2D canvas that receives
 	 * the un-premultiplied pixels, over the background colour when there is one.
 	 *
@@ -2071,6 +2128,6 @@
 	}
 	if ( typeof mw !== 'undefined' ) {
 		mw.spine = mw.spine || {};
-		mw.spine.exporter = { open };
+		mw.spine.exporter = { open, snapshot };
 	}
 } )();

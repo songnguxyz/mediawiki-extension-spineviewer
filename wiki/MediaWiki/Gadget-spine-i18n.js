@@ -59,5 +59,9 @@ mw.messages.set( {
 	'spine-export-too-long': 'Hoạt ảnh quá dài để lưu (tối đa 30 giây).',
 	'spine-export-too-large': 'Kết quả sẽ quá lớn để lưu. Hãy chọn kích thước nhỏ hơn.',
 	'spine-export-failed': 'Lưu không thành công: $1',
-	'spine-export-hidden-tab': 'Đã dừng lưu vì thẻ bị ẩn.'
+	'spine-export-hidden-tab': 'Đã dừng lưu vì thẻ bị ẩn.',
+	'spine-set': 'Bộ',
+	'spine-builder-groups': 'Bộ phận',
+	'spine-builder-none': 'Không có',
+	'spine-builder-unavailable': 'Không tải được trình dựng.'
 } );

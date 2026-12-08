@@ -134,6 +134,14 @@ assert.strictEqual( h.serialiseParts( pg, { hair: 'hair/black', eye: 'eye/blue',
 assert.strictEqual( h.serialiseParts( pg, { eye: '', hair: 'hair/red', '': 'extra' } ), 'extra,hair/red' );
 assert.strictEqual( h.serialiseParts( pg, {} ), '' );
 
+// parseLink / linkFor: round trip, several players, bad entries ignored
+assert.strictEqual( h.linkFor( 2, 'acquire 05', 'hair/hair 03,eye/b' ), '#spine-2=acquire%2005:hair%2Fhair%2003,eye%2Fb' );
+assert.deepStrictEqual( h.parseLink( h.linkFor( 2, 'acquire 05', 'hair/hair 03,eye/b' ) ), [ { n: 2, set: 'acquire 05', parts: 'hair/hair 03,eye/b' } ] );
+assert.deepStrictEqual( h.parseLink( '#spine-1=lobby:&spine-3=a:x%2Fy' ), [ { n: 1, set: 'lobby', parts: '' }, { n: 3, set: 'a', parts: 'x/y' } ] );
+assert.deepStrictEqual( h.parseLink( '#spine-0=a:b&spine-1=a&spine-x=a:b&foo&spine-2=%E0%A4%A:b' ), [] );
+assert.deepStrictEqual( h.parseLink( '' ), [] );
+assert.strictEqual( h.parseParts( h.parseLink( h.linkFor( 1, 'lobby', 'hair/red,eye/blue' ) )[ 0 ].parts, pn, pg ).picks.hair, 'hair/red' );
+
 // zoom, Save PNG size (export page) and loop timing
 assert.strictEqual( h.clampZoom( 100 ), 8 );
 assert.strictEqual( h.clampZoom( 0.01 ), 0.5 );

@@ -192,6 +192,22 @@ const spineHelpers = {
 	serialiseParts( groups, picks ) {
 		return groups.map( ( g ) => picks[ g.name ] ).filter( ( v ) => v && v !== 'default' ).join( ',' );
 	},
+	// "#spine-<n>=<set>:<p1>,<p2>&spine-<m>=..." -> [ { n, set, parts } ] with parts as the plain comma text (R3).
+	parseLink( hash ) {
+		const out = [];
+		for ( const item of String( hash || '' ).replace( /^#/, '' ).split( '&' ) ) {
+			const m = /^spine-([1-9]\d*)=([^:]*):(.*)$/.exec( item );
+			if ( !m ) { continue; }
+			try {
+				out.push( { n: Number( m[ 1 ] ), set: decodeURIComponent( m[ 2 ] ), parts: m[ 3 ].split( ',' ).map( decodeURIComponent ).join( ',' ) } );
+			} catch ( e ) { /* bad percent-escape: ignore this entry */ }
+		}
+		return out;
+	},
+	// Inverse of parseLink for one player: partsText is the comma text of the combination.
+	linkFor( n, set, partsText ) {
+		return `#spine-${ n }=${ encodeURIComponent( set ) }:${ spineHelpers.parseList( partsText ).map( encodeURIComponent ).join( ',' ) }`;
+	},
 	clampZoom( zoom ) { return Math.min( 8, Math.max( 0.5, zoom ) ); },
 	// Zoom by a factor while a point of the stage follows the pointer (wheel, pinch, drag). Points are pixels from the centre.
 	transformView( view, multiplier, from, to ) {
@@ -232,6 +248,8 @@ if ( typeof mw !== 'undefined' ) {
 			'spine-background-light': 'Light', 'spine-background-dark': 'Dark', 'spine-background-custom': 'Custom color',
 			'spine-fullscreen': 'Full screen', 'spine-loop': 'Loop', 'spine-more': 'More', 'spine-save-png': 'Save PNG',
 			'spine-ungrouped': 'Other', 'spine-skin-none': 'None', 'spine-control-current': '$1: $2',
+			'spine-set': 'Set', 'spine-builder-groups': 'Parts', 'spine-builder-none': 'None',
+			'spine-builder-unavailable': 'The builder could not be loaded.',
 			'spine-skin-empty': 'Nothing to show yet. Pick skins to dress the character.',
 			'spine-stage-hint': 'Animation view. Press the pointer on it, then scroll to zoom and drag to move. Double-click to reset.',
 			'spine-save-loop': 'Save loop', 'spine-export-title': 'Save animation', 'spine-export-format': 'Format',
@@ -258,8 +276,11 @@ if ( typeof mw !== 'undefined' ) {
 		const files = new Map(); // URL -> promise of Blob
 		const runtimes = {}; // branch -> promise of { spine, notice, release }
 		const seen = new Map(); // placeholder -> last isIntersecting
+		const loads = new Map(); // placeholder -> counter of its latest start; an older load that ends later is dropped
+		const lastPick = new Map(); // placeholder -> { set, link } of its latest start, for Retry
+		const carries = new Map(); // placeholder -> controls kept across a set switch
 		const FITTED = { zoom: 1, x: 0, y: 0 };
-		let sources, dialog, observer, exporter;
+		let sources, dialog, observer, exporter, builder;
 
 		function msg( key, args ) {
 			const t = mw.messages.get( key );
@@ -357,6 +378,10 @@ if ( typeof mw !== 'undefined' ) {
 			}, () => { throw err( 'spine-unavailable', [], again ); } );
 			return runtimes[ branch ];
 		}
+
+		// Raw page of the home wiki, run as a script, with the same timeout as the runtimes.
+		const loadPage = ( title ) => Promise.race( [ mw.loader.getScript( `${ RAW }${ title }` ),
+			new Promise( ( ok, no ) => { setTimeout( no, TIMEOUT ); } ) ] );
 
 		// FR-023/FR-018: licence link in the "⋯" menu of the player's branch; one shared <dialog>, made on first click.
 		function licenseLink( entry ) {
@@ -457,7 +482,8 @@ if ( typeof mw !== 'undefined' ) {
 		function showError( el, e ) {
 			const bar = openBar( el );
 			el.textContent = '';
-			el.classList.remove( 'spine-ready' );
+			el.classList.remove( 'spine-ready', 'spine-builder' );
+			if ( setList( el ).length > 1 ) { el.appendChild( setBar( el ) ); } // the Set menu stays usable
 			el.appendChild( errorBox( e.message || String( e ) ) );
 			if ( e.retry ) {
 				const btn = document.createElement( 'button' );
@@ -467,7 +493,7 @@ if ( typeof mw !== 'undefined' ) {
 				btn.addEventListener( 'click', () => {
 					e.retry();
 					states.delete( el );
-					start( el, true );
+					start( el, true, lastPick.get( el ) );
 				} );
 				bar.insertBefore( btn, bar.firstChild );
 			}
@@ -480,6 +506,7 @@ if ( typeof mw !== 'undefined' ) {
 			el.textContent = '';
 			el.appendChild( stage );
 			el.classList.add( 'spine-started' );
+			el.classList.remove( 'spine-ready', 'spine-builder' );
 			return stage;
 		}
 
@@ -543,9 +570,15 @@ if ( typeof mw !== 'undefined' ) {
 			if ( s.sysPaused ) { s.sysPaused = false; setPlaying( s, true ); }
 		}
 
+		// Stop the render loop (and the builder's observers) before the stage is replaced.
+		function stopState( s ) {
+			ADAPTERS[ s.branch ].stop( s.player );
+			if ( s.dispose ) { s.dispose(); }
+		}
+
 		// Stop the render loop and show the failure (the open button stays, FR-021).
 		function stopWith( s, text ) {
-			ADAPTERS[ s.branch ].stop( s.player );
+			stopState( s );
 			states.delete( s.el );
 			showError( s.el, new Error( text ) );
 		}
@@ -588,18 +621,22 @@ if ( typeof mw !== 'undefined' ) {
 			if ( keepTime ) { poseAt( s, time ); }
 		}
 
-		// Wear the merge of the named skins (Skin.addSkin: later ones win) and refit the stage.
-		function setSkin( s, names, refit ) {
-			const skeleton = s.player.skeleton;
+		// Dress a skeleton in the merge of the named skins (Skin.addSkin: later ones win).
+		function wear( entry, skeleton, names ) {
 			let skin;
 			if ( names.length === 1 ) {
 				skin = skeleton.data.findSkin( names[ 0 ] );
 			} else {
-				skin = new s.entry.spine.Skin( 'combined' );
+				skin = new entry.spine.Skin( 'combined' );
 				names.forEach( ( name ) => skin.addSkin( skeleton.data.findSkin( name ) ) );
 			}
 			skeleton.setSkin( skin );
 			skeleton.setSlotsToSetupPose();
+		}
+
+		// Wear the merge of the named skins on the stage and refit it.
+		function setSkin( s, names, refit ) {
+			wear( s.entry, s.player.skeleton, names );
 			if ( refit ) { showClip( s, s.clip, true ); }
 		}
 
@@ -825,7 +862,7 @@ if ( typeof mw !== 'undefined' ) {
 
 		function backgroundMenu( s ) {
 			const color = make( 'input', 'spine-color' );
-			let pick = 'transparent';
+			let pick = s.bgPick || 'transparent';
 			const colorOf = ( k ) => ( k === 'custom' ? color.value : spineHelpers.BACKGROUNDS[ k ] );
 			const label = ( k ) => msg( `spine-background-${ k }` );
 			const m = menu( {
@@ -835,14 +872,15 @@ if ( typeof mw !== 'undefined' ) {
 				onPick: ( k ) => apply( k )
 			} );
 			function apply( k ) {
-				pick = k;
+				pick = s.bgPick = k;
+				s.bgColor = color.value;
 				s.bg = colorOf( k ) || null;
 				s.stage.style.backgroundColor = s.bg || '';
 				color.hidden = k !== 'custom';
 				m.update( k, label( k ) );
 			}
 			color.type = 'color';
-			color.value = '#ffffff';
+			color.value = s.bgColor || '#ffffff';
 			color.setAttribute( 'aria-label', label( 'custom' ) );
 			color.addEventListener( 'input', () => apply( 'custom' ) );
 			apply( pick );
@@ -880,7 +918,7 @@ if ( typeof mw !== 'undefined' ) {
 			const gif = item( msg( 'spine-save-loop' ) );
 			const link = licenseLink( s.entry );
 			loop.type = png.type = gif.type = 'button';
-			loop.setAttribute( 'aria-pressed', 'true' );
+			loop.setAttribute( 'aria-pressed', String( s.loop ) );
 			loop.addEventListener( 'click', () => {
 				s.loop = !s.loop;
 				s.ended = false;
@@ -892,6 +930,38 @@ if ( typeof mw !== 'undefined' ) {
 			link.addEventListener( 'click', () => closeMenu( m.node ) );
 			box.append( loop, png, gif, openButton( s.el, 'cdx-button cdx-button--weight-quiet spine-menu__item' ), link );
 			return m.node;
+		}
+
+		// The main set, then sets= without duplicates (FR-018).
+		function setList( el ) {
+			const main = el.dataset.set || 'default';
+			return [ main ].concat( spineHelpers.parseList( el.dataset.sets ).filter( ( v, i, all ) => v !== main && all.indexOf( v ) === i ) );
+		}
+
+		// Set menu (FR-018): picking a set replaces the stage in place.
+		function setMenu( el, current ) {
+			const m = menu( { title: msg( 'spine-set' ), caption: true, items: setList( el ).map( ( v ) => ( { value: v, label: v } ) ),
+				selected: current, current, onPick: ( v ) => { if ( v !== current ) { switchSet( el, v ); } } } );
+			return m.node;
+		}
+
+		// A bar holding only the Set menu, for the stage while it loads or failed.
+		function setBar( el ) {
+			const bar = make( 'div', 'spine-controls spine-setbar' );
+			const pick = lastPick.get( el );
+			bar.appendChild( setMenu( el, ( pick && pick.set ) || setList( el )[ 0 ] ) );
+			return bar;
+		}
+
+		// FR-019: stop this set's player, keep speed, loop, zoom and background, and start the picked set.
+		function switchSet( el, set ) {
+			const old = states.get( el );
+			if ( old ) {
+				carries.set( el, { speed: old.speed, loop: old.loop, view: old.view, bgPick: old.bgPick, bgColor: old.bgColor } );
+				stopState( old );
+			}
+			states.delete( el );
+			start( el, true, { set } );
 		}
 
 		// Two rows floating over the stage: Animation and Skin on top; play, speed | zoom, background, full screen, more below.
@@ -910,8 +980,11 @@ if ( typeof mw !== 'undefined' ) {
 				if ( !s.userPaused && s.ended ) { s.ended = false; showClip( s, s.clip ); } // after a clip played once, play restarts it
 				setPlaying( s, !s.userPaused );
 			} );
+			if ( setList( s.el ).length > 1 ) { top.appendChild( setMenu( s.el, s.set ) ); }
 			top.appendChild( clipMenu( s ) );
-			if ( s.groups.length ) {
+			if ( s.groups.length && s.builder ) {
+				// the builder's picture grids replace the drop-downs
+			} else if ( s.groups.length ) {
 				top.appendChild( skinPanel( s ) );
 			} else if ( skins.length > 1 ) {
 				const m = menu( { title: msg( 'spine-skin' ), caption: true, items: skins.map( ( n ) => ( { value: n, label: n } ) ),
@@ -924,11 +997,13 @@ if ( typeof mw !== 'undefined' ) {
 			s.zoomReset.title = msg( 'spine-zoom-reset' );
 			s.zoomReset.addEventListener( 'click', () => { s.view = FITTED; showZoom( s ); } );
 			const speed = menu( { title: msg( 'spine-speed' ), noChevron: true,
-				items: [ '0.25', '0.5', '1', '2' ].map( ( v ) => ( { value: v, label: `${ v }×` } ) ), selected: '1', current: '1×',
+				items: [ '0.25', '0.5', '1', '2' ].map( ( v ) => ( { value: v, label: `${ v }×` } ) ), selected: String( s.speed ), current: `${ s.speed }×`,
 				onPick: ( v ) => {
-					s.player.speed = parseFloat( v ); // private in TypeScript, plain property in the built player
+					s.speed = parseFloat( v );
+					s.player.speed = s.speed; // private in TypeScript, plain property in the built player
 					speed.update( v, `${ v }×` );
 				} } );
+			s.player.speed = s.speed;
 			left.append( s.playBtn, speed.node );
 			right.append( iconButton( 'zoomOut', msg( 'spine-zoom-out' ), () => zoomBy( 0.8 ) ), s.zoomReset,
 				iconButton( 'zoomIn', msg( 'spine-zoom-in' ), () => zoomBy( 1.25 ) ), backgroundMenu( s ) );
@@ -953,16 +1028,28 @@ if ( typeof mw !== 'undefined' ) {
 
 		// Save PNG / Save loop: the export page (APNG, WebP, GIF, WebM muxers) is loaded when first needed, once.
 		function openExport( s, kind ) {
-			exporter = exporter || Promise.race( [ mw.loader.getScript( `${ RAW }MediaWiki:Gadget-spine-export.js` ),
-				new Promise( ( ok, no ) => { setTimeout( no, TIMEOUT ); } ) ] ).then( () => {
-				if ( !mw.spine.exporter ) { throw new Error( 'no export page' ); }
-				return mw.spine.exporter;
-			} ).catch( ( e ) => { exporter = null; throw e; } );
-			exporter.then( ( ex ) => ex.open( {
+			getExporter().then( ( ex ) => ex.open( {
 				msg, kind, player: s.player, spine: s.entry.spine, branch: s.branch, clip: s.clip, speed: s.player.speed || 1,
 				background: s.bg, backgrounds: spineHelpers.BACKGROUNDS, premultipliedAlpha: s.pma, name: `${ s.label } ${ s.clip }`,
 				suspendView: ( on ) => { s.exporting = on; } // the export draws on the player's renderer without the stage's zoom and pan
 			} ), () => mw.notify( msg( 'spine-unavailable' ), { type: 'error' } ) );
+		}
+
+		function getExporter() {
+			exporter = exporter || loadPage( 'MediaWiki:Gadget-spine-export.js' ).then( () => {
+				if ( !mw.spine.exporter ) { throw new Error( 'no export page' ); }
+				return mw.spine.exporter;
+			} ).catch( ( e ) => { exporter = null; throw e; } );
+			return exporter;
+		}
+
+		// Builder page (layout=builder only): loaded after "Load SpineViewer", once; resolves to mw.spine.builder.
+		function getBuilder() {
+			builder = builder || loadPage( 'MediaWiki:Gadget-spine-builder.js' ).then( () => {
+				if ( !mw.spine.builder ) { throw new Error( 'no builder page' ); }
+				return mw.spine.builder;
+			} ).catch( ( e ) => { builder = null; throw e; } );
+			return builder;
 		}
 
 		// URL the runtime reads a skeleton or atlas from: blob: URL, or a data: URI where the branch needs one.
@@ -1019,14 +1106,33 @@ if ( typeof mw !== 'undefined' ) {
 			} );
 		}
 
-		function start( el, forcePlay ) {
+		// pick: { set, link } from the Set menu or a repeated start; without it the page's link fragment is read.
+		function start( el, forcePlay, pick ) {
 			if ( states.has( el ) ) { return; }
 			states.set( el, null ); // started, player not ready yet
 			if ( !hasWebGL() ) { return; } // keep the placeholder content (FR-004)
-			const d = el.dataset;
+			const token = ( loads.get( el ) || 0 ) + 1;
+			const stale = () => loads.get( el ) !== token; // the reader picked another set meanwhile
+			const n = Array.from( document.querySelectorAll( '.spine-player-placeholder' ) ).indexOf( el ) + 1;
+			if ( !pick ) {
+				const hit = spineHelpers.parseLink( location.hash ).find( ( x ) => x.n === n );
+				if ( hit && setList( el ).includes( hit.set ) ) {
+					pick = { set: hit.set, link: hit.parts };
+				} else if ( hit ) {
+					mw.log.warn( `Spine: link names a set this player does not have: ${ hit.set }` );
+				}
+			}
+			pick = pick || {};
+			const d = Object.assign( {}, el.dataset );
+			if ( pick.set !== undefined ) { d.set = pick.set; }
 			const label = spineHelpers.labelFor( d );
+			loads.set( el, token );
+			lastPick.set( el, pick );
 			const stage = newStage( el );
 			let hosts, addr, skel, branch, entry;
+			const wantsBuilder = d.layout === 'builder';
+			const builderLoad = wantsBuilder ? getBuilder().catch( ( e ) => e ) : null; // in parallel with the store; an Error is kept
+			if ( setList( el ).length > 1 ) { el.insertBefore( setBar( el ), stage ); }
 			stage.textContent = msg( 'spine-loading' );
 
 			loadSources().then( ( src ) => {
@@ -1063,14 +1169,20 @@ if ( typeof mw !== 'undefined' ) {
 					urls.forEach( ( u, i ) => { // also under the raw page name, the key the player builds (spaces)
 						raw[ u ] = raw[ folder + pages[ i ] ] = URL.createObjectURL( bl[ i ] );
 					} );
-					play( el, stage, branch, entry, { skel: skel.url, atlas: addr.atlas }, raw, label, spineHelpers.atlasPma( text ), forcePlay );
+					return Promise.resolve( builderLoad ).then( ( b ) => {
+						if ( stale() ) { return; }
+						play( el, stage, branch, entry, { skel: skel.url, atlas: addr.atlas }, raw, label, spineHelpers.atlasPma( text ), forcePlay,
+							{ n, set: d.set, other: d.set !== el.dataset.set, link: pick.link, wantsBuilder, builder: b } );
+					} );
 				} );
-			} ) ).catch( ( e ) => showError( el, e ) );
+			} ) ).catch( ( e ) => { if ( !stale() ) { showError( el, e ); } } );
 		}
 
 		// Build the player in a fresh stage. urls: { skel, atlas }; raw: rawDataURIs keyed by those URLs.
-		function play( el, stage, branch, entry, urls, raw, label, pma, forcePlay ) {
+		// ctx: { n (player number on the page), set, other (not the main set), link (parts text from a link), wantsBuilder, builder }.
+		function play( el, stage, branch, entry, urls, raw, label, pma, forcePlay, ctx ) {
 			const ad = ADAPTERS[ branch ];
+			ctx = ctx || {};
 			const cfg = {
 				rawDataURIs: raw,
 				showControls: false,
@@ -1083,7 +1195,10 @@ if ( typeof mw !== 'undefined' ) {
 					// Blend alpha with (ONE, ONE_MINUS_SRC_ALPHA) in every mode: right for straight and PMA sets alike.
 					const gl = player.context.gl;
 					gl.blendFunc = ( src, dst ) => gl.blendFuncSeparate( src, dst, gl.ONE, gl.ONE_MINUS_SRC_ALPHA );
-					const s = { el, stage, player, branch, entry, label, pma, loop: true, speed: 1, view: FITTED,
+					const carry = carries.get( el ) || {}; // controls kept across a set switch
+					carries.delete( el );
+					const s = { el, stage, player, branch, entry, label, pma, loop: carry.loop !== false, speed: carry.speed || 1,
+						view: carry.view || FITTED, bgPick: carry.bgPick, bgColor: carry.bgColor, n: ctx.n, set: ctx.set,
 						inView: seen.get( el ) !== false, userPaused: false, sysPaused: false };
 					const data = player.skeleton.data;
 					const bad = [];
@@ -1092,14 +1207,15 @@ if ( typeof mw !== 'undefined' ) {
 						bad.push( `animation ${ a }` );
 						return false;
 					} );
-					let anim = el.dataset.animation;
-					let skin = el.dataset.skin;
+					// animation=, skin= and parts= belong to the main set (FR-019)
+					let anim = ctx.other ? '' : el.dataset.animation;
+					let skin = ctx.other ? '' : el.dataset.skin;
 					states.set( el, s );
+					el.querySelectorAll( '.spine-setbar' ).forEach( ( bar ) => bar.remove() ); // the Set menu is in the controls now
 					stage.querySelector( 'canvas' ).setAttribute( 'aria-hidden', 'true' );
 					// Names not in the skeleton are dropped with a console warning; the set still plays.
 					if ( anim && !data.findAnimation( anim ) ) { bad.push( `animation ${ anim }` ); anim = ''; }
 					if ( skin && !data.findSkin( skin ) ) { bad.push( `skin ${ skin }` ); skin = ''; }
-					if ( bad.length ) { mw.log.warn( `Spine: not in skeleton: ${ bad.join( ', ' ) }` ); }
 					if ( !anim ) {
 						anim = data.findAnimation( 'idle' ) && ( !list.length || list.includes( 'idle' ) ) ? 'idle' :
 							( list[ 0 ] || ( data.animations[ 0 ] && data.animations[ 0 ].name ) );
@@ -1114,11 +1230,23 @@ if ( typeof mw !== 'undefined' ) {
 					if ( s.groups.length ) { // dress-up rig: skin= is the pick of its group, otherwise "default" alone
 						const group = s.groups.find( ( g ) => g.skins.some( ( k ) => k.value === skin ) );
 						if ( group && skin !== 'default' ) { s.picks[ group.name ] = skin; }
+						const parts = spineHelpers.parseParts( ctx.other ? '' : el.dataset.parts, s.skinNames, s.groups );
+						Object.assign( s.picks, parts.picks );
+						bad.push( ...parts.dropped.map( ( x ) => `part ${ x }` ) );
+						s.start = Object.assign( {}, s.picks ); // what Reset returns to
+						// link > remembered > parts= and skin= (FR-016)
+						const text = ctx.link !== undefined ? ctx.link : ctx.builder && ctx.builder.remembered && ctx.builder.remembered( s );
+						if ( typeof text === 'string' ) {
+							const chosen = spineHelpers.parseParts( text, s.skinNames, s.groups );
+							s.picks = chosen.picks;
+							bad.push( ...chosen.dropped.map( ( x ) => `part ${ x }` ) );
+						}
 						names = spineHelpers.skinCombo( s.skinNames, s.groups, s.picks );
 					} else {
 						names = s.skinNames.length ? [ data.findSkin( skin ) ? skin : s.skinNames[ 0 ] ] : [];
 					}
 					s.skin = names[ 0 ];
+					if ( bad.length ) { mw.log.warn( `Spine: not in skeleton: ${ bad.join( ', ' ) }` ); }
 					s.hint = make( 'div', 'spine-hint', msg( 'spine-skin-empty' ) );
 					s.hint.setAttribute( 'role', 'status' );
 					s.hint.hidden = true;
@@ -1137,8 +1265,10 @@ if ( typeof mw !== 'undefined' ) {
 					el.setAttribute( 'role', 'region' );
 					el.setAttribute( 'aria-label', `${ label } – ${ anim }` );
 					bindView( s );
+					s.builder = ctx.wantsBuilder && s.groups.length && ctx.builder && !( ctx.builder instanceof Error );
 					buildControls( s );
 					installView( s );
+					if ( ctx.wantsBuilder && s.groups.length ) { mountBuilder( s, ctx.builder ); }
 					// Reduced motion: start paused on frame 0, unless the reader pressed "Load SpineViewer".
 					s.userPaused = reduced && !forcePlay;
 					setPlaying( s, !s.userPaused );
@@ -1173,7 +1303,7 @@ if ( typeof mw !== 'undefined' ) {
 				const old = states.get( el );
 				const raw = {};
 				const blob = ( n ) => URL.createObjectURL( by[ n ] );
-				if ( old ) { ADAPTERS[ old.branch ].stop( old.player ); } // stop its render loop before the stage is replaced
+				if ( old ) { stopState( old ); }
 				( blobs.get( el ) || [] ).forEach( ( u ) => URL.revokeObjectURL( u ) );
 				states.set( el, null );
 				// The player asks for <atlas dir>/<page>; a fixed dir keeps every path in the map.
@@ -1195,6 +1325,40 @@ if ( typeof mw !== 'undefined' ) {
 				if ( old ) { old.remove(); }
 				el.insertBefore( box, el.firstChild );
 			} );
+		}
+
+		// What the builder page may use of the core.
+		const CORE_API = {
+			msg, make, helpers: spineHelpers,
+			// Wear a combination (group -> part) and refit; true when it draws something.
+			apply( s, picks ) {
+				s.picks = picks;
+				setSkin( s, spineHelpers.skinCombo( s.skinNames, s.groups, picks ), true );
+				return !s.empty;
+			},
+			// Promise of snapshot( skinNames, size ) -> canvas or null, drawn on this player's context.
+			snapshotter( s ) {
+				return getExporter().then( ( ex ) => {
+					const ctx = { player: s.player, spine: s.entry.spine, premultipliedAlpha: s.pma,
+						suspendView: ( on ) => { s.exporting = on; }, wear: ( skeleton, names ) => wear( s.entry, skeleton, names ) };
+					return ( names, size ) => ex.snapshot( ctx, names, size );
+				} );
+			}
+		};
+
+		// The builder page lays out the player and fills the groups; when it did not load, a message with Retry.
+		function mountBuilder( s, b ) {
+			if ( b && !( b instanceof Error ) ) { b.mount( s, CORE_API ); return; }
+			const box = errorBox( msg( 'spine-builder-unavailable' ) );
+			const btn = make( 'button', 'cdx-button', msg( 'spine-retry' ) );
+			btn.type = 'button';
+			btn.addEventListener( 'click', () => getBuilder().then( ( loaded ) => {
+				box.remove();
+				s.builder = true;
+				loaded.mount( s, CORE_API );
+			}, () => {} ) );
+			box.appendChild( btn );
+			s.el.appendChild( box );
 		}
 
 		function init( root ) {

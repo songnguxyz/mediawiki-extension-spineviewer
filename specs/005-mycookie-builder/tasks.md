@@ -43,15 +43,15 @@ Pure helpers shared by several stories, in `spineHelpers` of `wiki/MediaWiki/Gad
 
 **Independent test**: on a sandbox with `layout=builder`, load, pick parts in three groups by clicking pictures and by keyboard; phone width stacks with no sideways scroll.
 
-- [ ] T009 [US1] Start players with `data-parts` (after `skin=`) through `parseParts`, warning on dropped entries (FR-009, FR-013), in `wiki/MediaWiki/Gadget-spine-core.js`
-- [ ] T010 [US1] Load `MediaWiki:Gadget-spine-builder.js` by `action=raw` from cookierun.wiki once, after "Load SpineViewer", only for `data-layout="builder"`, with 20 s timeout and `spine-builder-unavailable` + Retry on failure (research R1), in `wiki/MediaWiki/Gadget-spine-core.js`; expose to it the player state and `setSkin`/`skinCombo` through `mw.spine`
-- [ ] T011 [US1] Add `snapshot(ctx, skinNames, size)` to `wiki/MediaWiki/Gadget-spine-export.js`: a second `Skeleton` from the same data wearing `default` + the part, setup pose, camera fitted to the bounds of the part's own attachments, drawn off-screen and returned as a canvas; `null` when the part draws nothing (research R2, FR-002)
-- [ ] T012 [US1] Create `wiki/MediaWiki/Gadget-spine-builder.js`: builder layout (stage left, groups right; stacked below the plan's breakpoint), one section per group with a tile grid (`role="radiogroup"`, tiles `role="radio"`, `aria-label` = part name, "None" tile, "Other" group), picking sets `s.picks` and calls the core's skin update (FR-001, FR-003, FR-006, FR-007)
-- [ ] T013 [US1] Keyboard: Tab between groups, arrow keys within a grid (roving tabindex), Enter/Space to pick, selection announced (FR-004, SC-006), in `wiki/MediaWiki/Gadget-spine-builder.js`
-- [ ] T014 [US1] Draw tiles lazily: IntersectionObserver on group sections, a few `snapshot` calls per animation frame, name text for parts that draw nothing (FR-005, SC-003), in `wiki/MediaWiki/Gadget-spine-builder.js`
-- [ ] T015 [P] [US1] Builder and tile styles (selected mark, focus ring, wrap, no sideways scroll) in `wiki/MediaWiki/Gadget-spine-core.css`
-- [ ] T016 [P] [US1] Add `spine-builder-groups`, `spine-builder-none`, `spine-builder-unavailable` (contracts/messages.md) to the EN table in `wiki/MediaWiki/Gadget-spine-core.js` and the vi pack `wiki/MediaWiki/Gadget-spine-i18n.js`
-- [ ] T017 [US1] Remember the last combination per page, player and set in `localStorage` (try/catch), applied on load when no link matches, per data-model.md Remembered combination (FR-016), in `wiki/MediaWiki/Gadget-spine-builder.js`
+- [X] T009 [US1] Start players with `data-parts` (after `skin=`) through `parseParts`, warning on dropped entries (FR-009, FR-013), in `wiki/MediaWiki/Gadget-spine-core.js`
+- [X] T010 [US1] Load `MediaWiki:Gadget-spine-builder.js` by `action=raw` from cookierun.wiki once, after "Load SpineViewer", only for `data-layout="builder"`, with 20 s timeout and `spine-builder-unavailable` + Retry on failure (research R1), in `wiki/MediaWiki/Gadget-spine-core.js`; expose to it the player state and `setSkin`/`skinCombo` through `mw.spine`
+- [X] T011 [US1] Add `snapshot(ctx, skinNames, size)` to `wiki/MediaWiki/Gadget-spine-export.js`: a second `Skeleton` from the same data wearing `default` + the part, setup pose, camera fitted to the bounds of the part's own attachments, drawn off-screen and returned as a canvas; `null` when the part draws nothing (research R2, FR-002)
+- [X] T012 [US1] Create `wiki/MediaWiki/Gadget-spine-builder.js`: builder layout (stage left, groups right; stacked below the plan's breakpoint), one section per group with a tile grid (`role="radiogroup"`, tiles `role="radio"`, `aria-label` = part name, "None" tile, "Other" group), picking sets `s.picks` and calls the core's skin update (FR-001, FR-003, FR-006, FR-007)
+- [X] T013 [US1] Keyboard: Tab between groups, arrow keys within a grid (roving tabindex), Enter/Space to pick, selection announced (FR-004, SC-006), in `wiki/MediaWiki/Gadget-spine-builder.js`
+- [X] T014 [US1] Draw tiles lazily: IntersectionObserver on group sections, a few `snapshot` calls per animation frame, name text for parts that draw nothing (FR-005, SC-003), in `wiki/MediaWiki/Gadget-spine-builder.js`
+- [X] T015 [P] [US1] Builder and tile styles (selected mark, focus ring, wrap, no sideways scroll) in `wiki/MediaWiki/Gadget-spine-core.css`
+- [X] T016 [P] [US1] Add `spine-builder-groups`, `spine-builder-none`, `spine-builder-unavailable` (contracts/messages.md) to the EN table in `wiki/MediaWiki/Gadget-spine-core.js` and the vi pack `wiki/MediaWiki/Gadget-spine-i18n.js`
+- [X] T017 [US1] Remember the last combination per page, player and set in `localStorage` (try/catch), applied on load when no link matches, per data-model.md Remembered combination (FR-016), in `wiki/MediaWiki/Gadget-spine-builder.js`
 
 **Checkpoint**: MVP builder works on the sandbox (quickstart step 3).
 
