@@ -29,7 +29,7 @@
    → "Host not allowed", and Network shows no request to `not-listed.example`. Same with an
    allowed host over `http://` (template error on save).
 6. **No player, no requests (SC-002)**: open a page without `{{Spine}}` → no request to the bucket,
-   no runtime or `spine-core` load.
+   no runtime load and no store request (on language wikis, no core load either).
 7. **Lazy load**: a page with a player far below the fold → no bucket request until scrolled near.
 8. **Failures and Retry** ([contracts/messages.md](contracts/messages.md)): break the store list JSON → every
    player shows the broken-list message and no bucket request; remove CORS from a test object →

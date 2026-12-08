@@ -71,8 +71,9 @@ not the wiki's admins'.
 
 - **Decision**: a tiny default gadget `spine` on every wiki, the same file everywhere. It does
   nothing unless the page has a `.spine-player-placeholder`. Then:
-  - on `cookierun.wiki` it calls `mw.loader.using('ext.gadget.spine-core')`;
-  - elsewhere it loads `https://cookierun.wiki/mw/index.php?title=MediaWiki:Gadget-spine-core.js&action=raw&ctype=text/javascript`
+  - (superseded 2026-12-08, FR-014e) on `cookierun.wiki` the `spine` gadget is the core itself;
+    the loader exists only on language wikis;
+  - on language wikis it loads `https://cookierun.wiki/mw/index.php?title=MediaWiki:Gadget-spine-core.js&action=raw&ctype=text/javascript`
     (and the matching `.css` with `ctype=text/css`) with `mw.loader.getScript` / `mw.loader.load`.
   Runtimes are always loaded with `action=raw` from the home wiki (research E4).
 - **Rationale**: script and style tags need no CORS; `action=raw` of `MediaWiki:` pages is a

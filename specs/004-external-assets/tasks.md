@@ -164,3 +164,13 @@ buttons and messages follow the wiki's language.
 - [X] T052 Link `MediaWiki:Spine-runtimes-license-<release>` from the license dialog even when the notice text is shown, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-018 / Constitution I (partial)
 - [X] T053 Start `preload=yes` players slightly before they enter the viewport (`rootMargin`) and keep a player paused if it finishes loading off-screen or in a hidden tab, in `wiki/MediaWiki/Gadget-spine-core.js` per FR-003 / Constitution IV (partial)
 - [ ] T054 Fill the real store owners and contacts for every game (including `Crwc`) in `wiki/Template/Spine/doc.wikitext` per FR-011 / Content & Asset Rules (partial)
+
+## Phase 10: Clarifications 2026-12-08 (one gadget at home, spec 002 player)
+
+- [X] T055 Make the home `spine` gadget the core itself (`spine-core.js|spine-core.css`, dependencies `mediawiki.util,codex-styles`) and keep the loader for language wikis only, in `wiki/MediaWiki/Gadgets-definition.txt`, `wiki/MediaWiki/Gadget-spine.js`, `wiki/MediaWiki/Gadget-spine` per FR-014e
+- [ ] T056 [US1] Port spec 002's player layout from `origin/main:resources/ext.spineViewer.player/{controls.js,viewport.js,helpers.js,player.css}` into `wiki/MediaWiki/Gadget-spine-core.js` and `wiki/MediaWiki/Gadget-spine-core.css`: two rows, play/pause + speed, zoom −/%/+, wheel/drag/pinch/keys pan-zoom 0.5–8×, background picker, full screen, "⋯" menu (Loop, Open files from computer, license link), wrap on narrow screens, per FR-020a
+- [ ] T057 [US1] Add group skin pickers (`group/name`, "Other", merged over `default` with `Skin.addSkin`, empty-combination hint) and clip grouping by `/` prefix to the core, per FR-020a; pure grouping helpers exported via `spineHelpers` with asserts in `tests/spine.check.js`
+- [ ] T058 [US1] Add "Save PNG" (native size from atlas texel density, long edge ≤ 2048 px, off-screen framebuffer, view ignored) to the "⋯" menu, adapted from `origin/main:resources/ext.spineViewer.export/{export.js,density.js}`, per FR-020a
+- [ ] T059 Add new message keys (zoom, background, full screen, loop, more, Save PNG, Other, None, empty-skin hint) to the EN table, `specs/004-external-assets/contracts/messages.md` and `wiki/MediaWiki/Gadget-spine-i18n.js` per FR-014d
+- [ ] T060 Style `.spine-load-error` (loader failure box) in `wiki/MediaWiki/Gadget-spine-core.css`; note it is shown before the core CSS loads on language wikis, so keep it readable unstyled
+

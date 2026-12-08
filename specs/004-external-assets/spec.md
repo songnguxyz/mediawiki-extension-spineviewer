@@ -54,8 +54,13 @@
   English is built into the core; each language wiki carries its own message pack (English plus
   its language) as a local page next to the loader. A missing translation falls back to English.
 - Q: Some skeletons (OvenBreak's My Cookie) build a character by combining one skin per part
-  folder (`dough/`, `eye/`, `hair/`, …). Does 004 support that? → A: No. Out of scope; a later
-  spec covers combined skins. In 004 such a set plays with a single skin and may lack parts.
+  folder (`dough/`, `eye/`, `hair/`, …). Does 004 support that? → A: Yes, through the group skin
+  pickers of spec 002 FR-004a (FR-020a); this replaces the earlier "out of scope" answer.
+- Q: Should the player look like spec 002's (SKeyDB-style) player? → A: Yes (Pisces): 004 takes
+  over spec 002's control layout, already built in `resources/ext.spineViewer.player/`, minus the
+  loop exports (FR-020a).
+- Q: Does cookierun.wiki need the loader? → A: No (Pisces): there the `spine` gadget is the viewer
+  itself; only language wikis keep the loader (FR-014e).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -171,8 +176,8 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
   of the page is unaffected. The message has a "Retry" button (FR-014c).
 - The same set appears several times on one page: its files are downloaded once.
 - Mobile and reduced motion behave as in the current gadget (no autoplay with reduced motion).
-- A skeleton that needs several skins combined (one per part folder, e.g. My Cookie): 004
-  applies one skin only, so parts may be missing; combined skins are left to a later spec.
+- A skeleton that needs several skins combined (one per part folder, e.g. My Cookie): one picker
+  per part group; a combination that draws nothing shows a hint, not an error (FR-020a).
 - A page with many players (a collection or help page): nothing loads until a reader clicks, so
   the browser's limit on live WebGL canvases is reached only by readers who load many players
   themselves.
@@ -253,6 +258,9 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 - **FR-014d**: The player's buttons and messages MUST use the wiki's content language, from a
   message pack kept on that wiki (English plus its language); any message without a translation
   MUST be shown in English. Adding a language wiki MUST need no change to the core.
+- **FR-014e**: On `cookierun.wiki` the default `spine` gadget MUST be the viewer itself (loaded
+  by ResourceLoader, doing nothing on pages without a player); only language wikis use the
+  loader of FR-014a.
 - **FR-015**: Each player MUST pick the runtime from the version recorded in the skeleton. Editors
   never state a version (constitution II).
 - **FR-016**: A page MUST download only the runtimes its players need, each at most once.
@@ -265,6 +273,15 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 - **FR-019**: `animation=`, `animations=`, `skin=` and `fallback=` MUST keep their current meaning.
 - **FR-020**: The play/pause controls, pausing off-screen, the "Load SpineViewer" button (now on every device),
   "Open files from computer" and the reduced-motion rule MUST work as they do now.
+- **FR-020a**: Once loaded, the player MUST use spec 002's layout (002 FR-004a and FR-004b):
+  two control rows; top row Animation and Skin menus with captions (no Set menu: `sets=` stays
+  ignored); bottom row play/pause and speed on the left, zoom −/%/+, background picker,
+  full screen and a "⋯" menu on the right. The "⋯" menu holds Loop (on by default), "Save PNG",
+  "Open files from computer" and the license link (FR-018). Zoom and pan 0.5–8× with wheel,
+  drag, pinch and keys; keyboard operable; the bar wraps on narrow screens. Skins named
+  `group/name` get one picker per group plus "Other", merged over `default`; an empty
+  combination shows a hint. Clips are grouped by the text before the first `/`. "Save loop"
+  (APNG, WebP, GIF, WebM) is not part of 004.
 
 **Failures**
 
@@ -355,4 +372,4 @@ URLs "host not allowed" after the cache refreshes. Add it back; they play again.
 ## Out of Scope
 
 - Playing sets uploaded as wiki files (removed by this feature).
-- Uploading or syncing to the store, rendering frames, GIFs or videos.
+- Uploading or syncing to the store; loop exports (GIF, APNG, WebP, WebM). "Save PNG" is in scope.

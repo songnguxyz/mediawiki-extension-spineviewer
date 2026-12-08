@@ -9,8 +9,11 @@
 Turn the 001 gadget into a viewer for every reader that plays Spine sets from an allowlisted
 external store (R2/S3) instead of wiki files. The gadget fetches each file itself after an
 allowlist check, detects the Spine version from the skeleton, loads only the matching runtime
-(3.8, 4.1 or 4.2, served by `cookierun.wiki`) and hands the player `blob:` URLs. Language wikis
-keep a small loader and the template; code, runtimes and the store list live on `cookierun.wiki`.
+(3.8, 4.1 or 4.2, served by `cookierun.wiki`) and hands the player `blob:` URLs. On
+`cookierun.wiki` the `spine` gadget is the viewer itself; language wikis keep a small loader and
+the template; code, runtimes and the store list live on `cookierun.wiki`. The player takes over
+spec 002's SKeyDB-style controls (`resources/ext.spineViewer.player/` on `main`), ported into the
+gadget without loop exports.
 
 ## Technical Context
 
@@ -77,8 +80,8 @@ specs/004-external-assets/
 ```text
 wiki/
 ├── MediaWiki/
-│   ├── Gadgets-definition.txt        # spine (default, loader), spine-core (hidden)
-│   ├── Gadget-spine.js               # NEW content: loader (same file on every wiki, HOME constant)
+│   ├── Gadgets-definition.txt        # home: spine = core; language wikis: spine = loader + i18n
+│   ├── Gadget-spine.js               # loader, language wikis only
 │   ├── Gadget-spine-core.js          # was Gadget-spine.js: viewer, now store-based
 │   ├── Gadget-spine-core.css         # was Gadget-spine.css
 │   ├── Gadget-spine-sources.json     # example store list (no real hosts, owners or credentials)
@@ -105,4 +108,5 @@ almost nothing and language wikis share one copy of the core.
 | Item | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
 | `Module:Spine` (Lua) | Save-time name checks (FR-022) need pattern matching | ParserFunctions has no regex; string functions are off by default |
-| Loader + core split | Language wikis load the core from home; pages without players skip the core | One gadget would load the full viewer on every page of every wiki |
+| Loader on language wikis | Language wikis load the core from home; pages without players skip the core | One copy of the core per language wiki drifts out of date |
+| Core on every home page | One gadget, no loader at home (FR-014e); the core returns at once without a placeholder | A loader at home duplicated the language-wiki path for ~1 KB saved per page |
