@@ -162,9 +162,82 @@ const v1 = h.transformView( { zoom: 1, x: 0, y: 0 }, 2, { x: 10, y: 0 }, { x: 10
 assert.deepStrictEqual( v1, { zoom: 2, x: -10, y: 0 } ); // the point under the pointer stays put
 assert.strictEqual( h.transformView( { zoom: 8, x: 0, y: 0 }, 2, { x: 0, y: 0 }, { x: 0, y: 0 } ).zoom, 8 );
 const ex = require( '../wiki/MediaWiki/Gadget-spine-export.js' );
-assert.deepStrictEqual( ex.density.nativeSize( 100, 50, 2, 2048 ), { width: 200, height: 100 } );
-assert.deepStrictEqual( ex.density.nativeSize( 1000, 500, 4, 2048 ), { width: 2048, height: 1024 } );
+// export settings (006): defaults, clamp, scaled size
+const st = ex.settings;
+assert.deepStrictEqual( st.defaults(), { format: 'gif', fps: 50, scale: 100, crop: true, samples: 8,
+	colourDither: 50, alphaThreshold: 10, alphaDither: 40, background: 'transparent' } );
+assert.deepStrictEqual( st.clamp( {} ), st.defaults() );
+assert.deepStrictEqual( st.clamp( null ), st.defaults() );
+assert.deepStrictEqual( st.clamp( { fps: 'x', scale: 'big', crop: 'yes', samples: 3, format: 'bmp', colourDither: NaN, alphaThreshold: null, alphaDither: {}, background: 5 } ), st.defaults() );
+assert.strictEqual( st.clamp( { scale: 5 } ).scale, 10 );
+assert.strictEqual( st.clamp( { scale: 500 } ).scale, 200 );
+assert.strictEqual( st.clamp( { scale: 52 } ).scale, 50 ); // step 5
+assert.strictEqual( st.clamp( { scale: '75' } ).scale, 75 );
+assert.strictEqual( st.clamp( { colourDither: 120 } ).colourDither, 100 );
+assert.strictEqual( st.clamp( { colourDither: -3 } ).colourDither, 0 );
+assert.strictEqual( st.clamp( { colourDither: 33.6 } ).colourDither, 34 );
+assert.strictEqual( st.clamp( { alphaThreshold: 999 } ).alphaThreshold, 255 );
+assert.strictEqual( st.clamp( { alphaDither: 101 } ).alphaDither, 100 );
+assert.strictEqual( st.clamp( { fps: 24 } ).fps, 24 );
+assert.strictEqual( st.clamp( { fps: 60 } ).fps, 50 );
+assert.strictEqual( st.clamp( { samples: 0 } ).samples, 0 );
+assert.strictEqual( st.clamp( { samples: 2 } ).samples, 2 );
+assert.strictEqual( st.clamp( { crop: false } ).crop, false );
+assert.strictEqual( st.clamp( { format: 'webm' } ).format, 'webm' );
+assert.strictEqual( st.clamp( { background: '#ff0000' } ).background, '#ff0000' );
+assert.deepStrictEqual( ex.scaledSize( { width: 100.2, height: 50 }, 100, 4096 ), { width: 101, height: 50, scale: 1 } );
+assert.deepStrictEqual( ex.scaledSize( { width: 100, height: 50 }, 50, 4096 ), { width: 50, height: 25, scale: 0.5 } );
+assert.deepStrictEqual( ex.scaledSize( { width: 8000, height: 4000 }, 100, 4096 ), { width: 4096, height: 2048, scale: 0.512 } );
+assert.deepStrictEqual( ex.scaledSize( { width: 0.2, height: 0.2 }, 10, 4096 ), { width: 1, height: 1, scale: 0.1 } );
+
+// crop box (R3): boxes are { x0, y0, x1, y1 } with x1, y1 exclusive
+assert.strictEqual( ex.unionBox( [] ), null );
+assert.strictEqual( ex.unionBox( [ null, null ] ), null );
+assert.deepStrictEqual( ex.unionBox( [ null, { x0: 5, y0: 6, x1: 10, y1: 12 }, { x0: 2, y0: 8, x1: 7, y1: 20 } ] ), { x0: 2, y0: 6, x1: 10, y1: 20 } );
+assert.deepStrictEqual( ex.padBox( { x0: 5, y0: 6, x1: 10, y1: 12 }, 2 ), { x0: 3, y0: 4, x1: 12, y1: 14 } );
+assert.deepStrictEqual( ex.padBox( { x0: 5, y0: 6, x1: 10, y1: 12 }, 2, { width: 6, height: 100 } ), { x0: 3, y0: 4, x1: 9, y1: 14 } ); // long edge cap
+assert.strictEqual( ex.padBox( null, 2 ), null );
+
+// alpha mask (R5): 1 = opaque. Pixels are RGBA, 8 wide in these tests
+function row( alphas ) {
+	return Uint8Array.from( alphas.flatMap( ( a ) => [ 10, 20, 30, a ] ) );
+}
+assert.deepStrictEqual( Array.from( ex.alphaMask( row( [ 0, 9, 10, 11, 128, 254, 255, 255 ] ), 8, 10, 0 ) ), [ 0, 0, 1, 1, 1, 1, 1, 1 ] );
+assert.deepStrictEqual( Array.from( ex.alphaMask( row( [ 0, 9, 10, 11, 128, 254, 255, 255 ] ), 8, 10, 100 ) ).filter( ( v, i ) => i < 3 || i > 5 ), [ 0, 0, 0, 1, 1 ] ); // below, at threshold with B>0, full alpha
+const dm = ex.alphaMask( row( Array( 8 ).fill( 128 ) ), 8, 10, 100 );
+assert.ok( dm.some( ( v ) => v ) && dm.some( ( v ) => !v ) ); // half alpha: stippled
+assert.deepStrictEqual( Array.from( ex.alphaMask( row( Array( 8 ).fill( 128 ) ), 8, 10, 100 ) ), Array.from( dm ) ); // stable between frames
+// the pattern follows the position in the uncropped frame: shifting the origin shifts the pattern
+assert.deepStrictEqual( Array.from( ex.alphaMask( row( Array( 8 ).fill( 128 ) ), 8, 10, 100, 1, 0 ) ), Array.from( ex.alphaMask( row( Array( 9 ).fill( 128 ) ), 9, 10, 100 ) ).slice( 1, 9 ) );
+assert.strictEqual( ex.alphaKeep( 128, 3, 0, 10, 100 ), dm[ 3 ] === 1 );
+assert.ok( ex.alphaMask( row( Array( 8 ).fill( 255 ) ), 8, 0, 100 ).every( ( v ) => v === 1 ) );
+assert.ok( ex.alphaMask( row( Array( 8 ).fill( 0 ) ), 8, 0, 0 ).every( ( v ) => v === 0 ) ); // alpha 0 is never opaque
+assert.ok( ex.alphaMask( row( Array( 8 ).fill( 200 ) ), 8, 10, 0 ).every( ( v ) => v === 1 ) );
+
+// colour dither (R4)
+const pal = [ [ 0, 0, 0 ], [ 255, 255, 255 ] ];
+function grey( values ) {
+	return Uint8Array.from( values.flatMap( ( g ) => [ g, g, g, 255 ] ) );
+}
+assert.deepStrictEqual( Array.from( ex.ditherIndex( grey( [ 0, 100, 200, 255 ] ), 4, pal, 0, null ) ), [ 0, 0, 1, 1 ] ); // nearest colour
+const ramp = grey( Array( 64 ).fill( 128 ) );
+const flat = ex.ditherIndex( ramp, 8, pal, 0, null );
+const diff = ex.ditherIndex( ramp, 8, pal, 100, null );
+assert.ok( flat.every( ( v ) => v === flat[ 0 ] ) );
+assert.ok( diff.some( ( v ) => v === 0 ) && diff.some( ( v ) => v === 1 ) ); // grey becomes black and white pixels
+const ones = diff.reduce( ( x, y ) => x + y, 0 );
+assert.ok( ones > 24 && ones < 40 ); // about half
+// error never goes to or from a transparent pixel
+const m2 = Uint8Array.from( [ 1, 0, 1, 1, 1, 0, 1, 1 ] );
+const g2 = ex.ditherIndex( grey( [ 128, 255, 128, 128, 128, 255, 128, 128 ] ), 4, pal, 100, m2 );
+const g2solo = ex.ditherIndex( grey( [ 128, 0, 128, 128, 128, 0, 128, 128 ] ), 4, pal, 100, m2 );
+assert.deepStrictEqual( Array.from( g2 ), Array.from( g2solo ) ); // masked-out colours do not matter
+assert.strictEqual( g2[ 1 ], 0 );
+assert.deepStrictEqual( Array.from( ex.ditherIndex( grey( [ 128, 128 ] ), 2, pal, 100, Uint8Array.from( [ 1, 0 ] ) ) ), [ 1, 0 ] ); // nothing to spread into
+assert.deepStrictEqual( ex.timing.FRAME_RATES, [ 12, 24, 30, 50 ] );
 assert.strictEqual( ex.timing.frameCount( 1.0, 30 ), 30 );
+assert.deepStrictEqual( [ 0, 1, 2, 3, 4 ].map( ( i ) => ex.timing.frameDelayCs( i, 5, 50, 0.1 ) ), [ 2, 2, 2, 2, 2 ] );
+assert.strictEqual( [ 0, 1, 2 ].map( ( i ) => ex.timing.frameDelayCs( i, 150, 50, 3 ) ).reduce( ( x, y ) => x + y ), 6 );
 assert.strictEqual( [ 0, 1, 2 ].map( ( i ) => ex.timing.frameDelayCs( i, 3, 30, 0.1 ) ).reduce( ( x, y ) => x + y ), 10 );
 
 // formatTime: slider text

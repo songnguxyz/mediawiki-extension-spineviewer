@@ -318,7 +318,7 @@
 }
 
 .spine-dialog .cdx-dialog {
-	max-width: 36rem;
+	max-width: 40rem;
 }
 
 .spine-dialog pre {
@@ -335,6 +335,46 @@
 .spine-export-control .cdx-select {
 	flex: 1 1 auto;
 	min-width: 0;
+}
+
+.spine-export-control .spine-export-number {
+	flex: 0 1 8em;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.spine-export-size {
+	color: var( --color-subtle, #54595d );
+	white-space: nowrap;
+}
+
+/* Wide dialogs: the fields wrap into two columns; phones keep one column and never scroll sideways. */
+.spine-export-body {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr );
+	gap: 0 16px;
+}
+
+@media ( min-width: 640px ) {
+	.spine-export-body {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+
+	.spine-export-body > .spine-export-notes,
+	.spine-export-body > .cdx-progress-bar,
+	.spine-export-body > .spine-export-status,
+	.spine-export-body > .spine-export-reset {
+		grid-column: 1 / -1;
+	}
+}
+
+.spine-export-body > .spine-export-reset {
+	justify-self: start;
+	margin-block-start: 8px;
+}
+
+.spine-export-body > [hidden] {
+	display: none;
 }
 
 .spine-export-notes .cdx-message,

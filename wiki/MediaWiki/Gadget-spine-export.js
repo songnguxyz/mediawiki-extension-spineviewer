@@ -2,7 +2,12 @@
  * Loaded on demand by Gadget-spine-core.js from cookierun.wiki, only when a reader opens the export dialog.
  * Ported from spec 002's resources/ext.spineViewer.export/*; the SKeyDB-derived muxers and gifenc keep their
  * attribution headers below. Frames are drawn into an off-screen framebuffer on the player's own WebGL
- * context, read back and encoded in the reader's browser; nothing is uploaded. */
+ * context, read back and encoded in the reader's browser; nothing is uploaded.
+ *
+ * Map: timing (frame rates, delays), settings and scaledSize (006 defaults, validation, pixel size), gifenc
+ * (vendored encoder), unionBox / padBox / alphaMask / ditherIndex (crop and GIF dithering, pure), gif.createGif
+ * (palette per frame), apng and webp muxers, createScene (measure, draw), createOutput (multisampled target,
+ * read-back), run (crop pass, encode), open (dialog). */
 ( () => {
 	const timing = ( () => {
 		/**
@@ -11,7 +16,7 @@
 		const MAX_SECONDS = 30;
 		const MAX_BYTES = 96 * 1024 * 1024;
 		const MAX_PENDING_BYTES = 16 * 1024 * 1024;
-		const FRAME_RATES = [ 12, 24, 30 ];
+		const FRAME_RATES = [ 12, 24, 30, 50 ];
 
 		// Length of the exported loop: the clip at the player's current speed.
 		function outputDuration( clipDuration, speed ) {
@@ -66,127 +71,74 @@
 		};
 	} )();
 
-	const density = ( () => {
+	const settings = ( () => {
 		/**
-		 * Texel density of the visible artwork, ported from SKeyDB sprite-density.ts (MIT, see apng.js
-		 * for the notice). The runtime classes are not imported: attachments are told apart by shape,
-		 * so one file serves the 3.8, 4.1 and 4.2 builds.
+		 * Export settings (data-model.md): defaults, validation and the pixel size of a scale. Pure.
 		 */
-		const regionTriangles = [ 0, 1, 2, 2, 3, 0 ];
-		const BINS_PER_OCTAVE = 16;
+		const FORMATS = [ 'gif', 'apng', 'webp', 'webm', 'png' ];
+		const SAMPLE_CHOICES = [ 8, 4, 2, 0 ]; // 0 = off
 
-		/**
-		 * Estimate how densely the visible artwork can be sampled, in atlas pixels per world unit.
-		 *
-		 * @param {Object} [options]
-		 * @param {boolean} [options.regionTakesBone] 3.8 RegionAttachment.computeWorldVertices
-		 *  wants the bone; 4.x wants the slot
-		 * @return {{sample: Function, read: Function}}
-		 */
-		function createDensityEstimator( options ) {
-			const regionTakesBone = !!( options && options.regionTakesBone );
-			const bins = new Map();
-			const vertices = [];
-			let totalWeight = 0;
-
-			function sample( skeleton ) {
-				skeleton.drawOrder.forEach( ( slot ) => {
-					const attachment = slot.attachment;
-					// 3.8 bones have no "active"; blend mode 0 is Normal in every branch.
-					if ( !attachment || slot.bone.active === false || slot.color.a <= 0 ||
-						slot.data.blendMode !== 0 || !( attachment.color.a > 0 ) ) {
-						return;
-					}
-					let triangles;
-					if ( attachment.triangles ) {
-						attachment.computeWorldVertices( slot, 0, attachment.worldVerticesLength, vertices, 0, 2 );
-						triangles = attachment.triangles;
-					} else if ( attachment.offset ) {
-						attachment.computeWorldVertices( regionTakesBone ? slot.bone : slot, vertices, 0, 2 );
-						triangles = regionTriangles;
-					} else {
-						return;
-					}
-					if ( !attachment.region || !attachment.region.page ) {
-						return;
-					}
-					const { width, height } = attachment.region.page;
-					const uvs = attachment.uvs;
-					for ( let i = 0; i < triangles.length; i += 3 ) {
-						const a = 2 * triangles[ i ];
-						const b = 2 * triangles[ i + 1 ];
-						const c = 2 * triangles[ i + 2 ];
-						const u1 = ( uvs[ b ] - uvs[ a ] ) * width;
-						const v1 = ( uvs[ b + 1 ] - uvs[ a + 1 ] ) * height;
-						const u2 = ( uvs[ c ] - uvs[ a ] ) * width;
-						const v2 = ( uvs[ c + 1 ] - uvs[ a + 1 ] ) * height;
-						const determinant = u1 * v2 - u2 * v1;
-						if ( Math.abs( determinant ) < 1 ) {
-							continue;
-						}
-						const x1 = vertices[ b ] - vertices[ a ];
-						const y1 = vertices[ b + 1 ] - vertices[ a + 1 ];
-						const x2 = vertices[ c ] - vertices[ a ];
-						const y2 = vertices[ c + 1 ] - vertices[ a + 1 ];
-						// Largest stretch of the affine mapping from atlas pixels to the posed triangle.
-						const xx = ( x1 * v2 - x2 * v1 ) / determinant;
-						const yx = ( y1 * v2 - y2 * v1 ) / determinant;
-						const xy = ( x2 * u1 - x1 * u2 ) / determinant;
-						const yy = ( y2 * u1 - y1 * u2 ) / determinant;
-						const stretch = ( Math.hypot( xx + yy, yx - xy ) + Math.hypot( xx - yy, yx + xy ) ) / 2;
-						if ( !( stretch > 0 ) || !Number.isFinite( stretch ) ) {
-							continue;
-						}
-						const bin = Math.floor( -Math.log2( stretch ) * BINS_PER_OCTAVE );
-						// Weight by source area so a tiny patch stretched across the stage counts little.
-						const weight = Math.abs( determinant ) * slot.color.a * attachment.color.a;
-						bins.set( bin, ( bins.get( bin ) || 0 ) + weight );
-						totalWeight += weight;
-					}
-				} );
-			}
-
+		function defaults() {
 			return {
-				sample,
-				read: () => {
-					// The lower fifth of the distribution can include small or briefly stretched details.
-					let remaining = totalWeight * 0.2;
-					const sorted = Array.from( bins ).sort( ( x, y ) => x[ 0 ] - y[ 0 ] );
-					for ( const [ bin, weight ] of sorted ) {
-						remaining -= weight;
-						if ( remaining <= 0 ) {
-							return Math.pow( 2, bin / BINS_PER_OCTAVE );
-						}
-					}
-					return 1;
-				}
+				format: 'gif', fps: 50, scale: 100, crop: true, samples: 8,
+				colourDither: 50, alphaThreshold: 10, alphaDither: 40, background: 'transparent'
 			};
 		}
 
-		/**
-		 * Native export size: framed bounds times density, long edge capped.
-		 *
-		 * @param {number} width Bounds width in world units
-		 * @param {number} height Bounds height in world units
-		 * @param {number} density Pixels per world unit
-		 * @param {number} maxEdge Longest edge allowed
-		 * @return {{width: number, height: number}}
-		 */
-		function nativeSize( width, height, density, maxEdge ) {
-			const w = Math.max( 1, width * density );
-			const h = Math.max( 1, height * density );
-			const scale = Math.min( 1, maxEdge / Math.max( w, h ) );
-			return { width: Math.max( 1, Math.round( w * scale ) ), height: Math.max( 1, Math.round( h * scale ) ) };
+		// Integer in [min, max] rounded to step; anything that is not a number gives the default.
+		function number( value, min, max, step, fallback ) {
+			const n = typeof value === 'string' && value.trim() !== '' ? Number( value ) : value;
+			if ( typeof n !== 'number' || !isFinite( n ) ) {
+				return fallback;
+			}
+			return Math.min( max, Math.max( min, Math.round( n / step ) * step ) );
 		}
 
-		return { createDensityEstimator, nativeSize };
+		/**
+		 * @param {Object} [s] Possibly partial or hand-edited settings
+		 * @return {Object} A complete, valid settings object
+		 */
+		function clamp( s ) {
+			const d = defaults();
+			s = s && typeof s === 'object' ? s : {};
+			return {
+				format: FORMATS.includes( s.format ) ? s.format : d.format,
+				fps: timing.FRAME_RATES.includes( s.fps ) ? s.fps : d.fps,
+				scale: number( s.scale, 10, 200, 5, d.scale ),
+				crop: typeof s.crop === 'boolean' ? s.crop : d.crop,
+				samples: SAMPLE_CHOICES.includes( s.samples ) ? s.samples : d.samples,
+				colourDither: number( s.colourDither, 0, 100, 1, d.colourDither ),
+				alphaThreshold: number( s.alphaThreshold, 0, 255, 1, d.alphaThreshold ),
+				alphaDither: number( s.alphaDither, 0, 100, 1, d.alphaDither ),
+				background: typeof s.background === 'string' && s.background ? s.background : d.background
+			};
+		}
+
+		return { defaults, clamp, SAMPLE_CHOICES };
 	} )();
+
+	/**
+	 * Pixel size of a box in world units at a scale in percent (100 = one world unit per pixel). The
+	 * long edge is capped at maxEdge, which lowers the scale.
+	 *
+	 * @param {{width: number, height: number}} box
+	 * @param {number} scalePct
+	 * @param {number} maxEdge
+	 * @return {{width: number, height: number, scale: number}} scale is pixels per world unit
+	 */
+	function scaledSize( box, scalePct, maxEdge ) {
+		const scale = Math.min( scalePct / 100, maxEdge / Math.max( box.width, box.height, 1e-9 ) );
+		return {
+			width: Math.min( maxEdge, Math.max( 1, Math.ceil( box.width * scale - 1e-9 ) ) ),
+			height: Math.min( maxEdge, Math.max( 1, Math.ceil( box.height * scale - 1e-9 ) ) ),
+			scale
+		};
+	}
 
 	const gifenc = ( () => {
 		/**
 		 * Trimmed from gifenc 1.0.3 (https://github.com/mattdesl/gifenc), ported to CommonJS/ES2017:
-		 * stream.js, lzwEncode.js, pnnquant2.js (RGB565 only), applyPalette from palettize.js (RGB565
-		 * only) and the GIFEncoder of index.js. The LZW code derives from GIFCOMPR.C and Kevin Weiner's
+		 * stream.js, lzwEncode.js, pnnquant2.js (RGB565 only), nearestColorIndexRGB from palettize.js and the GIFEncoder of index.js. The LZW code derives from GIFCOMPR.C and Kevin Weiner's
 		 * Java encoder (authors listed in lzwEncode.js upstream); the quantizer is modified from
 		 * mcychan/PnnQuant.js (Copyright (C) 2004-2019 Mark Tyler and Dmitry Groshev, (c) 2018-2021
 		 * Miller Cy Chan). LZW authors: Kevin Weiner, Thibault Imbert, Johan Nordberg, Matt DesLauriers,
@@ -980,24 +932,6 @@
 			return Math.max( Math.ceil( Math.log2( length ) ), 1 );
 		}
 
-		// Index of the nearest palette entry for each RGBA pixel (alpha ignored), nearest colours cached
-		// per RGB565 key. Modified from palettize.js.
-		function applyPalette( rgba, palette ) {
-			const data = new Uint32Array( rgba.buffer, rgba.byteOffset, rgba.length / 4 );
-			const length = data.length;
-			const index = new Uint8Array( length );
-			const cache = new Array( 65536 );
-			for ( let i = 0; i < length; i++ ) {
-				const color = data[ i ];
-				const b = ( color >> 16 ) & 0xff;
-				const g = ( color >> 8 ) & 0xff;
-				const r = color & 0xff;
-				const key = ( ( r << 8 ) & 0xf800 ) | ( ( g << 2 ) & 0x03e0 ) | ( b >> 3 );
-				index[ i ] = key in cache ? cache[ key ] : ( cache[ key ] = nearestColorIndexRGB( r, g, b, palette ) );
-			}
-			return index;
-		}
-
 		function nearestColorIndexRGB( r, g, b, palette ) {
 			let k = 0;
 			let mindist = 1e100;
@@ -1021,26 +955,184 @@
 			return k;
 		}
 
-		return { GIFEncoder, quantize, applyPalette };
+		return { GIFEncoder, quantize, nearestColorIndexRGB };
 	} )();
+
+	/**
+	 * Union of pixel boxes { x0, y0, x1, y1 } (x1, y1 exclusive); null entries are frames without pixels.
+	 *
+	 * @param {Array<Object|null>} boxes
+	 * @return {Object|null} null when every box is empty
+	 */
+	function unionBox( boxes ) {
+		let out = null;
+		boxes.forEach( ( b ) => {
+			if ( b ) {
+				out = out ? {
+					x0: Math.min( out.x0, b.x0 ), y0: Math.min( out.y0, b.y0 ),
+					x1: Math.max( out.x1, b.x1 ), y1: Math.max( out.y1, b.y1 )
+				} : { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 };
+			}
+		} );
+		return out;
+	}
+
+	/**
+	 * Grow a pixel box by pad on every side; limits ({width, height}) caps the result's size.
+	 *
+	 * @param {Object|null} box
+	 * @param {number} pad
+	 * @param {{width: number, height: number}} [limits]
+	 * @return {Object|null}
+	 */
+	function padBox( box, pad, limits ) {
+		if ( !box ) {
+			return null;
+		}
+		const out = { x0: box.x0 - pad, y0: box.y0 - pad, x1: box.x1 + pad, y1: box.y1 + pad };
+		if ( limits ) {
+			out.x1 = Math.min( out.x1, out.x0 + limits.width );
+			out.y1 = Math.min( out.y1, out.y0 + limits.height );
+		}
+		return out;
+	}
+
+	// 8x8 Bayer matrix, values 0..63, row-major.
+	const BAYER = ( () => {
+		let m = [ [ 0 ] ];
+		for ( let k = 1; k < 8; k *= 2 ) {
+			const next = [];
+			for ( let y = 0; y < 2 * k; y++ ) {
+				next[ y ] = [];
+				for ( let x = 0; x < 2 * k; x++ ) {
+					next[ y ][ x ] = 4 * m[ y % k ][ x % k ] + [ [ 0, 2 ], [ 3, 1 ] ][ Math.floor( y / k ) ][ Math.floor( x / k ) ];
+				}
+			}
+			m = next;
+		}
+		return m.flat();
+	} )();
+
+	/**
+	 * Does a pixel stay opaque in a GIF (research R5): alpha 255 always, alpha below the threshold
+	 * never, in between by an ordered dither, so edges do not shimmer between frames.
+	 *
+	 * @param {number} a Alpha 0..255
+	 * @param {number} x Column, in the frame the pattern is anchored to
+	 * @param {number} y Row
+	 * @param {number} threshold 0..255
+	 * @param {number} strength 0..100; 0 = every pixel at or above the threshold is opaque
+	 * @return {boolean}
+	 */
+	function alphaKeep( a, x, y, threshold, strength ) {
+		const cut = Math.max( 1, threshold );
+		if ( a >= 255 ) {
+			return true;
+		}
+		return a >= cut && a >= cut + ( 255 - cut ) * ( BAYER[ ( y & 7 ) * 8 + ( x & 7 ) ] / 64 ) * strength / 100;
+	}
+
+	/**
+	 * alphaKeep for every pixel of a frame. The pattern is anchored to the uncropped frame: ox, oy
+	 * are the position of this frame's top-left pixel in it, so cropping does not move the pattern.
+	 *
+	 * @param {Uint8Array|Uint8ClampedArray} rgba
+	 * @param {number} width
+	 * @param {number} threshold
+	 * @param {number} strength
+	 * @param {number} [ox]
+	 * @param {number} [oy]
+	 * @return {Uint8Array} 1 = opaque, one per pixel
+	 */
+	function alphaMask( rgba, width, threshold, strength, ox = 0, oy = 0 ) {
+		const count = rgba.length >> 2;
+		const out = new Uint8Array( count );
+		for ( let i = 0; i < count; i++ ) {
+			out[ i ] = alphaKeep( rgba[ i * 4 + 3 ], ( i % width ) + ox, ( ( i / width ) | 0 ) + oy, threshold, strength ) ? 1 : 0;
+		}
+		return out;
+	}
+
+	/**
+	 * Palette index of every pixel (research R4): nearest colour, with serpentine Floyd-Steinberg
+	 * error diffusion scaled by strength. Only pixels in the mask take or pass on error.
+	 *
+	 * @param {Uint8Array|Uint8ClampedArray} rgba Not premultiplied; alpha is ignored
+	 * @param {number} width
+	 * @param {number[][]} palette [r, g, b] entries
+	 * @param {number} strength 0..100; 0 = nearest colour only
+	 * @param {Uint8Array|null} mask 1 = pixel is drawn; null = all pixels
+	 * @return {Uint8Array} Index per pixel (0 where the mask is 0)
+	 */
+	function ditherIndex( rgba, width, palette, strength, mask ) {
+		const count = rgba.length >> 2;
+		const height = count / width;
+		const index = new Uint8Array( count );
+		const k = strength / 100;
+		const cache = new Int16Array( 65536 ).fill( -1 );
+		const nearest = ( r, g, b ) => {
+			const key = ( ( r << 8 ) & 0xf800 ) | ( ( g << 2 ) & 0x03e0 ) | ( b >> 3 );
+			return cache[ key ] >= 0 ? cache[ key ] : ( cache[ key ] = gifenc.nearestColorIndexRGB( r, g, b, palette ) );
+		};
+		// One row of pending error per row, with a spare cell at each end.
+		let here = new Float32Array( ( width + 2 ) * 3 );
+		let below = new Float32Array( ( width + 2 ) * 3 );
+		const spread = ( buffer, x, y, weight, er, eg, eb ) => {
+			if ( x < 0 || x >= width || y >= height || ( mask && !mask[ y * width + x ] ) ) {
+				return;
+			}
+			const j = ( x + 1 ) * 3;
+			buffer[ j ] += er * weight;
+			buffer[ j + 1 ] += eg * weight;
+			buffer[ j + 2 ] += eb * weight;
+		};
+		for ( let y = 0; y < height; y++ ) {
+			const dir = y & 1 ? -1 : 1;
+			below.fill( 0 );
+			for ( let n = 0, x = dir > 0 ? 0 : width - 1; n < width; n++, x += dir ) {
+				const i = y * width + x;
+				if ( mask && !mask[ i ] ) {
+					continue;
+				}
+				const j = ( x + 1 ) * 3;
+				const r = Math.min( 255, Math.max( 0, Math.round( rgba[ i * 4 ] + here[ j ] ) ) );
+				const g = Math.min( 255, Math.max( 0, Math.round( rgba[ i * 4 + 1 ] + here[ j + 1 ] ) ) );
+				const b = Math.min( 255, Math.max( 0, Math.round( rgba[ i * 4 + 2 ] + here[ j + 2 ] ) ) );
+				const p = nearest( r, g, b );
+				index[ i ] = p;
+				if ( k > 0 ) {
+					const er = ( r - palette[ p ][ 0 ] ) * k;
+					const eg = ( g - palette[ p ][ 1 ] ) * k;
+					const eb = ( b - palette[ p ][ 2 ] ) * k;
+					spread( here, x + dir, y, 7 / 16, er, eg, eb );
+					spread( below, x - dir, y + 1, 3 / 16, er, eg, eb );
+					spread( below, x, y + 1, 5 / 16, er, eg, eb );
+					spread( below, x + dir, y + 1, 1 / 16, er, eg, eb );
+				}
+			}
+			[ here, below ] = [ below, here ];
+		}
+		return index;
+	}
 
 	const gif = ( () => {
 		/**
 		 * Animated GIF writer on the vendored gifenc encoder. Each frame gets its own palette. GIF has
-		 * 1-bit transparency, so with a transparent background pixels at alpha < 50% become one reserved
-		 * palette index; with a solid background there is no transparent index.
+		 * 1-bit transparency, so with a transparent background an ordered alpha dither (alphaMask) picks
+		 * the pixels that stay opaque and the rest become one reserved palette index; with a solid
+		 * background there is no transparent index. Colours are mapped with error diffusion (ditherIndex).
 		 */
-		const { GIFEncoder, quantize, applyPalette } = gifenc;
-
-		const ALPHA_CUTOFF = 128;
+		const { GIFEncoder, quantize } = gifenc;
 
 		/**
 		 * @param {number} width
 		 * @param {number} height
 		 * @param {boolean} transparent Frames may have transparent pixels
+		 * @param {Object} s colourDither, alphaThreshold, alphaDither (settings); originX, originY place
+		 *  the frame in the uncropped one for the alpha pattern
 		 * @return {Object} add( rgba, delayCs ), size(), finish()
 		 */
-		function createGif( width, height, transparent ) {
+		function createGif( width, height, transparent, s ) {
 			const encoder = GIFEncoder();
 			return {
 				/**
@@ -1048,33 +1140,33 @@
 				 * @param {number} delayCs Frame delay in 1/100 s
 				 */
 				add: ( rgba, delayCs ) => {
-					let pixels = new Uint8Array( rgba );
-					let opaque = pixels;
+					let mask = null;
+					let opaque = rgba;
 					if ( transparent ) {
-						// The palette is built from visible pixels only; at most 255 colours, one slot is free.
-						opaque = new Uint8Array( pixels.length );
+						// The palette is built from the pixels that stay opaque; at most 255 colours.
+						mask = alphaMask( rgba, width, s.alphaThreshold, s.alphaDither, s.originX || 0, s.originY || 0 );
+						opaque = new Uint8Array( rgba.length );
 						let n = 0;
-						for ( let i = 0; i < pixels.length; i += 4 ) {
-							if ( pixels[ i + 3 ] >= ALPHA_CUTOFF ) {
-								opaque.set( pixels.subarray( i, i + 4 ), n );
+						for ( let i = 0; i < mask.length; i++ ) {
+							if ( mask[ i ] ) {
+								opaque.set( rgba.subarray( i * 4, i * 4 + 4 ), n );
 								n += 4;
 							}
 						}
 						opaque = opaque.slice( 0, n || 4 );
 					}
 					const palette = quantize( opaque, transparent ? 255 : 256 );
-					const index = applyPalette( pixels, palette );
+					const index = ditherIndex( rgba, width, palette, s.colourDither, mask );
 					let transparentIndex = -1;
 					if ( transparent ) {
 						transparentIndex = palette.length;
 						palette.push( [ 0, 0, 0 ] );
 						for ( let i = 0; i < index.length; i++ ) {
-							if ( pixels[ i * 4 + 3 ] < ALPHA_CUTOFF ) {
+							if ( !mask[ i ] ) {
 								index[ i ] = transparentIndex;
 							}
 						}
 					}
-					pixels = null;
 					// gifenc takes ms and rounds to 1/100 s; repeat 0 loops forever (NETSCAPE2.0)
 					encoder.writeFrame( index, width, height, {
 						palette,
@@ -1373,7 +1465,7 @@
 	 */
 	/* eslint-disable compat/compat -- MediaRecorder and AbortController are feature-detected or only used here */
 
-	const MAX_EDGE = 2048;
+	const MAX_EDGE = 4096;
 	const WEBM_START_TIMEOUT_MS = 8000;
 	const SAMPLES = 24;
 
@@ -1464,9 +1556,8 @@
 			duration: animation.duration,
 			currentTime: () => entry.getAnimationTime(),
 			poseAt,
-			// Bounds of the whole clip and the texel density of what is visible.
+			// Bounds of the whole clip in world units.
 			measure: () => {
-				const estimator = density.createDensityEstimator( { regionTakesBone: ctx.branch === '3.8' } );
 				const offset = new spine.Vector2();
 				const size = new spine.Vector2();
 				let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -1479,29 +1570,31 @@
 						x1 = Math.max( x1, offset.x + size.x );
 						y1 = Math.max( y1, offset.y + size.y );
 					}
-					estimator.sample( skeleton );
 				}
 				poseAt( entry.getAnimationTime() );
 				if ( !isFinite( x0 ) ) {
 					throw new Error( 'Nothing to draw' );
 				}
-				const bounds = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-				const edge = Math.min( MAX_EDGE, gl.getParameter( gl.MAX_TEXTURE_SIZE ) );
-				return {
-					bounds,
-					native: density.nativeSize( bounds.width, bounds.height, estimator.read(), edge )
-				};
+				return { bounds: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } };
 			},
-			// Draw the pose at clipTime into the currently bound framebuffer.
-			draw: ( clipTime, bounds, width, height ) => {
+			/**
+			 * Draw the pose at clipTime into the currently bound framebuffer.
+			 *
+			 * @param {number} clipTime
+			 * @param {{x: number, y: number, zoom: number}} cam Centre and world units per output pixel
+			 * @param {number} width Framebuffer width (output width times factor)
+			 * @param {number} height
+			 * @param {number} [factor] Supersampling factor of the framebuffer
+			 */
+			draw: ( clipTime, cam, width, height, factor ) => {
 				const renderer = player.sceneRenderer;
 				const camera = renderer.camera;
 				poseAt( clipTime );
 				camera.viewportWidth = width;
 				camera.viewportHeight = height;
-				camera.position.x = bounds.x + bounds.width / 2;
-				camera.position.y = bounds.y + bounds.height / 2;
-				camera.zoom = Math.max( bounds.width / width, bounds.height / height );
+				camera.position.x = cam.x;
+				camera.position.y = cam.y;
+				camera.zoom = cam.zoom / ( factor || 1 );
 				camera.update();
 				gl.clearColor( 0, 0, 0, 0 );
 				gl.clear( gl.COLOR_BUFFER_BIT );
@@ -1575,23 +1668,40 @@
 		return output.canvas;
 	}
 
+	function isWebGL2( gl ) {
+		return typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+	}
+
+	// Longest export edge: 4096, the GL limits, and half of that when WebGL 1 has to supersample.
+	function maxEdge( gl, samples ) {
+		const edge = Math.min( MAX_EDGE, gl.getParameter( gl.MAX_TEXTURE_SIZE ), gl.getParameter( gl.MAX_RENDERBUFFER_SIZE ) );
+		return samples > 0 && !isWebGL2( gl ) ? edge >> 1 : edge;
+	}
+
 	/**
 	 * Off-screen target: a framebuffer on the player's GL context and a 2D canvas that receives
-	 * the un-premultiplied pixels, over the background colour when there is one.
+	 * the un-premultiplied pixels, over the background colour when there is one. With samples > 0 on
+	 * WebGL 2 the frame is drawn into a multisampled renderbuffer and resolved into the texture; on
+	 * WebGL 1 it is drawn at 2x and averaged (research R1).
 	 *
 	 * @param {WebGLRenderingContext} gl
 	 * @param {number} width
 	 * @param {number} height
 	 * @param {string|null} background CSS colour or null for transparent
-	 * @return {Object}
+	 * @param {number} [samples] 0 = off
+	 * @return {Object} canvas, samples (used), paint( draw ), box( draw, keep ), dispose()
 	 */
-	function createOutput( gl, width, height, background ) {
+	function createOutput( gl, width, height, background, samples ) {
+		const webgl2 = isWebGL2( gl );
+		const factor = samples > 0 && !webgl2 ? 2 : 1;
+		const rw = width * factor;
+		const rh = height * factor;
 		const canvas = document.createElement( 'canvas' );
 		canvas.width = width;
 		canvas.height = height;
 		const context = canvas.getContext( '2d', { alpha: background === null } );
 		const image = context.createImageData( width, height );
-		const pixels = new Uint8Array( image.data.length );
+		const pixels = new Uint8Array( rw * rh * 4 );
 		const sprite = background ? document.createElement( 'canvas' ).getContext( '2d' ) : context;
 		if ( background ) {
 			sprite.canvas.width = width;
@@ -1599,10 +1709,17 @@
 		}
 		const framebuffer = gl.createFramebuffer();
 		const texture = gl.createTexture();
+		let renderbuffer = null;
+		let multisampled = null;
+		let used = factor > 1 ? 4 : 0;
 
 		function dispose() {
 			gl.deleteFramebuffer( framebuffer );
 			gl.deleteTexture( texture );
+			if ( multisampled ) {
+				gl.deleteFramebuffer( multisampled );
+				gl.deleteRenderbuffer( renderbuffer );
+			}
 		}
 
 		gl.bindTexture( gl.TEXTURE_2D, texture );
@@ -1610,43 +1727,114 @@
 		gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST );
 		gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE );
 		gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE );
-		gl.texImage2D( gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null );
+		gl.texImage2D( gl.TEXTURE_2D, 0, gl.RGBA, rw, rh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null );
 		gl.bindTexture( gl.TEXTURE_2D, null );
 		gl.bindFramebuffer( gl.FRAMEBUFFER, framebuffer );
 		gl.framebufferTexture2D( gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0 );
 		const complete = gl.checkFramebufferStatus( gl.FRAMEBUFFER ) === gl.FRAMEBUFFER_COMPLETE;
+		if ( complete && samples > 0 && webgl2 ) {
+			// As many samples as the GPU gives, halving until the renderbuffer fits.
+			for ( let n = Math.min( samples, gl.getParameter( gl.MAX_SAMPLES ) ); n >= 2 && !multisampled; n >>= 1 ) {
+				while ( gl.getError() !== gl.NO_ERROR ) { /* clear old errors */ }
+				renderbuffer = gl.createRenderbuffer();
+				gl.bindRenderbuffer( gl.RENDERBUFFER, renderbuffer );
+				gl.renderbufferStorageMultisample( gl.RENDERBUFFER, n, gl.RGBA8, rw, rh );
+				const fb = gl.createFramebuffer();
+				gl.bindFramebuffer( gl.FRAMEBUFFER, fb );
+				gl.framebufferRenderbuffer( gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, renderbuffer );
+				if ( gl.getError() === gl.NO_ERROR && gl.checkFramebufferStatus( gl.FRAMEBUFFER ) === gl.FRAMEBUFFER_COMPLETE ) {
+					multisampled = fb;
+					used = n;
+				} else {
+					gl.deleteFramebuffer( fb );
+					gl.deleteRenderbuffer( renderbuffer );
+					renderbuffer = null;
+				}
+			}
+			gl.bindRenderbuffer( gl.RENDERBUFFER, null );
+		}
 		gl.bindFramebuffer( gl.FRAMEBUFFER, null );
 		if ( !complete ) {
 			dispose();
 			throw new Error( 'The browser could not create an export target' );
 		}
 
+		// Draw into the target, resolve and read back the premultiplied pixels (bottom row first).
+		function render( draw ) {
+			gl.bindFramebuffer( gl.FRAMEBUFFER, multisampled || framebuffer );
+			try {
+				gl.viewport( 0, 0, rw, rh );
+				draw( rw, rh, factor );
+				if ( multisampled ) {
+					gl.bindFramebuffer( gl.READ_FRAMEBUFFER, multisampled );
+					gl.bindFramebuffer( gl.DRAW_FRAMEBUFFER, framebuffer );
+					gl.blitFramebuffer( 0, 0, rw, rh, 0, 0, rw, rh, gl.COLOR_BUFFER_BIT, gl.NEAREST );
+					gl.bindFramebuffer( gl.FRAMEBUFFER, framebuffer );
+				}
+				gl.readPixels( 0, 0, rw, rh, gl.RGBA, gl.UNSIGNED_BYTE, pixels );
+			} finally {
+				gl.bindFramebuffer( gl.FRAMEBUFFER, null );
+				gl.viewport( 0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight );
+			}
+		}
+
+		// Sum of the factor x factor block for output pixel (x, y), top row first: [r, g, b, a].
+		const block = [ 0, 0, 0, 0 ];
+		function sum( x, y ) {
+			block[ 0 ] = block[ 1 ] = block[ 2 ] = block[ 3 ] = 0;
+			for ( let dy = 0; dy < factor; dy++ ) {
+				const row = ( rh - 1 - ( y * factor + dy ) ) * rw * 4;
+				for ( let dx = 0; dx < factor; dx++ ) {
+					const from = row + ( x * factor + dx ) * 4;
+					block[ 0 ] += pixels[ from ];
+					block[ 1 ] += pixels[ from + 1 ];
+					block[ 2 ] += pixels[ from + 2 ];
+					block[ 3 ] += pixels[ from + 3 ];
+				}
+			}
+			return block;
+		}
+
 		return {
 			canvas,
+			get samples() {
+				return used;
+			},
 			dispose,
-			paint: ( draw ) => {
-				gl.bindFramebuffer( gl.FRAMEBUFFER, framebuffer );
-				try {
-					gl.viewport( 0, 0, width, height );
-					draw();
-					gl.readPixels( 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels );
-				} finally {
-					gl.bindFramebuffer( gl.FRAMEBUFFER, null );
-					gl.viewport( 0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight );
-				}
-				// WebGL reads from the bottom and stores blended RGB premultiplied by alpha.
-				const stride = width * 4;
+			/**
+			 * Draw and find the pixels that keep( alpha, x, y ) accepts.
+			 *
+			 * @return {{x0: number, y0: number, x1: number, y1: number}|null} Box in image pixels, y down
+			 */
+			box: ( draw, keep ) => {
+				render( draw );
+				const n = factor * factor;
+				let x0 = width, y0 = height, x1 = -1, y1 = -1;
 				for ( let y = 0; y < height; y++ ) {
-					const row = y * stride;
-					const sourceRow = ( height - 1 - y ) * stride;
-					for ( let x = 0; x < stride; x += 4 ) {
-						const from = sourceRow + x;
-						const alpha = pixels[ from + 3 ];
-						const scale = alpha ? 255 / alpha : 0;
-						image.data[ row + x ] = pixels[ from ] * scale;
-						image.data[ row + x + 1 ] = pixels[ from + 1 ] * scale;
-						image.data[ row + x + 2 ] = pixels[ from + 2 ] * scale;
-						image.data[ row + x + 3 ] = alpha;
+					for ( let x = 0; x < width; x++ ) {
+						if ( keep( Math.round( sum( x, y )[ 3 ] / n ), x, y ) ) {
+							x0 = Math.min( x0, x );
+							x1 = Math.max( x1, x );
+							y0 = Math.min( y0, y );
+							y1 = y;
+						}
+					}
+				}
+				return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+			},
+			paint: ( draw ) => {
+				render( draw );
+				// Blended RGB is premultiplied by alpha; average the block, then undo it.
+				const n = factor * factor;
+				for ( let y = 0; y < height; y++ ) {
+					for ( let x = 0; x < width; x++ ) {
+						const total = sum( x, y );
+						const to = ( y * width + x ) * 4;
+						const scale = total[ 3 ] ? 255 / total[ 3 ] : 0;
+						image.data[ to ] = total[ 0 ] * scale;
+						image.data[ to + 1 ] = total[ 1 ] * scale;
+						image.data[ to + 2 ] = total[ 2 ] * scale;
+						image.data[ to + 3 ] = Math.round( total[ 3 ] / n );
 					}
 				}
 				sprite.putImageData( image, 0, 0 );
@@ -1662,10 +1850,10 @@
 	}
 
 	// GIF is encoded as frames arrive: raw pixels from the canvas, one palette per frame.
-	async function exportGif( canvas, transparent, duration, fps, paint, signal, onProgress ) {
+	async function exportGif( canvas, transparent, duration, fps, paint, signal, onProgress, gifSettings ) {
 		const count = timing.frameCount( duration, fps );
 		const context = canvas.getContext( '2d' );
-		const encoder = gif.createGif( canvas.width, canvas.height, transparent );
+		const encoder = gif.createGif( canvas.width, canvas.height, transparent, gifSettings );
 		for ( let i = 0; i < count; i++ ) {
 			check( signal );
 			paint( i / fps );
@@ -1852,35 +2040,91 @@
 	 * @param {Object} ctx From the player
 	 * @param {Object} scene createScene() result
 	 * @param {Object} view measure() result
-	 * @param {Object} opts format, width, height, fps, background, time (PNG only)
+	 * @param {Object} opts The dialog's settings (settings.clamp) with background as a CSS colour or
+	 *  null, format, and time (PNG only)
 	 * @param {AbortSignal} signal
 	 * @param {Function} onProgress Called with 0..1
-	 * @return {Promise<Blob>}
+	 * @return {Promise<{blob: Blob, samples: number}>} samples is the anti-aliasing actually used
 	 */
 	async function run( ctx, scene, view, opts, signal, onProgress ) {
-		const out = createOutput( scene.gl, opts.width, opts.height, opts.background );
+		const gl = scene.gl;
 		const duration = timing.outputDuration( scene.duration, ctx.speed );
-		// Output time to pose: the player plays the clip at ctx.speed.
-		const paint = ( outTime ) => out.paint( () => {
-			scene.draw( outTime * ctx.speed, view.bounds, opts.width, opts.height );
+		const still = opts.format === 'png';
+		if ( !still && duration > timing.MAX_SECONDS ) {
+			throw keyed( 'spine-export-too-long' );
+		}
+		const edge = maxEdge( gl, opts.samples );
+		const count = still ? 1 : timing.frameCount( duration, opts.fps );
+		// Output time of each frame; the player plays the clip at ctx.speed.
+		const outTime = ( i ) => still ? opts.time / ctx.speed : i / opts.fps;
+		const bounds = view.bounds;
+		let cam = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+		let size = scaledSize( bounds, opts.scale, edge );
+		let samples = 0;
+		if ( opts.crop ) {
+			// Measuring pass (research R3): draw every frame on the bounds plus a margin, keep the pixels
+			// that show, and crop all frames to their union plus 2 px.
+			const margin = 4 / ( opts.scale / 100 );
+			const frame = {
+				x: bounds.x - margin, y: bounds.y - margin,
+				width: bounds.width + 2 * margin, height: bounds.height + 2 * margin
+			};
+			const grid = scaledSize( frame, opts.scale, edge );
+			const zoom = 1 / grid.scale;
+			const centre = { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 };
+			// A GIF with transparency keeps only the pixels its alpha dither keeps, so the margin is exact.
+			const keep = still || opts.background !== null || opts.format !== 'gif' ?
+				( a ) => a >= 1 :
+				( a, x, y ) => alphaKeep( a, x, y, opts.alphaThreshold, opts.alphaDither );
+			const probe = createOutput( gl, grid.width, grid.height, null, opts.samples );
+			let boxes = [];
+			try {
+				samples = probe.samples;
+				for ( let i = 0; i < count; i++ ) {
+					check( signal );
+					boxes.push( probe.box( ( w, h, f ) => scene.draw( outTime( i ) * ctx.speed, { x: centre.x, y: centre.y, zoom }, w, h, f ), keep ) );
+					onProgress( 0.15 * ( i + 1 ) / count );
+					await new Promise( ( resolve ) => {
+						setTimeout( resolve );
+					} );
+				}
+			} finally {
+				probe.dispose();
+				scene.poseAt( scene.currentTime() );
+			}
+			const box = padBox( unionBox( boxes ), 2, { width: edge, height: edge } );
+			boxes = null;
+			if ( !box ) {
+				throw new Error( 'Nothing to draw' );
+			}
+			size = { width: box.x1 - box.x0, height: box.y1 - box.y0, scale: grid.scale, x0: box.x0, y0: box.y0 };
+			cam = {
+				x: centre.x + ( ( box.x0 + box.x1 ) / 2 - grid.width / 2 ) * zoom,
+				y: centre.y - ( ( box.y0 + box.y1 ) / 2 - grid.height / 2 ) * zoom
+			};
+		}
+		cam.zoom = 1 / size.scale;
+		opts = Object.assign( {}, opts, { originX: size.x0 || 0, originY: size.y0 || 0 } );
+		const done = ( p ) => onProgress( opts.crop ? 0.15 + 0.85 * p : p );
+		const out = createOutput( gl, size.width, size.height, opts.background, opts.samples );
+		samples = out.samples;
+		const paint = ( time ) => out.paint( ( w, h, f ) => {
+			scene.draw( time * ctx.speed, cam, w, h, f );
 		} );
 		try {
-			if ( opts.format === 'png' ) {
-				paint( opts.time / ctx.speed );
-				return await encodeCanvas( out.canvas, 'image/png' );
+			let blob;
+			if ( still ) {
+				paint( outTime( 0 ) );
+				blob = await encodeCanvas( out.canvas, 'image/png' );
+			} else if ( opts.format === 'webm' ) {
+				blob = await recordWebm( out.canvas, getWebmMime(), duration, opts.fps, paint, signal, done );
+			} else if ( opts.format === 'gif' ) {
+				blob = await exportGif( out.canvas, opts.background === null, duration, opts.fps, paint,
+					signal, done, opts );
+			} else {
+				blob = await exportAnimatedImage( out.canvas, opts.format, duration, opts.fps, paint, signal, done );
 			}
-			if ( duration > timing.MAX_SECONDS ) {
-				throw keyed( 'spine-export-too-long' );
-			}
-			if ( opts.format === 'webm' ) {
-				return await recordWebm( out.canvas, getWebmMime(), duration, opts.fps, paint, signal, onProgress );
-			}
-			if ( opts.format === 'gif' ) {
-				return await exportGif( out.canvas, opts.background === null, duration, opts.fps, paint,
-					signal, onProgress );
-			}
-			return await exportAnimatedImage( out.canvas, opts.format, duration, opts.fps, paint, signal,
-				onProgress );
+			return { blob, samples };
 		} finally {
 			out.dispose();
 			scene.poseAt( scene.currentTime() );
@@ -1918,6 +2162,17 @@
 		box.setAttribute( 'role', type === 'error' ? 'alert' : 'status' );
 		box.append( make( 'span', 'cdx-message__icon' ), make( 'div', 'cdx-message__content', text ) );
 		return box;
+	}
+
+	function numberInput( min, max, step, value ) {
+		const input = make( 'input', 'cdx-text-input__input spine-export-number' );
+		input.type = 'number';
+		input.min = min;
+		input.max = max;
+		input.step = step;
+		input.value = value;
+		input.inputMode = 'numeric';
+		return input;
 	}
 
 	function select( options, value ) {
@@ -1967,7 +2222,7 @@
 		const box = make( 'div', 'cdx-dialog cdx-dialog--dividers cdx-dialog--horizontal-actions' );
 		const head = make( 'header', 'cdx-dialog__header cdx-dialog__header--default' );
 		const close = make( 'button', 'cdx-button cdx-button--weight-quiet cdx-button--icon-only cdx-dialog__header__close-button', '×' );
-		const body = make( 'div', 'cdx-dialog__body' );
+		const body = make( 'div', 'cdx-dialog__body spine-export-body' );
 		const footer = make( 'footer', 'cdx-dialog__footer cdx-dialog__footer--default' );
 		const actions = make( 'div', 'cdx-dialog__footer__actions' );
 		const notes = make( 'div', 'spine-export-notes' );
@@ -1977,31 +2232,45 @@
 		const cancel = make( 'button', 'cdx-button cdx-dialog__footer__default-action', msg( 'spine-export-cancel' ) );
 		let controller;
 
+		const STORAGE_KEY = 'spine-export-settings';
+		const readSaved = () => {
+			try {
+				return settings.clamp( JSON.parse( localStorage.getItem( STORAGE_KEY ) ) );
+			} catch ( e ) {
+				return settings.defaults();
+			}
+		};
+		const saved = readSaved();
+		const still = ctx.kind === 'png';
 		const webmOk = !!getWebmMime();
 		const format = select( [
+			{ value: 'gif', label: 'GIF' },
 			{ value: 'apng', label: 'APNG' },
 			{ value: 'webp', label: 'WebP', disabled: true },
-			{ value: 'gif', label: 'GIF' },
 			{ value: 'webm', label: 'WebM', disabled: !webmOk }
-		], 'apng' );
+		], saved.format === 'png' ? 'gif' : saved.format );
 		checkWebpEncoding().then( ( ok ) => {
-			format.options[ 1 ].disabled = !ok;
+			format.options[ 2 ].disabled = !ok;
 			note();
 		} );
-		const nativeLong = Math.max( view.native.width, view.native.height );
-		const sizeOptions = [ {
-			value: 'native',
-			label: msg( 'spine-export-size-native', view.native.width, view.native.height )
-		} ].concat( [ 1024, 512, 256 ].filter( ( n ) => n < nativeLong ).map( ( n ) => ( {
-			value: String( n ), label: n + ' px'
-		} ) ) );
-		const size = select( sizeOptions, 'native' );
-		const fps = select( timing.FRAME_RATES.map( ( n ) => ( { value: String( n ), label: n + ' fps' } ) ), '30' );
+		const fps = select( timing.FRAME_RATES.map( ( n ) => ( { value: String( n ), label: n + ' fps' } ) ), String( saved.fps ) );
+		const scale = numberInput( 10, 200, 5, saved.scale );
+		const sizeText = make( 'span', 'spine-export-size' );
+		sizeText.setAttribute( 'aria-live', 'polite' );
+		const crop = make( 'input', 'cdx-checkbox__input' );
+		crop.type = 'checkbox';
+		crop.checked = saved.crop;
+		const aa = select( settings.SAMPLE_CHOICES.map( ( n ) => ( {
+			value: String( n ), label: n ? n + 'x' : msg( 'spine-export-aa-off' )
+		} ) ), String( saved.samples ) );
+		const colourDither = numberInput( 0, 100, 1, saved.colourDither );
+		const alphaThreshold = numberInput( 0, 255, 1, saved.alphaThreshold );
+		const alphaDither = numberInput( 0, 100, 1, saved.alphaDither );
 		const bgOptions = [ 'transparent', 'light', 'dark', 'custom' ].map( ( k ) => ( {
 			value: k, label: msg( 'spine-background-' + k )
 		} ) );
-		const matching = Object.keys( ctx.backgrounds ).find( ( k ) => ctx.backgrounds[ k ] === ctx.background );
-		const bg = select( bgOptions, matching || 'custom' );
+		// The player's own background is not taken over: exports start transparent (FR-005).
+		const bg = select( bgOptions, 'transparent' );
 		const color = make( 'input', 'spine-color' );
 		color.type = 'color';
 		color.setAttribute( 'aria-label', msg( 'spine-background-custom' ) );
@@ -2015,10 +2284,10 @@
 		function note() {
 			format.options[ 3 ].disabled = !webmOk || backgroundValue() === null;
 			if ( format.options[ format.selectedIndex ].disabled ) {
-				format.value = 'apng';
+				format.value = 'gif';
 			}
 			const reasons = [];
-			if ( format.options[ 1 ].disabled ) {
+			if ( format.options[ 2 ].disabled ) {
 				reasons.push( 'spine-export-webp-browser' );
 			}
 			if ( !webmOk ) {
@@ -2026,7 +2295,58 @@
 			} else if ( format.options[ 3 ].disabled ) {
 				reasons.push( 'spine-export-webm-background' );
 			}
-			notes.replaceChildren( ...( ctx.kind === 'png' ? [] : reasons ).map( ( k ) => message( 'warning', msg( k ) ) ) );
+			notes.replaceChildren( ...( still ? [] : reasons ).map( ( k ) => message( 'warning', msg( k ) ) ) );
+			const gifOnly = !still && format.value === 'gif';
+			const solid = backgroundValue() !== null;
+			fields.fps.hidden = still;
+			fields.format.hidden = still;
+			[ fields.colourDither, fields.alphaThreshold, fields.alphaDither ].forEach( ( f ) => {
+				f.hidden = !gifOnly;
+			} );
+			alphaThreshold.disabled = alphaDither.disabled = solid;
+			sizeText.textContent = msg( 'spine-export-scale-size', ...sizeNow() );
+		}
+
+		// The dialog's values, validated; background is a CSS colour or null.
+		function current() {
+			const v = settings.clamp( {
+				format: still ? 'png' : format.value, fps: +fps.value, scale: scale.value, crop: crop.checked,
+				samples: +aa.value, colourDither: colourDither.value, alphaThreshold: alphaThreshold.value,
+				alphaDither: alphaDither.value
+			} );
+			v.background = backgroundValue();
+			return v;
+		}
+
+		// Pixel size of the skeleton bounds at the chosen scale (the crop can only make it smaller).
+		function sizeNow() {
+			const v = current();
+			const size = scaledSize( view.bounds, v.scale, maxEdge( scene.gl, v.samples ) );
+			return [ size.width, size.height ];
+		}
+
+		function show( v ) {
+			format.value = v.format === 'png' ? 'gif' : v.format;
+			fps.value = String( v.fps );
+			scale.value = v.scale;
+			crop.checked = v.crop;
+			aa.value = String( v.samples );
+			colourDither.value = v.colourDither;
+			alphaThreshold.value = v.alphaThreshold;
+			alphaDither.value = v.alphaDither;
+			note();
+		}
+
+		// Remember everything but the background; Save PNG leaves the loop format alone.
+		function remember( v ) {
+			try {
+				const keep = still ? readSaved().format : v.format;
+				const stored = Object.assign( {}, v, { format: keep } );
+				delete stored.background;
+				localStorage.setItem( STORAGE_KEY, JSON.stringify( stored ) );
+			} catch ( e ) {
+				// Storage may be blocked; the dialog works without it.
+			}
 		}
 
 		function end() {
@@ -2049,10 +2369,35 @@
 		title.id = 'spine-export-title';
 		head.append( make( 'div', 'cdx-dialog__header__title-group' ), close );
 		head.firstChild.append( title );
-		if ( ctx.kind !== 'png' ) {
-			body.append( field( msg( 'spine-export-format' ), format ), field( msg( 'spine-export-fps' ), fps ) );
-		}
-		body.append( field( msg( 'spine-export-size' ), size ), field( msg( 'spine-export-background' ), bg, color ) );
+		const fields = {
+			format: field( msg( 'spine-export-format' ), format ),
+			fps: field( msg( 'spine-export-fps' ), fps ),
+			scale: field( msg( 'spine-export-scale' ), scale, sizeText ),
+			crop: field( msg( 'spine-export-crop' ), crop ),
+			aa: field( msg( 'spine-export-aa' ), aa ),
+			colourDither: field( msg( 'spine-export-colour-dither' ), colourDither ),
+			alphaThreshold: field( msg( 'spine-export-alpha-threshold' ), alphaThreshold ),
+			alphaDither: field( msg( 'spine-export-alpha-dither' ), alphaDither ),
+			background: field( msg( 'spine-export-background' ), bg, color )
+		};
+		const reset = make( 'button', 'cdx-button spine-export-reset', msg( 'spine-export-reset' ) );
+		reset.type = 'button';
+		body.append( ...Object.values( fields ), reset );
+		[ format, fps, scale, crop, aa, colourDither, alphaThreshold, alphaDither ].forEach( ( control ) => {
+			control.addEventListener( 'change', () => {
+				// Show what the export will use: out-of-range numbers snap into range.
+				show( current() );
+			} );
+		} );
+		reset.addEventListener( 'click', () => {
+			try {
+				localStorage.removeItem( STORAGE_KEY );
+			} catch ( e ) {
+				// ignore
+			}
+			bg.value = 'transparent';
+			show( Object.assign( settings.defaults(), { format: still ? 'png' : 'gif' } ) );
+		} );
 		bg.addEventListener( 'change', note );
 		color.addEventListener( 'input', () => {
 			bg.value = 'custom';
@@ -2063,17 +2408,9 @@
 		cancel.type = 'button';
 		progress.hidden = true;
 		start.addEventListener( 'click', () => {
-			const f = ctx.kind === 'png' ? 'png' : format.value;
-			const edge = size.value === 'native' ? nativeLong : +size.value;
-			const scale = edge / nativeLong;
-			const opts = {
-				format: f,
-				fps: +fps.value,
-				background: backgroundValue(),
-				time,
-				width: Math.max( 1, Math.round( view.native.width * scale ) ),
-				height: Math.max( 1, Math.round( view.native.height * scale ) )
-			};
+			const opts = current();
+			opts.time = time;
+			remember( opts );
 			controller = new AbortController();
 			start.disabled = true;
 			progress.hidden = false;
@@ -2081,9 +2418,17 @@
 			status.removeAttribute( 'role' );
 			run( ctx, scene, view, opts, controller.signal, ( p ) => {
 				status.textContent = msg( 'spine-export-progress', Math.round( p * 100 ) );
-			} ).then( ( blob ) => {
-				download( blob, ctx.name + '.' + extensions[ f ] );
-				end();
+			} ).then( ( result ) => {
+				download( result.blob, ctx.name + '.' + extensions[ opts.format ] );
+				if ( result.samples >= opts.samples ) {
+					end();
+					return;
+				}
+				// Fewer samples than asked: say so instead of closing (not an error).
+				status.textContent = msg( 'spine-export-aa-used', result.samples );
+				status.setAttribute( 'role', 'status' );
+				start.disabled = false;
+				progress.hidden = true;
 			}, ( e ) => {
 				status.textContent = e.name === 'AbortError' ? '' :
 					msg( e.key || 'spine-export-failed', e.message );
@@ -2124,7 +2469,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { timing, density, open };
+		module.exports = { timing, settings, scaledSize, unionBox, padBox, alphaKeep, alphaMask, ditherIndex, open };
 	}
 	if ( typeof mw !== 'undefined' ) {
 		mw.spine = mw.spine || {};

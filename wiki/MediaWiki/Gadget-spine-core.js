@@ -267,14 +267,18 @@ if ( typeof mw !== 'undefined' ) {
 			'spine-skin-empty': 'Nothing to show yet. Pick skins to dress the character.',
 			'spine-stage-hint': 'Animation view. Press the pointer on it, then scroll to zoom and drag to move. Double-click to reset.',
 			'spine-save-loop': 'Save loop', 'spine-export-title': 'Save animation', 'spine-export-format': 'Format',
-			'spine-export-size': 'Size', 'spine-export-size-native': 'Native ($1 × $2 px)', 'spine-export-fps': 'Frames per second',
+			'spine-export-scale': 'Scale', 'spine-export-scale-size': '$1 × $2 px', 'spine-export-crop': 'Crop to the image',
+			'spine-export-aa': 'Anti-aliasing', 'spine-export-aa-off': 'Off', 'spine-export-aa-used': 'Anti-aliasing: $1x used',
+			'spine-export-colour-dither': 'Colour dither', 'spine-export-alpha-threshold': 'Alpha threshold',
+			'spine-export-alpha-dither': 'Alpha dither', 'spine-export-reset': 'Reset to defaults',
+			'spine-export-fps': 'Frames per second',
 			'spine-export-background': 'Background', 'spine-export-start': 'Save', 'spine-export-cancel': 'Cancel',
 			'spine-export-progress': 'Saving… $1%', 'spine-export-failed': 'Saving failed: $1',
 			'spine-export-webp-browser': 'This browser cannot save WebP. Use APNG instead.',
 			'spine-export-webm-browser': 'This browser cannot record WebM. Use APNG instead.',
 			'spine-export-webm-background': 'WebM needs a background that is not transparent. Pick a light, dark, or custom background to save WebM.',
 			'spine-export-too-long': 'The animation is too long to save (30 seconds at most).',
-			'spine-export-too-large': 'The result would be too large to save. Pick a smaller size.',
+			'spine-export-too-large': 'The result would be too large to save. Pick a smaller scale.',
 			'spine-export-hidden-tab': 'Saving stopped because the tab was hidden.'
 		};
 		// Per-branch player differences (research E5); one row per supported branch (constitution III).
