@@ -1256,7 +1256,7 @@ if ( typeof mw !== 'undefined' ) {
 				showControls: false,
 				alpha: true,
 				backgroundColor: '#00000000',
-				premultipliedAlpha: pma,
+				premultipliedAlpha: true, // what is drawn: straight textures are premultiplied at upload below
 				success( player ) {
 					// Straight-alpha sets blend with (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) for alpha too, which leaves a²
 					// in the canvas; the page composites it as premultiplied, so soft edges turn into a light halo.
@@ -1265,7 +1265,7 @@ if ( typeof mw !== 'undefined' ) {
 					gl.blendFunc = ( src, dst ) => gl.blendFuncSeparate( src, dst, gl.ONE, gl.ONE_MINUS_SRC_ALPHA );
 					const carry = carries.get( el ) || {}; // controls kept across a set switch
 					carries.delete( el );
-					const s = { el, stage, player, branch, entry, label, pma, loop: carry.loop !== false, speed: carry.speed || 1,
+					const s = { el, stage, player, branch, entry, label, pma: true, loop: carry.loop !== false, speed: carry.speed || 1,
 						view: carry.view || FITTED, bgPick: carry.bgPick, bgColor: carry.bgColor, n: ctx.n, set: ctx.set,
 						inView: seen.get( el ) !== false, userPaused: false, sysPaused: false };
 					const data = player.skeleton.data;
@@ -1348,7 +1348,11 @@ if ( typeof mw !== 'undefined' ) {
 			stage.textContent = '';
 			cfg[ ad.atlas ] = urls.atlas;
 			cfg[ /\.json$/i.test( urls.skel ) ? ad.json : ad.skel ] = urls.skel;
-			new entry.spine.SpinePlayer( stage, cfg );
+			const player = new entry.spine.SpinePlayer( stage, cfg );
+			// Linear filtering on straight-alpha texels bleeds the colour of transparent texels into edges (fringes
+			// when magnified). The context exists after the constructor and textures upload later (asset loads are
+			// async in 3.8, 4.1 and 4.2), so premultiply straight atlases at upload; a pma: true atlas is left alone.
+			if ( !pma && player.context ) { player.context.gl.pixelStorei( player.context.gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true ); }
 		}
 
 		// Local files: no store, nothing sent anywhere (FR-020); the version is read from the skeleton.

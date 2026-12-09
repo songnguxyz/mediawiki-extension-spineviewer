@@ -45,6 +45,7 @@ none).
 - Q: Can readers scrub through a clip? → A: Yes: a position slider with the time (e.g.
   "1.20 / 2.50 s") in the bottom row; the zoom % button is labelled "Reset view" and resets zoom
   and pan.
+- Q: Why do straight-alpha sets show fringes when magnified? → A: Linear filtering on straight-alpha texels; the gadget premultiplies straight textures at upload and draws premultiplied (2026-12-09).
 
 ## User Scenarios & Testing *(mandatory)*
 
