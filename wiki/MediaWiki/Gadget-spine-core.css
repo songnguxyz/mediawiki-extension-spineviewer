@@ -343,6 +343,11 @@
 	box-sizing: border-box;
 }
 
+.spine-export-control .spine-color {
+	flex: 0 0 4em;
+	width: 4em;
+}
+
 .spine-export-size {
 	color: var( --color-subtle, #54595d );
 	white-space: nowrap;
@@ -360,12 +365,23 @@
 		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
 	}
 
+	.spine-export-body > .spine-export-wide,
 	.spine-export-body > .spine-export-notes,
 	.spine-export-body > .cdx-progress-bar,
 	.spine-export-body > .spine-export-status,
 	.spine-export-body > .spine-export-reset {
 		grid-column: 1 / -1;
 	}
+}
+
+.spine-export-body > .cdx-field {
+	margin: 0 0 16px;
+}
+
+.spine-export-check {
+	width: 1.25em;
+	height: 1.25em;
+	margin: 0;
 }
 
 .spine-export-body > .spine-export-reset {

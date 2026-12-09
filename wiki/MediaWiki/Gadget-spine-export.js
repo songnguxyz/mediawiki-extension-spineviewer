@@ -2257,7 +2257,7 @@
 		const scale = numberInput( 10, 200, 5, saved.scale );
 		const sizeText = make( 'span', 'spine-export-size' );
 		sizeText.setAttribute( 'aria-live', 'polite' );
-		const crop = make( 'input', 'cdx-checkbox__input' );
+		const crop = make( 'input', 'spine-export-check' );
 		crop.type = 'checkbox';
 		crop.checked = saved.crop;
 		const aa = select( settings.SAMPLE_CHOICES.map( ( n ) => ( {
@@ -2380,6 +2380,7 @@
 			alphaDither: field( msg( 'spine-export-alpha-dither' ), alphaDither ),
 			background: field( msg( 'spine-export-background' ), bg, color )
 		};
+		fields.background.classList.add( 'spine-export-wide' );
 		const reset = make( 'button', 'cdx-button spine-export-reset', msg( 'spine-export-reset' ) );
 		reset.type = 'button';
 		body.append( ...Object.values( fields ), reset );
