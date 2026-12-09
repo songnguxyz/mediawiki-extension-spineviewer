@@ -38,6 +38,13 @@ none).
   in the reader's own browser (last combination per builder page and set). A link wins over it;
   "Reset" returns to the page's starting combination, not the remembered one.
 - Q: Should the narrow builder grow after Load? → A: No (2026-12-09): fixed 10:16 box from page load, groups scroll inside.
+- Q: Should a full-width player be capped in height (compared with ModelViewer)? → A: Yes
+  (2026-12-09): the 16:9 box is at most 70% of the window height unless `height=` is given.
+- Q: Where does "Load SpineViewer" sit before loading? → A: Centred in the reserved box, under the
+  character's name.
+- Q: Can readers scrub through a clip? → A: Yes: a position slider with the time (e.g.
+  "1.20 / 2.50 s") in the bottom row; the zoom % button is labelled "Reset view" and resets zoom
+  and pan.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -232,7 +239,8 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 - **FR-017**: Without `width=`, a player MUST be as wide as the content column with a 16:9 box;
   `width=` (CSS length in `px` or `%`) and `height=` (`px`) MUST override it, never exceeding the
-  column. The size MUST apply before the player loads (fallback and "Load SpineViewer" included).
+  column. Without `height=`, the box MUST be at most 70% of the window height (the stacked builder
+  of FR-007 excepted). The size MUST apply before the player loads (fallback and "Load SpineViewer" included).
   This amends spec 002 FR-001 (`width`/`height` default 400 px each): the extension MUST adopt the
   same defaults and value forms, so moving between gadget and extension changes no player's size
   (constitution II).
@@ -249,6 +257,14 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
 
 - **FR-021**: Click-to-load, `preload=`, allowlist, retry, reduced motion, pausing off screen and
   the license link MUST behave as in 004; the builder adds no request before the reader loads.
+- **FR-023**: Before loading, the "Load SpineViewer" button MUST sit centred in the reserved box,
+  under the character's name (and over the fallback image when there is one).
+- **FR-024**: The bottom row MUST have a position slider for the current clip with the time shown
+  as `<current> / <length> s`; dragging it or using its keys (arrows, Home, End) poses the clip at
+  that time, pausing playback while dragging and resuming after if it was playing; it has an
+  accessible name and value text. On narrow players it MAY take its own row.
+- **FR-025**: The zoom % button MUST be named "Reset view" (title and accessible name) and reset
+  both zoom and pan.
 - **FR-022**: `parts=`, `layout=`, `sets=`, `width=` and `height=` MUST be checked on save by `Module:Spine` (each entry a valid
   `group/name` of folder-rule names; `layout` only `builder`), putting the page in the broken
   players category otherwise.
