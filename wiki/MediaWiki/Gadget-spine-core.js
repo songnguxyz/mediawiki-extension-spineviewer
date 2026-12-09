@@ -217,6 +217,8 @@ const spineHelpers = {
 		}
 		return picks;
 	},
+	// Seconds as text for the position slider: two decimals, never negative.
+	formatTime( t ) { return ( Math.round( Math.max( 0, t || 0 ) * 100 ) / 100 ).toFixed( 2 ); },
 	clampZoom( zoom ) { return Math.min( 8, Math.max( 0.5, zoom ) ); },
 	// Zoom by a factor while a point of the stage follows the pointer (wheel, pinch, drag). Points are pixels from the centre.
 	transformView( view, multiplier, from, to ) {
@@ -252,7 +254,8 @@ if ( typeof mw !== 'undefined' ) {
 			'spine-animation': 'Animation', 'spine-skin': 'Skin', 'spine-speed': 'Speed', 'spine-close': 'Close',
 			'spine-open-local': 'Open files from computer', 'spine-license': 'Spine Runtimes License',
 			'spine-local-missing': 'Can\'t open these files. Missing: $1',
-			'spine-zoom-in': 'Zoom in', 'spine-zoom-out': 'Zoom out', 'spine-zoom-reset': 'Reset zoom',
+			'spine-zoom-in': 'Zoom in', 'spine-zoom-out': 'Zoom out', 'spine-zoom-reset': 'Reset view',
+			'spine-position': 'Position', 'spine-position-value': '$1 / $2 s',
 			'spine-background': 'Background', 'spine-background-transparent': 'Transparent',
 			'spine-background-light': 'Light', 'spine-background-dark': 'Dark', 'spine-background-custom': 'Custom color',
 			'spine-fullscreen': 'Full screen', 'spine-loop': 'Loop', 'spine-more': 'More', 'spine-save-png': 'Save PNG',
@@ -975,6 +978,60 @@ if ( typeof mw !== 'undefined' ) {
 			start( el, true, { set } );
 		}
 
+		// FR-024: slider over the current clip. Scrubbing poses the clip (paused while dragging, resumed after);
+		// while it plays, a throttled frame loop moves the thumb. 3.8, 4.1 and 4.2 all have getCurrent(0), animation.duration
+		// and getAnimationTime(), which is all this uses.
+		function positionSlider( s ) {
+			const box = make( 'div', 'spine-position' );
+			const range = make( 'input', 'spine-position__range' );
+			const text = make( 'span', 'spine-position__time' );
+			range.type = 'range';
+			range.min = '0';
+			range.step = '0.01';
+			range.value = '0';
+			range.setAttribute( 'aria-label', msg( 'spine-position' ) );
+			box.append( range, text );
+			let wasPlaying = false;
+			let dragging = false;
+			const show = ( time, length ) => {
+				const t = spineHelpers.formatTime( time );
+				const l = spineHelpers.formatTime( length );
+				range.max = String( length );
+				range.value = String( time );
+				text.textContent = msg( 'spine-position-value', [ t, l ] );
+				range.setAttribute( 'aria-valuetext', text.textContent );
+			};
+			const sync = () => {
+				const cur = s.player.animationState.getCurrent( 0 );
+				if ( !cur ) { return; }
+				const length = cur.animation.duration;
+				show( Math.min( length, cur.getAnimationTime() ), length );
+			};
+			range.addEventListener( 'input', () => {
+				const cur = s.player.animationState.getCurrent( 0 );
+				if ( !cur ) { return; }
+				if ( !dragging ) { dragging = true; wasPlaying = s.playing; if ( wasPlaying ) { setPlaying( s, false ); } }
+				s.ended = false;
+				const time = parseFloat( range.value );
+				poseAt( s, time );
+				show( time, cur.animation.duration );
+			} );
+			range.addEventListener( 'change', () => {
+				dragging = false;
+				if ( wasPlaying && !s.userPaused && !s.sysPaused ) { setPlaying( s, true ); }
+				wasPlaying = false;
+			} );
+			let last = 0;
+			const tick = ( now ) => {
+				if ( states.get( s.el ) !== s ) { return; } // this player was replaced or stopped
+				if ( now - last > 100 && !dragging && s.inView && !document.hidden ) { last = now; sync(); }
+				requestAnimationFrame( tick );
+			};
+			sync();
+			requestAnimationFrame( tick );
+			return box;
+		}
+
 		// Two rows floating over the stage: Animation and Skin on top; play, speed | zoom, background, full screen, more below.
 		function buildControls( s ) {
 			const tools = make( 'div', 'spine-tools' );
@@ -1025,7 +1082,7 @@ if ( typeof mw !== 'undefined' ) {
 				right.appendChild( s.fullBtn );
 			}
 			right.appendChild( moreMenu( s ) );
-			bottom.append( left, right );
+			bottom.append( left, positionSlider( s ), right );
 			tools.append( top, bottom );
 			s.el.appendChild( tools );
 			showZoom( s );
@@ -1199,7 +1256,7 @@ if ( typeof mw !== 'undefined' ) {
 				showControls: false,
 				alpha: true,
 				backgroundColor: '#00000000',
-				premultipliedAlpha: pma,
+				premultipliedAlpha: true, // what is drawn: straight textures are premultiplied at upload below
 				success( player ) {
 					// Straight-alpha sets blend with (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) for alpha too, which leaves a²
 					// in the canvas; the page composites it as premultiplied, so soft edges turn into a light halo.
@@ -1208,7 +1265,7 @@ if ( typeof mw !== 'undefined' ) {
 					gl.blendFunc = ( src, dst ) => gl.blendFuncSeparate( src, dst, gl.ONE, gl.ONE_MINUS_SRC_ALPHA );
 					const carry = carries.get( el ) || {}; // controls kept across a set switch
 					carries.delete( el );
-					const s = { el, stage, player, branch, entry, label, pma, loop: carry.loop !== false, speed: carry.speed || 1,
+					const s = { el, stage, player, branch, entry, label, pma: true, loop: carry.loop !== false, speed: carry.speed || 1,
 						view: carry.view || FITTED, bgPick: carry.bgPick, bgColor: carry.bgColor, n: ctx.n, set: ctx.set,
 						inView: seen.get( el ) !== false, userPaused: false, sysPaused: false };
 					const data = player.skeleton.data;
@@ -1291,7 +1348,11 @@ if ( typeof mw !== 'undefined' ) {
 			stage.textContent = '';
 			cfg[ ad.atlas ] = urls.atlas;
 			cfg[ /\.json$/i.test( urls.skel ) ? ad.json : ad.skel ] = urls.skel;
-			new entry.spine.SpinePlayer( stage, cfg );
+			const player = new entry.spine.SpinePlayer( stage, cfg );
+			// Linear filtering on straight-alpha texels bleeds the colour of transparent texels into edges (fringes
+			// when magnified). The context exists after the constructor and textures upload later (asset loads are
+			// async in 3.8, 4.1 and 4.2), so premultiply straight atlases at upload; a pma: true atlas is left alone.
+			if ( !pma && player.context ) { player.context.gl.pixelStorei( player.context.gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true ); }
 		}
 
 		// Local files: no store, nothing sent anywhere (FR-020); the version is read from the skeleton.
@@ -1405,7 +1466,13 @@ if ( typeof mw !== 'undefined' ) {
 					btn.textContent = msg( 'spine-load' );
 					btn.addEventListener( 'click', () => start( el, true ) );
 					el.querySelectorAll( '.spine-notice' ).forEach( ( n ) => { n.hidden = true; } );
-					el.appendChild( btn );
+					const wrap = document.createElement( 'div' ); // FR-023: centred in the box, name above the button
+					wrap.className = 'spine-load-wrap';
+					const label = document.createElement( 'span' );
+					label.className = 'spine-load-name';
+					label.textContent = el.dataset.skeleton ? spineHelpers.labelFor( el.dataset ) : el.dataset.name;
+					wrap.append( label, btn );
+					el.appendChild( wrap );
 				}
 			}
 		}

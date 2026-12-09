@@ -14,7 +14,7 @@ All 004 parameters keep their meaning (constitution II). Two optional parameters
 needed, which constitution II allows because the parameters were ignored before.
 
 Output adds `data-parts`, `data-layout` and `data-sets` to the 004 placeholder; the `style` becomes
-`width:<width or 100%>;max-width:100%;` plus `height:<height>` or `aspect-ratio:16/9`.
+`width:<width or 100%>;max-width:100%;` plus `height:<height>` or `aspect-ratio:16/9;max-height:70vh` (cap only when `height=` is empty).
 
 ## Save-time checks (FR-022)
 
