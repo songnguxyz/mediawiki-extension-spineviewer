@@ -12,7 +12,7 @@ Fields, in order. All have visible labels and work from the keyboard.
 | Colour dither | number 0–100 | format GIF |
 | Alpha threshold | number 0–255 | format GIF; disabled with a solid background |
 | Alpha dither | number 0–100 | format GIF; disabled with a solid background |
-| Background | select + colour (unchanged) | always |
+| Background | select + colour; defaults to transparent, not taken from the player | always |
 | Reset to defaults | button | always |
 
 Rules:

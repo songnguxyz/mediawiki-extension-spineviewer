@@ -18,8 +18,9 @@ Validation: out-of-range numbers clamp to the range; non-numbers fall back to th
 
 ## Saved settings
 
-`localStorage['spine-export-settings']`: JSON of the fields above except background and format
-for stills; read through `settings.clamp`, ignored if unreadable; removed by "Reset to defaults".
+`localStorage['spine-export-settings']`: JSON of every field above except `background` (which
+always opens transparent); `format` is saved for "Save loop" only, since "Save PNG" is always PNG.
+Read through `settings.clamp`, ignored if unreadable; removed by "Reset to defaults".
 
 ## Standard settings
 
@@ -29,4 +30,5 @@ The Default column above; "Reset to defaults" applies it (FR-009).
 
 - **Pixel size**: ceil(box × scale/100), long edge capped (research R2).
 - **Crop box**: union of pixel boxes over all frames at alpha ≥ cut, plus 2 px (research R3).
-- **Used samples**: min(samples, `MAX_SAMPLES`) on WebGL 2, 4 by supersampling on WebGL 1.
+- **Used samples**: min(samples, `MAX_SAMPLES`) on WebGL 2; on WebGL 1, 4 (2× supersampling) for any
+  choice other than Off.

@@ -6,7 +6,8 @@
   multisampled RGBA8 renderbuffer (`renderbufferStorageMultisample`, samples =
   min(requested, `MAX_SAMPLES`)), then `blitFramebuffer` into the existing texture framebuffer and
   read back as today. On WebGL 1 (no multisample renderbuffers), draw at 2× size and average 2×2
-  blocks (4 samples per pixel); report "used samples" to the dialog as 4. "Off" draws straight
+  blocks (4 samples per pixel) for any choice other than Off, including 2x; report "used samples"
+  to the dialog as 4. "Off" draws straight
   into the texture framebuffer.
 - **Rationale**: All three runtimes ask for `webgl2` first and fall back to `webgl`; most desktop
   browsers give WebGL 2 with `MAX_SAMPLES` 8 or more. The blit keeps one read-back path.

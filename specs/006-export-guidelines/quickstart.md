@@ -4,7 +4,8 @@ Prerequisites: branch `006-export-guidelines`; scratchpad harness `t004/run005.j
 store (3.8: Boucheael `acquire 05`, Linzer; 4.2: My Cookie `lobby`; 4.1: Blackberry `story`).
 
 1. `node tests/spine.check.js` prints `ok`.
-2. Open "Save loop" on a 3.8 player: GIF, 50 fps, 100%, crop on, 8x, 50 / 10 / 40. No text about
+2. Set the player's background to a solid colour, then open "Save loop" on a 3.8 player: GIF,
+   50 fps, 100%, crop on, 8x, 50 / 10 / 40, background transparent. No text about
    rules or galleries.
 3. Save. Check the file: every frame delay 2 cs; ≤ 256 colours; width/height = pixel box + 4;
    transparent margin ≤ 2 px on each side; one clip.
@@ -16,3 +17,5 @@ store (3.8: Boucheael `acquire 05`, Linzer; 4.2: My Cookie `lobby`; 4.1: Blackbe
    (SC-002).
 7. Time a 3-second clip at 100% on a laptop (SC-004, < 60 s).
 8. With a solid background: alpha fields disabled; file has no transparency.
+9. With the transparent default, WebM is disabled with its reason; picking a solid background
+   enables it.

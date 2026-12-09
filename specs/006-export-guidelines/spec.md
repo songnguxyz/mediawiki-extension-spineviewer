@@ -117,7 +117,8 @@ cropping and the edge smoothness.
 - The browser blocks storage (private mode, blocked site data): the dialog opens with the standard
   settings and works normally.
 - APNG, WebP and WebM stay available; the standard settings that apply to them (fps, scale,
-  cropping, anti-aliasing) are their defaults too.
+  cropping, anti-aliasing) are their defaults too. WebM has no transparency, so it stays unavailable
+  until the reader picks a solid background (as in spec 004); the dialog says why.
 
 ## Requirements *(mandatory)*
 
@@ -137,13 +138,15 @@ cropping and the edge smoothness.
   (for GIF, pixels whose alpha is at or above the alpha threshold), plus a padding of 2 pixels on
   each side. Readers MAY turn cropping off to keep the clip's full bounds.
 - **FR-005**: Frames MUST be drawn with 8x multisample anti-aliasing by default when the browser
-  allows it, otherwise with the most it allows; readers MAY choose fewer samples.
+  allows it, otherwise with the most it allows; readers MAY choose fewer samples. Where the browser
+  has no multisampled targets (WebGL 1), any choice other than Off gives 4 samples by supersampling.
 - **FR-006**: GIF exports MUST use at most 256 colours with error-diffusion colour dithering at a
   strength from 0 to 100 (default 50), an alpha threshold from 0 to 255 below which pixels are
   transparent (default 10) and alpha dithering at a strength from 0 to 100 (default 40) between the
   threshold and full opacity; readers MUST be able to change these three values.
-- **FR-007**: The GIF colour palette MUST keep colour error low: on the reference clips of SC-002 the
-  average colour error MUST be no higher than the current exporter's.
+- **FR-007**: The GIF colour palette MUST keep colour error low: on the reference clips of SC-002,
+  with colour dither set to 0 (nearest palette colour), the average colour error MUST be no higher
+  than the current exporter's. Dithering adds per-pixel error by design and is judged by eye (SC-002).
 - **FR-008**: Exports MUST be lossless apart from the GIF palette reduction of FR-006: no lossy
   re-encoding, no resampling at 100% scale.
 - **FR-009**: The dialog MUST remember the reader's settings in their own browser and open with them
@@ -175,7 +178,8 @@ cropping and the edge smoothness.
   side by side at 100% zoom prefers the new one for edge smoothness and soft edges in 3 of 3 cases.
 - **SC-003**: Every setting change of US2 shows in the saved file in 10 of 10 checks.
 - **SC-004**: An export of a 3-second clip at 100% finishes in under 60 seconds on a mid-range
-  laptop.
+  laptop (a 4-core CPU with integrated graphics, Chrome stable); the machine used is recorded with
+  the result.
 
 ## Assumptions
 
