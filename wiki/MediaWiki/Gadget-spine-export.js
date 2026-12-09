@@ -1069,10 +1069,16 @@
 		const height = count / width;
 		const index = new Uint8Array( count );
 		const k = strength / 100;
-		const cache = new Int16Array( 65536 ).fill( -1 );
+		// Exact nearest colour, remembered per colour (a 565 bucket cache costs visible colour error).
+		const cache = new Map();
 		const nearest = ( r, g, b ) => {
-			const key = ( ( r << 8 ) & 0xf800 ) | ( ( g << 2 ) & 0x03e0 ) | ( b >> 3 );
-			return cache[ key ] >= 0 ? cache[ key ] : ( cache[ key ] = gifenc.nearestColorIndexRGB( r, g, b, palette ) );
+			const key = ( r << 16 ) | ( g << 8 ) | b;
+			let hit = cache.get( key );
+			if ( hit === undefined ) {
+				hit = gifenc.nearestColorIndexRGB( r, g, b, palette );
+				cache.set( key, hit );
+			}
+			return hit;
 		};
 		// One row of pending error per row, with a spare cell at each end.
 		let here = new Float32Array( ( width + 2 ) * 3 );
@@ -1143,12 +1149,18 @@
 					let mask = null;
 					let opaque = rgba;
 					if ( transparent ) {
-						// The palette is built from the pixels that stay opaque; at most 255 colours.
+						// The palette is built from the pixels that stay opaque and are at least half
+						// opaque, so faint edge colours do not take palette slots from the body (FR-007);
+						// a frame of only faint pixels uses them all. At most 255 colours.
 						mask = alphaMask( rgba, width, s.alphaThreshold, s.alphaDither, s.originX || 0, s.originY || 0 );
+						let solid = false;
+						for ( let i = 0; i < mask.length && !solid; i++ ) {
+							solid = mask[ i ] === 1 && rgba[ i * 4 + 3 ] >= 128;
+						}
 						opaque = new Uint8Array( rgba.length );
 						let n = 0;
 						for ( let i = 0; i < mask.length; i++ ) {
-							if ( mask[ i ] ) {
+							if ( mask[ i ] && ( !solid || rgba[ i * 4 + 3 ] >= 128 ) ) {
 								opaque.set( rgba.subarray( i * 4, i * 4 + 4 ), n );
 								n += 4;
 							}

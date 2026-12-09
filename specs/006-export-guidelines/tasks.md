@@ -67,9 +67,9 @@ Settings and sizing that every export path uses, in `wiki/MediaWiki/Gadget-spine
 ## Phase 6: Polish
 
 - [X] T018 Builder exports keep the current combination and set (005 FR-008) with the new crop and scale; check on My Cookie `lobby` in the harness, fix in `wiki/MediaWiki/Gadget-spine-export.js` if needed
-- [ ] T019 Check SC-001 on 10 exports (5 clips × 3.8 and 4.2 sets, including Linzer `pen` `skill2` with glow): frame delays, colour count, pixel size, margins, samples; and SC-003 (each setting change shows in the file), using the scratchpad harness; record results in `specs/006-export-guidelines/quickstart.md` notes
-- [ ] T020 Compare the new and the current export side by side on three clips at 100% zoom (SC-002); on the same clips with colour dither 0, compute the mean RGB error of opaque pixels against the un-quantised frame for the new and the current GIF writer (FR-007, new ≤ current); time a 3-second clip at 100% (SC-004, < 60 s) and record the machine; screenshots and numbers stay in the scratchpad, results noted in `specs/006-export-guidelines/quickstart.md`
-- [ ] T021 Update `README.md` (export defaults and settings) and the deploy list (`Gadget-spine-export.js`, `Gadget-spine-core.js`, `Gadget-spine-core.css`, `Gadget-spine-i18n.js`)
+- [X] T019 Check SC-001 on 10 exports (5 clips × 3.8 and 4.2 sets, including Linzer `pen` `skill2` with glow): frame delays, colour count, pixel size, margins, samples; and SC-003 (each setting change shows in the file), using the scratchpad harness; record results in `specs/006-export-guidelines/quickstart.md` notes
+- [X] T020 Compare the new and the current export side by side on three clips at 100% zoom (SC-002); on the same clips with colour dither 0, compute the mean RGB error of opaque pixels against the un-quantised frame for the new and the current GIF writer (FR-007, new ≤ current); time a 3-second clip at 100% (SC-004, < 60 s) and record the machine; screenshots and numbers stay in the scratchpad, results noted in `specs/006-export-guidelines/quickstart.md`
+- [X] T021 Update `README.md` (export defaults and settings) and the deploy list (`Gadget-spine-export.js`, `Gadget-spine-core.js`, `Gadget-spine-core.css`, `Gadget-spine-i18n.js`)
 
 ---
 
@@ -91,3 +91,11 @@ Settings and sizing that every export path uses, in `wiki/MediaWiki/Gadget-spine
 1. MVP: Phases 1–3 give standard GIFs with defaults (no tuning UI yet beyond defaults).
 2. Then US2 (tuning, reset) and US3 (PNG and other formats), then Polish.
 3. Each phase ends with `node tests/spine.check.js` printing `ok` and a harness export on a 3.8 and a 4.2 set.
+
+## Implementation notes
+
+- T008: the crop pass keeps the pixels the GIF alpha dither keeps (not only alpha >= threshold), so the 2 px margin holds in the file; the dither pattern is anchored to the uncropped frame (T005 asserts the offset).
+- T009: palette from pixels with alpha >= 128 and exact nearest colour per colour (FR-007, see quickstart notes).
+- T002/T019: at 50 fps only the final frame can differ from 2 cs, so the loop length equals the clip.
+- T004: `density` and its asserts removed.
+- T010/T012/T013: the dialog was written in one pass; verified in Phase 4.
