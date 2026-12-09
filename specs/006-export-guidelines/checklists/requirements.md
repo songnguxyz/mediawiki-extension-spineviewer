@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Exports that meet the wiki's guidelines
+# Specification Quality Checklist: Standard-quality exports
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-09
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- GIF, PNG, multisampling, dither and alpha threshold are named on purpose: they are the wiki
-  guidelines' own terms, which the feature must match.
+- GIF, PNG, multisampling, dither and alpha threshold are named on purpose: they are the
+  community's export terms, which readers know and the settings must match.
