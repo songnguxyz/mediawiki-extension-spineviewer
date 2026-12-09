@@ -11,7 +11,8 @@ standard settings: GIF at 50 fps, 100% skeleton scale, cropped to the pixels, 8x
 256 colours with colour dither 50, alpha threshold 10 and alpha dither 40. Frames are drawn into a
 multisampled renderbuffer (WebGL 2) and resolved before read-back; the crop comes from a measuring
 pass over all frames; the GIF writer gets error-diffusion colour dithering and ordered alpha
-dithering. The dialog gets the new settings and "Reset to defaults", with no mention of wiki rules.
+dithering. The dialog gets the new settings, remembers them in the reader's browser and offers "Reset to
+defaults", with no mention of wiki rules.
 
 ## Technical Context
 
@@ -20,7 +21,7 @@ dithering. The dialog gets the new settings and "Reset to defaults", with no men
 **Primary Dependencies**: the player's own WebGL context and scene renderer (runtimes 3.8, 4.1, 4.2
 on-wiki); vendored gifenc (pnnquant, LZW) already in the export page.
 
-**Storage**: none.
+**Storage**: the reader's own `localStorage` for saved export settings (research R7).
 
 **Testing**: `node tests/spine.check.js` (pure functions: scale size, crop union, frame delays,
 alpha mask, dither mapping); scratchpad Playwright harness (not committed); live check on the wiki.

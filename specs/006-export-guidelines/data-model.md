@@ -16,6 +16,11 @@
 
 Validation: out-of-range numbers clamp to the range; non-numbers fall back to the default.
 
+## Saved settings
+
+`localStorage['spine-export-settings']`: JSON of the fields above except background and format
+for stills; read through `settings.clamp`, ignored if unreadable; removed by "Reset to defaults".
+
 ## Standard settings
 
 The Default column above; "Reset to defaults" applies it (FR-009).

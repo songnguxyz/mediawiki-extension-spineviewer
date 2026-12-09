@@ -63,7 +63,8 @@
 
 ## R7. Settings scope
 
-- **Decision**: Settings live only in the open dialog; "Reset to defaults" restores the standard
-  values. GIF-only fields (colour dither, alpha threshold, alpha dither) hide for other formats;
-  alpha fields disable with a solid background. Nothing is remembered between dialogs.
-- **Rationale**: Spec asks for defaults plus tuning; remembering is not requested.
+- **Decision**: The dialog saves its settings to `localStorage` (`spine-export-settings`, JSON,
+  try/catch) when an export starts and opens with them next time, after `settings.clamp`; "Reset to
+  defaults" restores the standard values and removes the key. GIF-only fields (colour dither, alpha threshold, alpha dither) hide for other formats;
+  alpha fields disable with a solid background.
+- **Rationale**: Clarified 2026-12-09: readers who tune for glows export many clips the same way.

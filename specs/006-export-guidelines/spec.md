@@ -19,7 +19,7 @@ anti-aliasing, which falls short of that standard.
 
 "Standard settings" below means: 256 colours, colour dither 50, alpha threshold 10, alpha dither
 40, 50 fps, multisample anti-aliasing 8x, 100% scale, cropped to the pixel contents. They are the
-defaults; readers may change them. The dialog presents them as ordinary defaults and does not refer
+defaults; readers may change them, and the dialog remembers their changes. The dialog presents them as ordinary defaults and does not refer
 to any wiki rule or gallery.
 
 ## Clarifications
@@ -30,6 +30,9 @@ to any wiki rule or gallery.
   uploaded to galleries, so there is no size rule and no size warning.
 - Q: Should the dialog mention the wiki's export guidelines or galleries? → A: No. The standard
   settings are just the defaults; readers can change them.
+- Q: Should the dialog remember a reader's changed settings next time? → A: Yes, in the reader's own
+  browser, for every page; "Reset to defaults" restores the standard settings and forgets the saved ones.
+- Q: Which format does "Save loop" open on? → A: GIF; APNG, WebP and WebM stay in the list.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,8 +74,10 @@ slower or differently dithered file. They change the settings in the dialog and 
    dither, **Then** the saved file uses the new values.
 2. **Given** the dialog, **When** the reader changes fps, scale, colour dither or anti-aliasing,
    **Then** the saved file follows each change.
-3. **Given** changed settings, **When** the reader chooses "Reset to defaults", **Then** every
-   setting returns to the standard value.
+3. **Given** changed settings, **When** the reader opens the dialog again on any page, **Then** it
+   opens with their changed settings.
+4. **Given** changed settings, **When** the reader chooses "Reset to defaults", **Then** every
+   setting returns to the standard value and the saved settings are forgotten.
 
 ---
 
@@ -106,6 +111,8 @@ cropping and the edge smoothness.
   export; the export holds the chosen clip only.
 - A very large or long export at 100% may produce a big file or take long; the existing time and
   memory limits of spec 004 still apply, and the reader can lower the scale or fps.
+- The browser blocks storage (private mode, blocked site data): the dialog opens with the standard
+  settings and works normally.
 - APNG, WebP and WebM stay available; the standard settings that apply to them (fps, scale,
   cropping, anti-aliasing) are their defaults too.
 
@@ -113,7 +120,8 @@ cropping and the edge smoothness.
 
 ### Functional Requirements
 
-- **FR-001**: "Save loop" MUST open on GIF with the standard settings as defaults; "Save PNG" MUST
+- **FR-001**: "Save loop" MUST open on GIF with the standard settings as defaults (or the reader's saved
+  settings, FR-009); "Save PNG" MUST
   open with the standard settings that apply to a still image (100% scale, cropping, 8x
   multisampling).
 - **FR-002**: The frame rate choices MUST include 50 fps, which is the default; GIF frames at 50 fps
@@ -134,8 +142,10 @@ cropping and the edge smoothness.
   average colour error MUST be no higher than the current exporter's.
 - **FR-008**: Exports MUST be lossless apart from the GIF palette reduction of FR-006: no lossy
   re-encoding, no resampling at 100% scale.
-- **FR-009**: The dialog MUST offer "Reset to defaults", returning every setting to the standard
-  value.
+- **FR-009**: The dialog MUST remember the reader's settings in their own browser and open with them
+  next time, on any page; it MUST offer "Reset to defaults", returning every setting to the standard
+  value and forgetting the saved settings. If the browser cannot store them, the dialog opens with
+  the standard settings.
 - **FR-010**: The dialog MUST NOT mention wiki rules, guidelines or galleries.
 - **FR-011**: Each export MUST contain exactly one clip, played once per loop, at the speed shown.
 - **FR-012**: Specs 004/005 behaviour stays: export code loads only when the dialog opens, nothing
@@ -148,6 +158,7 @@ cropping and the edge smoothness.
   threshold, alpha dither, multisample samples, background, speed.
 - **Standard settings**: the fixed default values listed in Context, used for the defaults and for
   "Reset to defaults".
+- **Saved settings**: the reader's last export settings, kept in their own browser for all pages.
 
 ## Success Criteria *(mandatory)*
 

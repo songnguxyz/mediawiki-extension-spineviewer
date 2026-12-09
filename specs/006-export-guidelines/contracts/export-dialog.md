@@ -17,7 +17,8 @@ Fields, in order. All have visible labels and work from the keyboard.
 
 Rules:
 
-- Opening the dialog always starts from the standard settings (data-model.md).
+- Opening the dialog starts from the saved settings, or the standard settings when none are saved
+  (data-model.md); "Reset to defaults" also forgets the saved settings.
 - No text in the dialog refers to wiki rules, guidelines or galleries (FR-010).
 - If fewer anti-aliasing samples were used than chosen, the result line says how many (e.g.
   "Anti-aliasing: 4x used"), without an error.
