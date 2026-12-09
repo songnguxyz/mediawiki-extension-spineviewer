@@ -167,4 +167,10 @@ assert.deepStrictEqual( ex.density.nativeSize( 1000, 500, 4, 2048 ), { width: 20
 assert.strictEqual( ex.timing.frameCount( 1.0, 30 ), 30 );
 assert.strictEqual( [ 0, 1, 2 ].map( ( i ) => ex.timing.frameDelayCs( i, 3, 30, 0.1 ) ).reduce( ( x, y ) => x + y ), 10 );
 
+// formatTime: slider text
+assert.strictEqual( h.formatTime( 0 ), '0.00' );
+assert.strictEqual( h.formatTime( 1.234 ), '1.23' );
+assert.strictEqual( h.formatTime( -1 ), '0.00' );
+assert.strictEqual( h.formatTime( 2 ), '2.00' );
+
 console.log( 'ok' );

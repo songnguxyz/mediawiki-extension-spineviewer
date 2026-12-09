@@ -77,8 +77,9 @@ check( run{ 'x', parts = 'a//b' }:find( 'Category:Pages with broken Spine player
 check( run{ 'x', layout = 'grid' }:find( 'Category:Pages with broken Spine players', 1, true ), 'bad layout category' )
 
 -- size (research R8): column width, 16:9 unless width/height say otherwise
-check( run{ 'x' }:find( 'style="width:100%;max-width:100%;aspect-ratio:16/9"', 1, true ), 'default size' )
-check( run{ 'x', width = '400px' }:find( 'style="width:400px;max-width:100%;aspect-ratio:16/9"', 1, true ), 'width only' )
+check( run{ 'x' }:find( 'style="width:100%;max-width:100%;aspect-ratio:16/9;max-height:70vh"', 1, true ), 'default size' )
+check( run{ 'x', width = '400px' }:find( 'style="width:400px;max-width:100%;aspect-ratio:16/9;max-height:70vh"', 1, true ), 'width only' )
 check( run{ 'x', width = '60%', height = '300px' }:find( 'style="width:60%;max-width:100%;height:300px"', 1, true ), 'width and height' )
+check( not run{ 'x', height = '300px' }:find( 'max-height', 1, true ), 'height= has no cap' )
 
 print( 'ok' )

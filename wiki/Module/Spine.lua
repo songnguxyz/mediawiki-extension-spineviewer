@@ -114,7 +114,7 @@ function p.main( frame )
 	end
 	return '<div class="spine-player-placeholder" ' .. table.concat( out, ' ' ) ..
 		' style="width:' .. ( trim( args.width ) ~= '' and trim( args.width ) or '100%' ) .. ';max-width:100%;' ..
-		( trim( args.height ) ~= '' and 'height:' .. trim( args.height ) or 'aspect-ratio:16/9' ) .. '">' .. inner .. '</div>'
+		( trim( args.height ) ~= '' and 'height:' .. trim( args.height ) or 'aspect-ratio:16/9;max-height:70vh' ) .. '">' .. inner .. '</div>'
 end
 
 return p

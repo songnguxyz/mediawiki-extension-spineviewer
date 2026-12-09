@@ -14,6 +14,7 @@
 	width: 100%;
 	max-width: none;
 	height: 100%;
+	max-height: none;
 	aspect-ratio: auto;
 	border: 0;
 	border-radius: 0;
@@ -377,6 +378,7 @@
 
 .spine-player-placeholder[ data-layout="builder" ][ data-stacked ] {
 	min-height: 0; /* the content never stretches the box */
+	max-height: none !important; /* lifts the 70vh cap the Module adds */
 	aspect-ratio: 10 / 16 !important; /* before and after Load: same box, no layout shift; an explicit height= still wins */
 }
 
@@ -500,3 +502,37 @@
 	box-sizing: border-box;
 	width: 100%;
 }
+
+/* Before loading: name and button centred in the reserved box, over the fallback image */
+.spine-load-wrap {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 8px;
+	box-sizing: border-box;
+	text-align: center;
+	pointer-events: none;
+}
+.spine-load-wrap > * { pointer-events: auto; }
+.spine-load-name {
+	max-width: 100%;
+	padding: 0 6px;
+	font-weight: bold;
+	overflow-wrap: anywhere;
+	background-color: color-mix( in srgb, var( --background-color-base, #fff ) 70%, transparent );
+}
+
+/* Position slider: between the two groups, its own row when they leave no room */
+.spine-position {
+	display: flex;
+	flex: 1 1 9em;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.spine-position__range { flex: 1; min-width: 4em; margin: 0; }
+.spine-position__time { flex: none; font-size: 0.85em; font-variant-numeric: tabular-nums; white-space: nowrap; }
