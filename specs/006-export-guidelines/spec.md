@@ -17,7 +17,7 @@ exports at 12, 24 or 30 fps, sizes the image by texture density, crops to the cl
 bounds, cuts GIF transparency at 50% alpha without dithering and uses the browser's default
 anti-aliasing, which falls short of that standard.
 
-"Standard settings" below means: 256 colours, colour dither 50, alpha threshold 10, alpha dither
+"Standard settings" below means: transparent background, 256 colours, colour dither 50, alpha threshold 10, alpha dither
 40, 50 fps, multisample anti-aliasing 8x, 100% scale, cropped to the pixel contents. They are the
 defaults; readers may change them, and the dialog remembers their changes. The dialog presents them as ordinary defaults and does not refer
 to any wiki rule or gallery.
@@ -33,6 +33,8 @@ to any wiki rule or gallery.
 - Q: Should the dialog remember a reader's changed settings next time? → A: Yes, in the reader's own
   browser, for every page; "Reset to defaults" restores the standard settings and forgets the saved ones.
 - Q: Which format does "Save loop" open on? → A: GIF; APNG, WebP and WebM stay in the list.
+- Q: What background do exports use by default? → A: Transparent, whatever background the player
+  shows; readers can pick a solid colour in the dialog.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,7 +108,8 @@ cropping and the edge smoothness.
 - The player's speed is not 1×: the export keeps the player's speed, as today (spec 004).
 - Zoom, pan, full screen and the stage size do not change the export (100% means the skeleton's own
   scale).
-- With a solid background the alpha settings do not apply and the dialog disables them.
+- The player shows a solid background: the export is still transparent by default. If the reader
+  picks a solid background in the dialog, the alpha settings do not apply and the dialog disables them.
 - Concurrent "effect" clips (such as `shadow_mix`, `blink`) are not mixed into another clip's
   export; the export holds the chosen clip only.
 - A very large or long export at 100% may produce a big file or take long; the existing time and
@@ -122,8 +125,9 @@ cropping and the edge smoothness.
 
 - **FR-001**: "Save loop" MUST open on GIF with the standard settings as defaults (or the reader's saved
   settings, FR-009); "Save PNG" MUST
-  open with the standard settings that apply to a still image (100% scale, cropping, 8x
-  multisampling).
+  open with the standard settings that apply to a still image (transparent background, 100% scale,
+  cropping, 8x multisampling). The default background is transparent regardless of the player's
+  background.
 - **FR-002**: The frame rate choices MUST include 50 fps, which is the default; GIF frames at 50 fps
   last exactly 2/100 s. Other rates stay available.
 - **FR-003**: 100% scale MUST mean one skeleton unit per pixel at the skeleton's own scale,

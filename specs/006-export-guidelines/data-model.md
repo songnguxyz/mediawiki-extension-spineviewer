@@ -12,7 +12,7 @@
 | colourDither | 0–100, integer | 50 | GIF |
 | alphaThreshold | 0–255, integer | 10 | GIF, transparent background |
 | alphaDither | 0–100, integer | 40 | GIF, transparent background |
-| background | transparent or CSS colour | the player's | all (unchanged from 004) |
+| background | transparent or CSS colour | transparent | all; not taken from the player |
 
 Validation: out-of-range numbers clamp to the range; non-numbers fall back to the default.
 
