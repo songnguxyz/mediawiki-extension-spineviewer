@@ -1395,6 +1395,9 @@ if ( typeof mw !== 'undefined' ) {
 					continue;
 				}
 				observer.observe( el );
+				if ( el.dataset.layout === 'builder' ) { // narrow builder: fixed portrait box from page load (CSS keys off data-stacked)
+					new ResizeObserver( () => { el.toggleAttribute( 'data-stacked', el.clientWidth < 720 ); } ).observe( el );
+				}
 				if ( hasWebGL() ) { // without WebGL the fallback content stays alone (FR-004)
 					const btn = document.createElement( 'button' );
 					btn.type = 'button';

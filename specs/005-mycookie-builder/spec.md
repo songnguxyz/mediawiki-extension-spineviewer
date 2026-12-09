@@ -37,6 +37,7 @@ none).
 - Q: Is an unfinished combination kept when the reader leaves the builder and comes back? → A: Yes,
   in the reader's own browser (last combination per builder page and set). A link wins over it;
   "Reset" returns to the page's starting combination, not the remembered one.
+- Q: Should the narrow builder grow after Load? → A: No (2026-12-09): fixed 10:16 box from page load, groups scroll inside.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -197,7 +198,10 @@ the column in both, with no sideways scrolling; `width=400px` gives the old size
   parameter `layout=builder`; without it the player keeps 004's layout. (005 adds `parts`, `layout`,
   `sets`, `width` and `height` in all; see contracts/template.md.)
 - **FR-007**: The builder layout MUST put a large stage on the left and the part groups on the
-  right on wide screens, and stack them (stage first) on narrow screens.
+  right on wide screens, and stack them (stage first) on narrow screens (box narrower than 720 px).
+  The narrow builder MUST keep a fixed 10:16 box from page load (the core sets the stacked state
+  before Load), with a square stage on top and the groups scrolling inside the box: no layout shift
+  on Load, no page growth. An explicit `height=` still wins.
 - **FR-008**: The builder MUST keep every 004 player control (animation, speed, zoom, background,
   full screen, "⋯" menu with exports); exports render the current combination.
 

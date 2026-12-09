@@ -91,8 +91,9 @@ tests/
 ```
 
 **Breakpoint**: the builder stacks (stage first, groups below) when its own box is narrower than
-720 px, measured on the placeholder (ResizeObserver), not the window, so it also works in narrow
-columns.
+720 px, measured on the placeholder (ResizeObserver, set up by the core from page load, not the
+window), so it also works in narrow columns. Stacked, the placeholder keeps a fixed 10:16 box before
+and after Load (square stage on top, groups scroll inside), so Load causes no layout shift.
 
 **Structure Decision**: keep 004's layout. The builder is a separate raw page like the export page,
 so ordinary pages and players do not load it.

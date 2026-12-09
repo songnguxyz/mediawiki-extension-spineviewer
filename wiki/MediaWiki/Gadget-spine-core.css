@@ -375,27 +375,27 @@
 	border-inline-start: 1px solid var( --border-color-subtle, #c8ccd1 );
 }
 
+.spine-player-placeholder[ data-layout="builder" ][ data-stacked ] {
+	min-height: 0; /* the content never stretches the box */
+	aspect-ratio: 10 / 16 !important; /* before and after Load: same box, no layout shift; an explicit height= still wins */
+}
+
 .spine-builder[ data-stacked ] {
 	display: flex;
 	flex-direction: column;
-	height: auto !important; /* the groups below the stage make the box as tall as it needs */
-	aspect-ratio: auto !important;
 }
 
 .spine-builder[ data-stacked ] .spine-builder__main {
 	flex: none;
 	aspect-ratio: 1 / 1;
-	max-height: 80vh;
+	max-height: 60%;
 }
 
 .spine-builder[ data-stacked ] .spine-builder__side {
-	overflow: visible;
+	flex: 1 1 auto;
+	min-height: 0;
 	border-inline-start: 0;
 	border-block-start: 1px solid var( --border-color-subtle, #c8ccd1 );
-}
-
-.spine-builder:fullscreen[ data-stacked ] {
-	overflow-y: auto;
 }
 
 .spine-builder__title,

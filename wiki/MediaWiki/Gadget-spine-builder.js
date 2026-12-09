@@ -3,7 +3,6 @@
 ( function () {
 	const TILE = 96; // CSS px of a part picture
 	const PER_FRAME = 3; // pictures drawn per animation frame, so the stage keeps animating
-	const STACK = 720; // stack stage and groups when the player's own box is narrower than this (plan.md)
 
 	// Last combination of this player and set, in the reader's browser (FR-016). Storage may be refused.
 	const key = ( s ) => `spine-builder:${ mw.config.get( 'wgPageName' ) }:${ s.n }:${ s.set || 'default' }`;
@@ -197,10 +196,7 @@
 			if ( queue.length ) { frame = requestAnimationFrame( pump ); }
 		}, () => { queue.length = 0; } ); // no export page: the names stay
 
-		const ro = new ResizeObserver( () => { el.toggleAttribute( 'data-stacked', el.clientWidth < STACK ); } );
-		ro.observe( el );
-
-		s.dispose = () => { io.disconnect(); ro.disconnect(); cancelAnimationFrame( frame ); };
+		s.dispose = () => { io.disconnect(); cancelAnimationFrame( frame ); };
 	}
 
 	mw.spine = mw.spine || {};
